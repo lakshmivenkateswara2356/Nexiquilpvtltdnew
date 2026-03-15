@@ -99,3 +99,88 @@
   }
 }
 
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slideDown {
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+.animate-pulse {
+  animation: pulse 2s infinite;
+}
+
+
+/* ============================= */
+/* Delivery Status Animations    */
+/* ============================= */
+
+/* Bike smooth floating movement */
+@keyframes bikeFloat {
+  0% {
+    transform: translateY(0px) translateX(0px);
+  }
+  50% {
+    transform: translateY(-4px) translateX(4px);
+  }
+  100% {
+    transform: translateY(0px) translateX(0px);
+  }
+}
+
+.animate-bikeFloat {
+  animation: bikeFloat 1.6s ease-in-out infinite;
+}
+
+
+/* Card subtle floating effect */
+@keyframes deliveryCardFloat {
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+.animate-deliveryCard {
+  animation: deliveryCardFloat 3s ease-in-out infinite;
+}
+
+
+/* Border glow when delivery is near */
+@keyframes borderGlow {
+  0% {
+    box-shadow: 0 0 0px rgba(255,122,0,0.4);
+  }
+  50% {
+    box-shadow: 0 0 12px rgba(255,122,0,0.7);
+  }
+  100% {
+    box-shadow: 0 0 0px rgba(255,122,0,0.4);
+  }
+}
+
+.animate-borderGlow {
+  animation: borderGlow 2s ease-in-out infinite;
+}
