@@ -21,7 +21,7 @@ export default function FooterSection() {
       {/* CTA SECTION */}
       <div className="text-center relative z-20">
 
-        <p className="tracking-[6px] text-[28px] font-semibold uppercase">
+        <p className="tracking-[6px] text-[28px] font-semibold text-montserrat uppercase">
             Fuel Your Fitness With Daily
           </p>
 

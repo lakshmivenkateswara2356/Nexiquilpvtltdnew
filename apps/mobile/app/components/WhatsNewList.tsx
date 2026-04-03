@@ -1,4 +1,4 @@
-import { FlatList } from "react-native"
+import { FlatList, StyleSheet } from "react-native"
 import { useEffect, useState } from "react"
 import WhatsNewCard from "./WhatsNewCard"
 
@@ -17,10 +17,6 @@ export default function WhatsNewList(){
 const [data,setData] = useState<Item[]>([])
 
 useEffect(()=>{
-
-const fetchDummyAPI = ()=>{
-
-setTimeout(()=>{
 
 const dummyData: Item[] = [
 
@@ -52,12 +48,6 @@ link:"/meal/3"
 
 setData(dummyData)
 
-},800)
-
-}
-
-fetchDummyAPI()
-
 },[])
 
 return(
@@ -65,19 +55,29 @@ return(
 <FlatList
 data={data}
 horizontal
-pagingEnabled   // makes each card snap to screen
 showsHorizontalScrollIndicator={false}
+contentContainerStyle={styles.container}
 keyExtractor={(item)=>item.id}
 renderItem={({item})=>(
+
 <WhatsNewCard
 title={item.title}
 subtitle={item.subtitle}
 image={item.image}
 link={item.link}
 />
+
 )}
 />
 
 )
 
 }
+
+const styles = StyleSheet.create({
+
+container:{
+paddingHorizontal:20
+}
+
+})

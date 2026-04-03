@@ -37,7 +37,7 @@ export default function ExploreTrendCard({
         imageStyle={styles.image}
       >
         <LinearGradient
-          colors={["transparent", "rgba(0,0,0,0.7)"]}
+          colors={["transparent", "rgba(0,0,0,0.75)"]}
           style={styles.overlay}
         >
           <View style={styles.bottomRow}>
@@ -65,24 +65,24 @@ export default function ExploreTrendCard({
 
 const styles = StyleSheet.create({
   wrapper: {
-    marginHorizontal: 20,
-    marginBottom: 20,
+    width: "100%",
+    marginBottom: 18,
   },
 
   card: {
-    height: 280,
-    borderRadius: 24,
+    height: 240,
+    width: "100%",
+    borderRadius: 22,
     overflow: "hidden",
-    padding: 20,
     justifyContent: "flex-end",
   },
 
   image: {
-    borderRadius: 24,
+    borderRadius: 22,
   },
 
   overlay: {
-    padding: 20,
+    padding: 18,
   },
 
   bottomRow: {
@@ -93,14 +93,13 @@ const styles = StyleSheet.create({
 
   textSection: {
     flex: 1,
-    paddingRight: 12,
+    paddingRight: 10,
   },
 
   title: {
     color: "#fff",
     fontSize: 20,
     fontWeight: "700",
-    lineHeight: 24,
   },
 
   subtitleRow: {
@@ -112,7 +111,7 @@ const styles = StyleSheet.create({
   divider: {
     width: 2,
     height: 16,
-    backgroundColor: "rgba(255,255,255,0.8)",
+    backgroundColor: "rgba(255,255,255,0.9)",
     marginRight: 8,
   },
 
@@ -123,9 +122,9 @@ const styles = StyleSheet.create({
   },
 
   arrowButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     backgroundColor: "#fff",
     justifyContent: "center",
     alignItems: "center",

@@ -7,20 +7,27 @@ export default function ExploreSection() {
   const exploreCards = [
     {
       id: 1,
+      title: "Appointments",
+      description: "Discover Events, Activities And Lifestyle Experiences",
+      image: Cardimg3,
+      button: "Explore Experiences"
+    },
+    {
+      id: 2,
       title: "Eat Smart Live Better",
       description: "Eat Smart — Subscribe Or Order Fresh In Minutes",
       image: Cardimg1,
       button: "Start Your Meal Journey"
     },
     {
-      id: 2,
+      id: 3,
       title: "Style That Speaks",
       description: "Explore Exclusive Drops And Street Fashion",
       image: Cardimg2,
       button: "Find Your Style"
     },
     {
-      id: 3,
+      id: 4,
       title: "Experiences That Inspire",
       description: "Discover Events, Activities And Lifestyle Experiences",
       image: Cardimg3,
@@ -60,12 +67,13 @@ export default function ExploreSection() {
 
 
         {/* Scrollable Cards */}
-        <div className="flex gap-10 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-6">
+        <div className="flex gap-10 overflow-x-auto scroll-smooth snap-x snap-mandatory  pb-6">
 
           {exploreCards.map((card) => (
             <div
               key={card.id}
-              className="w-[650px] h-[390px] snap-start relative rounded-3xl overflow-hidden group shadow-xl flex-shrink-0"
+             className="w-[650px] h-[390px] snap-start p-[20px] relative rounded-3xl overflow-hidden group flex-shrink-0 transition-all duration-500 
+  shadow-lg hover:shadow-[0_0_40px_rgba(255,80,0,0.6)]"
             >
 
               {/* Card Image */}
@@ -90,7 +98,7 @@ export default function ExploreSection() {
                 </p>
 
                 {/* Button */}
-                <button className="mt-6 flex items-center justify-between w-full bg-[#f2f2f2] text-black px-6 py-1 rounded-full shadow-md border-b-4 border-red-500 hover:scale-[1.02] transition">
+                <button className="mt-6 flex items-center justify-between w-full bg-[#f2f2f2] text-black px-6 py-1 rounded-full shadow-md border-b-4 border-red-500 hover:scale-[1.02] hover:bg-[#CC0000] hover:border-white transition">
 
                   <span className="text-sm font-medium">
                     {card.button}

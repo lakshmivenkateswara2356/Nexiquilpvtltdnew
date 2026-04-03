@@ -20,7 +20,7 @@ marginBottom:10
 
 title:{
 fontSize:18,
-fontWeight:"bold",
+fontFamily:"montserrat-bold",
 color:"#333"
 }
 

@@ -1,5 +1,12 @@
 import React, { useEffect, useState, useRef } from "react";
-import { View, Text, StyleSheet, Dimensions, Animated } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  Dimensions,
+  Animated,
+  Image,
+} from "react-native";
 import { BlurView } from "expo-blur";
 
 const { height } = Dimensions.get("window");
@@ -27,7 +34,6 @@ export default function DeliveryTracker({ etaMinutes = 5 }: Props) {
 
   const progress = (total - timeLeft) / total;
 
-  // Animate the border fill
   useEffect(() => {
     Animated.timing(progressAnim, {
       toValue: progress,
@@ -38,19 +44,23 @@ export default function DeliveryTracker({ etaMinutes = 5 }: Props) {
 
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
-  const formattedTime = `${minutes.toString().padStart(2,"0")}:${seconds.toString().padStart(2,"0")}`;
 
-  // Calculate animated lengths for 3 sides
+  const formattedTime = `${minutes
+    .toString()
+    .padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+
   const animatedHeight = progressAnim.interpolate({
     inputRange: [0, 0.33],
     outputRange: ["0%", "100%"],
     extrapolate: "clamp",
   });
+
   const animatedTop = progressAnim.interpolate({
     inputRange: [0.33, 0.66],
     outputRange: ["0%", "100%"],
     extrapolate: "clamp",
   });
+
   const animatedBottom = progressAnim.interpolate({
     inputRange: [0.66, 1],
     outputRange: ["0%", "100%"],
@@ -59,18 +69,23 @@ export default function DeliveryTracker({ etaMinutes = 5 }: Props) {
 
   return (
     <View style={styles.wrapper}>
-      <BlurView intensity={35} tint="light" style={styles.container}>
-        
-        {/* Left vertical */}
+      <View style={styles.borderContainer}>
+        {/* Animated Borders */}
         <Animated.View style={[styles.leftBorder, { height: animatedHeight }]} />
-        {/* Top horizontal */}
         <Animated.View style={[styles.topBorder, { width: animatedTop }]} />
-        {/* Bottom horizontal */}
         <Animated.View style={[styles.bottomBorder, { width: animatedBottom }]} />
 
-        <Text style={styles.label}>Arriving</Text>
-        <Text style={styles.time}>{formattedTime}</Text>
-      </BlurView>
+        {/* Glass Card */}
+        <BlurView intensity={40} tint="light" style={styles.container}>
+          <Image
+            source={require("../assets/images/coloryhivimgs/deleveryboy.png")}
+            style={styles.image}
+          />
+
+          <Text style={styles.label}>Arriving</Text>
+          <Text style={styles.time}>{formattedTime}</Text>
+        </BlurView>
+      </View>
     </View>
   );
 }
@@ -80,47 +95,68 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: 0,
     top: height * 0.45,
-    zIndex: 999
+    zIndex: 999,
   },
+
+  borderContainer: {
+    borderTopLeftRadius: 24,
+    borderBottomLeftRadius: 24,
+  },
+
   container: {
-    width: 90,
-    height: 120,
-    borderTopLeftRadius: 22,
-    borderBottomLeftRadius: 22,
-    overflow: "hidden",
+    width: 95,
+    height: 130,
+    borderTopLeftRadius: 24,
+    borderBottomLeftRadius: 24,
     justifyContent: "center",
     alignItems: "center",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.4)"
+    paddingVertical: 10,
+    overflow: "hidden",
   },
+
+  image: {
+    width: 34,
+    height: 34,
+    resizeMode: "contain",
+    marginBottom: 6,
+  },
+
   label: {
     fontSize: 11,
-    color: "#fff"
+    color: "#ffffff",
+    opacity: 0.9,
   },
+
   time: {
     fontSize: 16,
     fontWeight: "bold",
-    color: "#FFA726"
+    color: "#FFA726",
   },
+
   leftBorder: {
     position: "absolute",
-    left: 0,
+    left: -2,
     bottom: 0,
     width: 4,
-    backgroundColor: "#FFA726"
+    backgroundColor: "#FFA726",
+    borderBottomLeftRadius: 24,
   },
+
   topBorder: {
     position: "absolute",
-    top: 0,
+    top: -2,
     left: 0,
     height: 4,
-    backgroundColor: "#FFA726"
+    backgroundColor: "#FFA726",
+    borderTopLeftRadius: 24,
   },
+
   bottomBorder: {
     position: "absolute",
-    bottom: 0,
+    bottom: -2,
     right: 0,
     height: 4,
-    backgroundColor: "#FFA726"
-  }
+    backgroundColor: "#FFA726",
+    borderBottomLeftRadius: 24,
+  },
 });

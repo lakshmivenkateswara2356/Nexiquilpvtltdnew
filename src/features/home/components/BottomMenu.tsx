@@ -1,15 +1,25 @@
 import { useState } from "react";
-import { Home, CalendarCheck, Shirt, PartyPopper } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import {
+  Home,
+  Utensils,
+  Shirt,
+  Ticket,
+  CalendarCheck,
+} from "lucide-react";
 
 const menus = [
-  { name: "Home", icon: Home },
-  { name: "visit", icon: CalendarCheck },
-  
+  { name: "Home", icon: Home, path: "/" },
+  { name: "Food", icon: Utensils, path: "/foodpage" },
+  { name: "Fashion", icon: Shirt, path: "/fashion" },
+  { name: "Event", icon: Ticket, path: "/events" },
+  { name: "Visit", icon: CalendarCheck, path: "/appointments" },
 ];
 
 export default function BottomMenu() {
   const [active, setActive] = useState("Home");
   const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <div
@@ -17,10 +27,9 @@ export default function BottomMenu() {
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
     >
-
       {/* Menu */}
       <div
-        className={`bg-[#2A88BF]/30 backdrop-blur-xl px-10 z-[100]  py-4 rounded-2xl flex gap-16 text-white shadow-xl transition-all duration-500 mb-[-16px]
+        className={`bg-[#2A88BF]/30 backdrop-blur-xl w-full px-10 z-[100] py-4 rounded-2xl flex gap-10 text-white shadow-xl transition-all duration-500 mb-[-16px]
         ${
           open
             ? "opacity-100 translate-y-0"
@@ -33,13 +42,15 @@ export default function BottomMenu() {
           return (
             <div
               key={menu.name}
-              onClick={() => setActive(menu.name)}
-              className="flex flex-col items-center  cursor-pointer group relative"
+              onClick={() => {
+                setActive(menu.name);
+                navigate(menu.path);
+              }}
+              className="flex flex-col items-center cursor-pointer group relative"
             >
-
-              {/* Professional Outline Icon */}
+              {/* Icon */}
               <Icon
-                size={22}
+                size={24}
                 strokeWidth={2}
                 className={`transition-all duration-300 ${
                   active === menu.name
@@ -48,9 +59,10 @@ export default function BottomMenu() {
                 }`}
               />
 
+              {/* Label */}
               <span className="text-sm mt-1">{menu.name}</span>
 
-              {/* Active / Hover line */}
+              {/* Active / Hover underline */}
               <div
                 className={`absolute -bottom-2 h-[3px] rounded-full bg-orange-400 transition-all duration-300
                 ${

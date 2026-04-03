@@ -75,15 +75,15 @@ style={styles.overlay}
 const styles = StyleSheet.create({
 
 cardWrapper:{
-width: width - 40,   // perfect fit with margin
-marginHorizontal:10,
-marginBottom:20
+width: width * 0.92,
+marginRight:16
 },
 
 card:{
-height:270,
-width:"100%",
-justifyContent:"flex-end"
+height:260,
+justifyContent:"flex-end",
+borderRadius:20,
+overflow:"hidden"
 },
 
 image:{
@@ -91,8 +91,7 @@ borderRadius:20
 },
 
 overlay:{
-padding:18,
-borderRadius:20
+padding:18
 },
 
 row:{
@@ -107,21 +106,21 @@ paddingRight:10
 
 title:{
 color:"#fff",
-fontSize:16,
+fontSize:18,
 fontWeight:"700"
 },
 
 subtitle:{
 color:"#ddd",
-fontSize:12,
+fontSize:13,
 marginTop:4,
-lineHeight:16
+lineHeight:18
 },
 
 circleBtn:{
-width:34,
-height:34,
-borderRadius:17,
+width:36,
+height:36,
+borderRadius:18,
 backgroundColor:"#fff",
 justifyContent:"center",
 alignItems:"center"

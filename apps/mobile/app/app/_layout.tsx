@@ -1,5 +1,8 @@
 import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+const queryClient = new QueryClient();
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -14,17 +17,19 @@ export default function RootLayout() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      
-      {/* Onboarding will open first */}
-      <Stack.Screen name="onboarding/index" />
+    <QueryClientProvider client={queryClient}>
+      <Stack screenOptions={{ headerShown: false }}>
 
-      {/* Login screen */}
-      <Stack.Screen name="auth/login" />
+        {/* Onboarding */}
+        <Stack.Screen name="onboarding/index" />
 
-      {/* Main app tabs */}
-      <Stack.Screen name="(tabs)" />
+        {/* Login */}
+        <Stack.Screen name="auth/login" />
 
-    </Stack>
+        {/* Main Tabs */}
+        <Stack.Screen name="(tabs)" />
+
+      </Stack>
+    </QueryClientProvider>
   );
 }
