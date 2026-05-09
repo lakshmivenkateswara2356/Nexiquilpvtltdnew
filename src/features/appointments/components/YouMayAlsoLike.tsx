@@ -1,4 +1,6 @@
-import { Heart } from "lucide-react";
+"use client";
+
+import { Heart,MapPin } from "lucide-react";
 
 const services = [
   {
@@ -10,6 +12,7 @@ const services = [
     price: "₹500",
     rating: 4.7,
     tag: "Home-visit",
+    isActive: true, // ✅ dummy status
     image:
       "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9",
     avatar:
@@ -24,6 +27,7 @@ const services = [
     price: "₹500",
     rating: 4.7,
     tag: "Home-visit",
+    isActive: false,
     image:
       "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9",
     avatar:
@@ -38,6 +42,37 @@ const services = [
     price: "₹500",
     rating: 4.7,
     tag: "Virtual",
+    isActive: true,
+    image:
+      "https://images.unsplash.com/photo-1589829545856-d10d557cf95f",
+    avatar:
+      "https://randomuser.me/api/portraits/women/68.jpg",
+  },
+  {
+    id: 4,
+    title: "Attorney & Law Services",
+    name: "Adv. Priya Sharma",
+    category: "LEGAL SERVICES",
+    location: "Banjara Hills, Hyderabad",
+    price: "₹500",
+    rating: 4.7,
+    tag: "Virtual",
+    isActive: false,
+    image:
+      "https://images.unsplash.com/photo-1589829545856-d10d557cf95f",
+    avatar:
+      "https://randomuser.me/api/portraits/women/68.jpg",
+  },
+  {
+    id: 6,
+    title: "Attorney & Law Services",
+    name: "Adv. Priya Sharma",
+    category: "LEGAL SERVICES",
+    location: "Banjara Hills, Hyderabad",
+    price: "₹500",
+    rating: 4.7,
+    tag: "Virtual",
+    isActive: true,
     image:
       "https://images.unsplash.com/photo-1589829545856-d10d557cf95f",
     avatar:
@@ -47,68 +82,75 @@ const services = [
 
 function ServiceCard({ item }) {
   return (
-    <div className="group relative rounded-3xl overflow-hidden transition-all duration-300 hover:shadow-[0_0_40px_rgba(59,130,246,0.35)]">
+    <div className="group relative rounded-[30px] overflow-hidden transition-all duration-300 hover:shadow-[0_0_30px_rgba(59,130,246,0.25)] min-w-[260px] max-w-[260px] flex-shrink-0">
       
       {/* Image */}
       <img
         src={item.image}
         alt={item.title}
-        className="h-[300px] w-full object-cover"
+        className="w-full h-[300px] rounded-[30px] object-cover"
       />
 
       {/* Overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
 
-      {/* Top Section */}
-      <div className="absolute top-4 left-4 right-4 flex justify-between items-center">
-        <span className="text-[10px] tracking-widest text-white/80 border border-white/30 px-3 py-1 rounded-full backdrop-blur">
+      {/* Top */}
+      <div className="absolute top-3 left-3 right-3 flex justify-between items-center">
+        <span className="text-[9px] tracking-widest text-white/80 border border-white/30 px-2 py-1 rounded-full backdrop-blur">
           {item.category}
         </span>
 
         <button className="bg-white/90 hover:bg-white transition p-2 rounded-full">
-          <Heart className="w-4 h-4 text-black" />
+          <Heart className="w-3 h-3 text-black" />
         </button>
       </div>
 
-      {/* Bottom Content */}
-      <div className="absolute backdrop-blur-[10px]
-          bg-white/10 bottom-0 w-full p-5 text-white">
+      {/* Bottom */}
+      <div className="absolute bottom-0 w-full p-4 text-white rounded-t-[20px]  backdrop-blur-[10px] bg-white/10">
         
-        {/* Avatar + Rating */}
-        <div className="flex  items-center gap-2 mb-2">
-          <img
-            src={item.avatar}
-            className="w-11 h-11 rounded-full border-2 mt-[-70px] border-white"
-          />
+        <div className="flex items-center gap-2 mb-2">
+          
+          {/* 🔥 Avatar + Status */}
+          <div className="relative">
+            <img
+              src={item.avatar}
+              className="w-9 h-9 rounded-full border-2 -mt-8 border-white"
+            />
 
-          <div className="text-xs leading-tight">
-            <p className="font-medium">{item.title}</p>
-            <p className="text-white/70 text-[11px]">{item.name}</p>
+            {/* Status Dot */}
+            <span
+              className={`absolute bottom-0 left-2 w-2 h-2 rounded-full border-2 border-white ${
+                item.isActive ? "bg-green-500" : "bg-red-500"
+              }`}
+            />
           </div>
 
-          <span className="ml-auto text-[11px] bg-white text-black px-2 py-0.5 rounded-md font-medium">
+          
+          <span className="ml-auto text-[10px] bg-white text-black px-2 py-0.5 rounded-md font-medium">
             ⭐ {item.rating}
           </span>
         </div>
-
-        {/* Location */}
-        <p className="text-[11px] text-white/70 mb-3">
-          📍 {item.location}
-        </p>
-
-        {/* Price + CTA */}
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-[10px] text-white/60">Price starts from</p>
-            <p className="text-2xl font-bold">{item.price}</p>
+        <div className="text-[11px] leading-tight">
+            <p className="font-medium">{item.title}</p>
+            <p className="text-white/70 py text-[10px]">{item.name}</p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] bg-white/20 backdrop-blur px-3 py-1 rounded-full">
-              {item.tag}
-            </span>
+<div className="flex justify-between items-center text-[10px] text-white">
+        <p className="flex items-center gap-1">
+        <MapPin size={12} className="text-[#7C0002]" />{item.location}
+        </p>
+        </div>
 
-            <button className="w-9 h-9 flex items-center justify-center rounded-full border border-white hover:bg-white hover:text-black transition">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-[9px] text-white/60">Price starts</p>
+            <p className="text-[22px] font-bold">{item.price}</p>
+          </div>
+
+          <div className="flex items-center gap-1">
+            
+
+            <button className="w-8 h-8 flex items-center justify-center rounded-full border border-white hover:bg-white hover:text-black transition">
               →
             </button>
           </div>
@@ -120,25 +162,25 @@ function ServiceCard({ item }) {
 
 export default function YouMayAlsoLike({ data = services }) {
   return (
-    <section className="px-6 py-20 bg-white">
-      
+    <section className="px-[50px] py-16 bg-white">
+
       {/* Header */}
-      <div className="text-center max-w-xl mx-auto mb-14">
+      <div className="text-center max-w-xl mx-auto mb-10">
         <h2 className="text-3xl font-semibold text-gray-900">
           You Might Also Like
         </h2>
         <p className="text-gray-500 text-sm mt-3 leading-relaxed">
-          Discover our top picks that are freshly made, bursting with flavor,
-          and tailored to help you achieve your goals.
+          Discover our top picks tailored for you.
         </p>
       </div>
 
-      {/* Grid */}
-      <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+      {/* Scroll */}
+      <div className="flex gap-4 overflow-x-auto scrollbar-hide px-6">
         {data.map((item) => (
           <ServiceCard key={item.id} item={item} />
         ))}
       </div>
+
     </section>
   );
 }

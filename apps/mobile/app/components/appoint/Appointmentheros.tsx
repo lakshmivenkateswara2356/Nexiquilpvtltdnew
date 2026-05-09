@@ -13,21 +13,21 @@ const { width, height } = Dimensions.get("window");
 
 const slides = [
   {
-    image: require("../../assets/images/coloryhivimgs/Appointments/barbercard.png"),
+    image: require("../../assets/images/appiontmenthome.png"),
     redTitle: "APPOINTMENT'S.",
     title1: "TIME SAVER",
     title2: "EASY & FAST",
     desc: "Discover Quick Appointments Services And Gig Workers Near You.",
   },
   {
-    image: require("../../assets/images/coloryhivimgs/Appointments/barbercard.png"),
+    image: require("../../assets/images/appiontmenthome.png"),
     redTitle: "BOOK FAST.",
     title1: "NO WAITING",
     title2: "ANYTIME",
     desc: "Book Trusted Professionals Instantly in few clicks.",
   },
   {
-    image: require("../../assets/images/coloryhivimgs/Appointments/barbercard.png"),
+    image: require("../../assets/images/appiontmenthome.png"),
     redTitle: "SMART BOOKING.",
     title1: "SAVE TIME",
     title2: "LIVE EASY",
@@ -106,6 +106,7 @@ const styles = StyleSheet.create({
   image: {
     flex: 1,
     justifyContent: "flex-end",
+    backgroundSize: "cover",
   },
 
   overlay: {
@@ -125,14 +126,14 @@ const styles = StyleSheet.create({
   },
 
   redTitle: {
-    color: "#7C0002",
-    fontWeight: "800",
-    fontSize: 18,
+    color: "#8e0002",
+    fontFamily: "montserrat-bold",
+    fontSize: 22,
   },
 
   title: {
     color: "#fff",
-    fontWeight: "700",
+   fontFamily: "montserrat-bold",
     fontSize: 22,
   },
 
@@ -140,6 +141,7 @@ const styles = StyleSheet.create({
     color: "rgba(255,255,255,0.8)",
     marginTop: 10,
     fontSize: 13,
+    fontFamily: "montserrat-bold",
     lineHeight: 18,
   },
 

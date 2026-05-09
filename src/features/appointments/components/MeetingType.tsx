@@ -23,7 +23,14 @@ export default function MeetingType({
   ];
 
   return (
-    <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-200">
+    <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-200 border
+    border-white/60
+
+    shadow-[0_20px_60px_rgba(15,23,42,0.12)]
+
+    hover:shadow-[0_25px_70px_rgba(15,23,42,0.16)]
+
+    transition-all">
 
       {/* Title */}
       <h3 className="text-xs sm:text-sm font-semibold text-gray-700 mb-4 sm:mb-5">

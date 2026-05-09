@@ -15,8 +15,8 @@ export default function ExploreServicesHeader() {
         <div className="pl-6 md:pl-12">
           <h2 className="text-[#4A4A4A] font-semibold leading-tight
                          text-[26px] md:text-[40px]">
-            Choose How You Want <br />
-            To Eat Today
+            Explore our  <br />
+            Popular services
           </h2>
         </div>
 

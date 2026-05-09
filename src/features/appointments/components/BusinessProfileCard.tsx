@@ -32,7 +32,7 @@ type Profile = {
 function BusinessProfileCard({ profile }: { profile?: Profile }) {
   if (!profile) return null;
 
-  const services = profile.services || {};
+  const services = profile.services ?? {};
 
   return (
     <div
@@ -45,7 +45,6 @@ function BusinessProfileCard({ profile }: { profile?: Profile }) {
       shadow-[0_12px_40px_rgba(0,0,0,0.25)]
       pt-16 sm:pt-20 pb-5 sm:pb-6 px-4 sm:px-5
       text-center
-
       transform-gpu
       will-change-transform
       isolate
@@ -62,6 +61,9 @@ function BusinessProfileCard({ profile }: { profile?: Profile }) {
             src={profile.image || "https://via.placeholder.com/200"}
             loading="lazy"
             alt="profile"
+            onError={(e: any) => {
+              e.currentTarget.src = "https://via.placeholder.com/200";
+            }}
             className="
               w-[90px] h-[90px]
               sm:w-[120px] sm:h-[120px]
@@ -80,14 +82,14 @@ function BusinessProfileCard({ profile }: { profile?: Profile }) {
 
       {/* Business Name */}
       <h2 className="text-white text-[18px] sm:text-[22px] mt-[-25px] sm:mt-[-30px] font-bold leading-tight">
-        {profile.businessName || "Business Name"}
+         {profile.ownerName || "Owner"}
       </h2>
 
       {/* Owner */}
-      <p className="text-white/90 text-xs sm:text-sm italic mt-1 flex items-center justify-center gap-1">
+      <h2 className="text-white/90 text-xs sm:text-sm italic mt-1 flex items-center justify-center gap-1">
         {profile.ownerName || "Owner"}
         <BadgeCheck className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-      </p>
+      </h2>
 
       {/* Rating */}
       <div className="mt-1 flex justify-center items-end gap-1">
@@ -102,13 +104,13 @@ function BusinessProfileCard({ profile }: { profile?: Profile }) {
 
       {/* Services */}
       <div className="flex justify-center gap-2 sm:gap-3 mt-2">
-        {services.phone && (
+        {services.phone === true && (
           <ServiceBox icon={<Phone size={16} />} label="phone" />
         )}
-        {services.virtual && (
+        {services.virtual === true && (
           <ServiceBox icon={<Video size={16} />} label="virtual" />
         )}
-        {services.inPerson && (
+        {services.inPerson === true && (
           <ServiceBox icon={<User size={16} />} label="in-person" />
         )}
       </div>
@@ -161,13 +163,15 @@ function BusinessProfileCard({ profile }: { profile?: Profile }) {
 /* ================= COMPONENTS ================= */
 
 const ServiceBox = memo(
-  ({ icon, label }: { icon: any; label: string }) => (
-    <div className="
+  ({ icon, label }: { icon: React.ReactNode; label: string }) => (
+    <div
+      className="
       bg-white rounded-lg sm:rounded-xl
       w-[55px] h-[55px]
       sm:w-[65px] sm:h-[65px]
       flex flex-col items-center justify-center shadow
-    ">
+    "
+    >
       {icon}
       <p className="text-[10px] sm:text-[12px] mt-1">{label}</p>
     </div>
@@ -177,7 +181,15 @@ const ServiceBox = memo(
 ServiceBox.displayName = "ServiceBox";
 
 const Stat = memo(
-  ({ icon, value, label }: any) => (
+  ({
+    icon,
+    value,
+    label,
+  }: {
+    icon: React.ReactNode;
+    value: any;
+    label: string;
+  }) => (
     <div className="flex flex-col items-center text-black">
       {icon}
       <h1 className="font-bold text-xs sm:text-sm">{value}</h1>

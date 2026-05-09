@@ -6,6 +6,13 @@ export interface Service {
   location: string;
   price: number;
   rating: number;
+
+  // ✅ NEW FIELD (fixes your error)
+  meetingTypes?: string[];
+
+  // optional old fallback
   tag?: string;
+
   image: string;
+  isActive?: boolean;
 }

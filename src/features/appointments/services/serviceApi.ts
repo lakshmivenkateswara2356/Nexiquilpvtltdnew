@@ -2,8 +2,7 @@ import { Service } from "../services/service";
 import Electricimg from "../../../Assets/Appointment/electrical.png";
 import Barber from "../../../Assets/Appointment/barbercard.png";
 import Fashion from "../../../Assets/Appointment/fashion.png";
-import Lawyer from "../../../Assets/Appointment//lawyercard.png";
-
+import Lawyer from "../../../Assets/Appointment/lawyercard.png";
 
 export const getServices = async (): Promise<Service[]> => {
   return new Promise((resolve) => {
@@ -13,13 +12,12 @@ export const getServices = async (): Promise<Service[]> => {
           id: 1,
           category: "Beauty",
           title: "BARBER SHOP",
-          name: "Beautician",
+          name: "Beautician Services Pro",
           location: "Banjara Hills, Hyderabad",
           price: 500,
           rating: 4.7,
-          tag: "Home-visit",
-          image:
-            Barber,
+          meetingTypes: ["Home Visit", "Salon Visit"],
+          image: Barber,
         },
         {
           id: 2,
@@ -29,19 +27,19 @@ export const getServices = async (): Promise<Service[]> => {
           location: "Hyderabad",
           price: 500,
           rating: 4.5,
-          image:
-            Electricimg,
+          meetingTypes: ["Home Visit"],
+          image: Electricimg,
         },
         {
           id: 3,
           category: "Health",
           title: "General Health Checkup",
-          name: "Doctor",
+          name: "Doctor Consultation Advanced",
           location: "Hyderabad",
           price: 500,
           rating: 4.8,
-          image:
-            Fashion,
+          meetingTypes: ["Virtual","Video Call","Home Visit", ],
+          image: Fashion,
         },
         {
           id: 4,
@@ -51,19 +49,19 @@ export const getServices = async (): Promise<Service[]> => {
           location: "Hyderabad",
           price: 500,
           rating: 4.6,
-          image:
-            Lawyer,
+          meetingTypes: ["Virtual","Home Visit", ],
+          image: Lawyer,
         },
         {
           id: 5,
           category: "Tech",
           title: "Technical Services",
-          name: "Engineer",
+          name: "Senior Engineer Expert Services",
           location: "Hyderabad",
           price: 500,
           rating: 4.6,
-          image:
-            Lawyer,
+          meetingTypes: ["Virtual","Home Visit", "Video Call"],
+          image: Lawyer,
         },
       ]);
     }, 400);

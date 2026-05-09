@@ -81,8 +81,8 @@ export default function RatingsSection() {
   }
 
   return (
-    <div className="bg-white px-4 sm:px-6 py-10 sm:py-16">
-      <div className="w-full sm:w-[90%] lg:w-[80%] mx-auto">
+    <div className="bg-white px-0 sm:px-6 py-1 sm:py-16">
+      <div className="w-full sm:w-[90%] lg:w-[90%] mx-auto">
 
         {/* TOP SECTION */}
         <div className="
@@ -90,7 +90,7 @@ export default function RatingsSection() {
           lg:justify-between lg:items-start 
           gap-6 mb-10
         ">
-          <h2 className="text-xl sm:text-2xl font-semibold text-gray-800">
+          <h2 className="text-[30px] sm:text-2xl font-semibold text-gray-800">
             Rating & Reviews
           </h2>
 
@@ -103,7 +103,7 @@ export default function RatingsSection() {
             {/* AVG RATING */}
             <div className="
               text-[48px] sm:text-[64px] lg:text-[88px] 
-              font-regular text-black leading-none
+              font-semibold text-black leading-none
             ">
               {summary.average}
               <span className="text-[20px] sm:text-[28px] lg:text-[33px] font-medium">
@@ -149,7 +149,7 @@ export default function RatingsSection() {
           {reviews.map((review) => (
             <div
               key={review.id}
-              className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm"
+              className="bg-[#F8F8F8] w-[100%] rounded-[40px] p-4 sm:p-5 shadow-sm"
             >
               <h4 className="font-semibold text-gray-800 text-sm sm:text-base">
                 {review.name}

@@ -1,6 +1,13 @@
 import { Service } from "../services/service";
-import { Star, MapPin, HomeIcon, Heart, ArrowRight } from "lucide-react";
-import { useState } from "react";
+import {
+  MapPin,
+  HomeIcon,
+  Heart,
+  ArrowRight,
+  Video,
+  Laptop,
+} from "lucide-react";
+import { useState, useEffect } from "react";
 
 interface Props {
   data?: Service;
@@ -12,22 +19,57 @@ export default function ServiceCard({ data, navigate }: Props) {
 
   if (!data) return null;
 
+  const isActive = data.isActive ?? true;
+
+  useEffect(() => {
+    console.log("FULL DATA:", data);
+  }, [data]);
+
+  // ✅ HANDLE TYPES
+  let rawTypes: any =
+    data.meetingTypes ||
+    data.meetingType ||
+    data.tags ||
+    data.tag ||
+    [];
+
+  let meetingTypes: string[] = [];
+
+  if (Array.isArray(rawTypes)) {
+    meetingTypes = rawTypes;
+  } else if (typeof rawTypes === "string") {
+    meetingTypes = rawTypes.split(",");
+  }
+
+  if (meetingTypes.length === 0) {
+    meetingTypes = ["Home Visit"];
+  }
+
+  meetingTypes = meetingTypes.map((t) => t.trim()).filter(Boolean);
+
+  // ✅ ICONS
+  const getIcon = (type: string) => {
+    const t = type.toLowerCase();
+    if (t.includes("home")) return <HomeIcon size={10} />;
+    if (t.includes("video")) return <Video size={10} />;
+    if (t.includes("virtual") || t.includes("online"))
+      return <Laptop size={10} />;
+    return <HomeIcon size={10} />;
+  };
+
   return (
     <div
       onClick={() =>
         navigate && navigate(`/Business`, { state: { card: data } })
       }
-      className="
-        group relative w-full h-[300px] rounded-[22px] overflow-hidden cursor-pointer
-        transition-all duration-500 ease-out
-        hover:shadow-[0_0_20px_rgba(59,130,246,0.9),0_0_50px_rgba(59,130,246,0.7),0_0_100px_rgba(59,130,246,0.5)]
-      "
+      className="group relative w-[285px]   h-[300px] gap-4 rounded-[40px] overflow-hidden
+      hover:shadow-[0_0_15px_rgb(99,180,226),0_0_10px_rgb(155,206,234)]"
     >
       {/* IMAGE */}
       <img
-        src={`${data.image}?w=600&q=80`}
+        src={data.image}
         alt={data.title}
-        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700"
+        className="absolute w-full h-full object-cover"
       />
 
       {/* OVERLAY */}
@@ -35,112 +77,99 @@ export default function ServiceCard({ data, navigate }: Props) {
 
       {/* CATEGORY */}
       <div className="absolute top-3 left-3 z-20">
-        <span className="text-[10px] tracking-widest uppercase bg-white/40 border border-white backdrop-blur-md px-3 py-[3px] rounded-full text-white/90">
+        <span className="text-[10px] uppercase bg-white/40 border backdrop-blur-md px-3 py-[3px] rounded-full text-white">
           {data.category}
         </span>
       </div>
 
-      {/* ❤️ FAVORITE ICON */}
+      {/* ❤️ */}
       <div className="absolute top-3 right-3 z-20">
         <button
           onClick={(e) => {
-            e.stopPropagation(); // prevent navigation
+            e.stopPropagation();
             setFav(!fav);
           }}
-          className="w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-md transition"
+          className="w-9 h-9 rounded-full bg-white/80 flex items-center justify-center"
         >
-          <Heart
-            size={16}
-            className={`transition ${
-              fav ? "fill-red-500 text-red-500" : "text-gray-600"
-            }`}
-          />
+          <Heart size={16} stroke={fav ? "#ef4444" : "black"} />
         </button>
       </div>
 
       {/* CONTENT */}
-      <div className="relative z-10 h-full rounded-t-[50px] flex flex-col justify-end text-white">
-
-        {/* GLASS STRIP */}
-        <div className=" rounded-t-[50px]
-          absolute bottom-0 left-0 w-full h-[146px]
-          backdrop-blur-[10px] 
-          border-t border-white/0 rounded-t-[20px]
-        " />
+      <div className="relative z-10 h-full flex flex-col justify-end text-white">
+        <div className="absolute bottom-0 w-full h-[150px] backdrop-blur-[10px]" />
 
         {/* PROFILE */}
-        <div className="absolute bottom-[129px] left-4 z-20">
-          <img
-            src={`https://randomuser.me/api/portraits/women/${data.id + 10}.jpg`}
-            className="w-[50px] h-[50px] rounded-full border-2 border-white shadow-md"
+        <div className="absolute bottom-[135px] left-4 z-20">
+          <div className="flex justify-between items-center gap-[149px]">
+            <img
+              src={`https://randomuser.me/api/portraits/women/${data.id + 10}.jpg`}
+              className="w-[50px] h-[50px] rounded-full border-2 border-white shadow-md"
+            />
+            <div className="flex items-center gap-1 mt-[20px] px-2 py-[2px] bg-white text-black text-[10px] rounded">
+              ⭐ {data.rating}
+            </div>
+          </div>
+
+          <span
+            className={`absolute bottom-2 left-1 w-2 h-2 rounded-full border-2 border-white ${
+              isActive ? "bg-green-500" : "bg-red-500"
+            }`}
           />
         </div>
 
-        {/* TEXT */}
-        <div className="relative px-4 pb-0">
+        {/* 🔥 MAIN CONTAINER (ROW SPLIT) */}
+        <div className="relative px-4 pb-3 mt-[160px] flex justify-between items-start gap-2">
 
-          <div className="flex justify-between items-center">
+          {/* LEFT SIDE (TEXT) */}
+          <div className="flex flex-col gap-1  flex-1 min-w-0">
 
-            <h2 className="text-[18px] w-[200px] font-semibold line-clamp-1">
+            <h2 className="text-[16px] font-semibold w-[170px] overflow-x-auto whitespace-nowrap no-scrollbar">
               {data.title}
             </h2>
 
-            <div className="flex items-center gap-1 px-2 py-[2px] bg-white rounded-md text-[10px] text-black font-bold shadow">
-              <div>⭐</div> {data.rating}
-            </div>
-          </div>
+            <p
+              className="text-[10px] "
+              title={data.name}
+            >
+              {data.name}
+            </p>
 
-
-          <div className="flex flex-row">
-                                <div className="hidden md:block w-[1px] h-[19px] mr-1 -mt-1 bg-gray-400" />
-
-         
-          <p className="text-[10px] text-white">
-          
-            {data.name}
-          </p>
-           </div>
-
-          <div className="flex justify-between items-center text-[10px] text-white">
-            <div className="flex items-center gap-1 ">
-              <MapPin size={12} className="text-[#7C0002]" />
+            <div className="flex items-center gap-1 text-[10px]">
+              <MapPin size={12} color="#7C0002" />
               {data.location}
             </div>
 
-            <span className="bg-white flex items-center text-black px-2 py-[0px] gap-1 rounded-full text-[10px]">
-              <HomeIcon size={10} />
-              {data.tag || "Home-visit"}
-            </span>
+            <div className="mt-1">
+              <p className="text-[9px]">Price starts from</p>
+              <p className="text-[20px] font-bold">₹{data.price}</p>
+            </div>
+
           </div>
 
-          <div className="flex justify-between pb-[15px] items-end mt-1">
-            <div>
-              <p className="text-[9px] text-white">
-                Price starts from
-              </p>
-              <p className="text-[26px] font-bold">
-                ₹{data.price}
-              </p>
-            </div>
+          {/* RIGHT SIDE (MEETING TYPES) */}
+          <div className="flex flex-col items-end gap-1 max-h-[80px] mt-[10px] overflow-y-auto">
 
-            <div className="
-              w-8 h-8 rounded-full border border-white/40
-              flex items-center justify-center
-              group-hover:bg-white group-hover:text-black
-              transition
-            ">
-              <ArrowRight size={12} />
-            </div>
+            {meetingTypes.map((type, i) => (
+              <span
+                key={i}
+                className="bg-white text-black px-2 py-[2px] rounded-full text-[9px] flex items-center gap-1 whitespace-nowrap"
+              >
+                {getIcon(type)}
+                {type}
+              </span>
+            ))}
+
           </div>
 
         </div>
-      </div>
 
-      {/* BLUE GLOW */}
-      <div className="
-        absolute inset-0 opacity-0 group-hover:opacity-100 transition
-        bg-[radial-gradient(circle_at_50%_20%,rgba(59,130,246,0.25),transparent_70%)]
-      " />
+        {/* ARROW */}
+        <div className="absolute bottom-3 right-3 w-8 h-8 rounded-full border border-white/40 flex items-center justify-center group-hover:bg-white group-hover:text-black transition">
+          <ArrowRight size={12} />
+        </div>
+
+      </div>
     </div>
   );
 }

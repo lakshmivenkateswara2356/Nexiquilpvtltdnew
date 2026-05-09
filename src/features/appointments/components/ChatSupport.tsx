@@ -10,7 +10,7 @@ export default function ChatSupport() {
       {!open && (
         <button
           onClick={() => setOpen(true)}
-          className="fixed bottom-6 left-6 backdrop-blur-[10px] bg-[#2F7FB5] text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center"
+          className="fixed bottom-6 left-6 backdrop-blur-[20px] bg-[#2F7FB5] text-white w-14  h-14 rounded-full shadow-lg flex items-center justify-center"
         >
           💬
         </button>
@@ -19,17 +19,17 @@ export default function ChatSupport() {
       {open && (
         <>
           {/* Blur Background */}
-          <div className="fixed inset-0 backdrop-blur-[6px] bg-black/10 z-40" />
+          <div className="fixed inset-0  backdrop-blur-[3px] bg-black/10 z-40" />
 
           {/* Chat Window */}
-          <div className="fixed bottom-6 left-6 w-[360px] h-[520px] z-50">
+          <div className="fixed bottom-6 left-6 w-[560px] h-[520px] z-50">
 
             <div
               className="
               flex flex-col h-full
               rounded-3xl
-              backdrop-blur-xl
-              bg-white/10
+              backdrop-blur-sm
+              bg-black/10
               border border-white/40
               shadow-[0_10px_40px_rgba(0,0,0,0.25)]
               overflow-hidden
@@ -75,7 +75,7 @@ export default function ChatSupport() {
                 </div>
 
                 {/* User message */}
-                <div className="ml-auto bg-red-500 text-white p-3 rounded-xl max-w-[75%]">
+                <div className="ml-auto bg-[#c22e2e] text-white p-3 rounded-xl max-w-[75%]">
                   Hi Priya, I have a question regarding a
                   contract I'm reviewing.
                 </div>
