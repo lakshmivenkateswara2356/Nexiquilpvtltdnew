@@ -11,6 +11,9 @@ import {
   Share2,
   ArrowLeft,
   X,
+  Instagram,
+  MessageCircle,
+  Copy,
 } from "lucide-react";
 
 import Header from "../components/Header";
@@ -46,7 +49,6 @@ type Profile = {
 };
 
 export default function BusinessProfilePage() {
-
   const location = useLocation();
 
   const navigate = useNavigate();
@@ -86,9 +88,7 @@ export default function BusinessProfilePage() {
     useState(false);
 
   useEffect(() => {
-
     const mockApi = async () => {
-
       await new Promise((res) =>
         setTimeout(res, 300)
       );
@@ -96,11 +96,9 @@ export default function BusinessProfilePage() {
       setIsFavorite(true);
 
       setNotificationsOn(false);
-
     };
 
     mockApi();
-
   }, []);
 
   const toggleFavorite = () =>
@@ -147,13 +145,11 @@ export default function BusinessProfilePage() {
   );
 
   if (!cardData) {
-
     return (
       <div className="p-10 text-center">
         No Business Data Found
       </div>
     );
-
   }
 
   const profile: Profile = useMemo(
@@ -194,48 +190,66 @@ export default function BusinessProfilePage() {
   const shareLink =
     `${window.location.origin}/business/${profile.id}`;
 
-  const handleCopy = () => {
+  /* ================= COPY LINK ================= */
 
+  const handleCopy = () => {
     navigator.clipboard.writeText(shareLink);
 
     alert("Link copied!");
+  };
 
+  /* ================= WHATSAPP SHARE ================= */
+
+  const handleWhatsappShare = () => {
+    const text = `Check out ${profile.businessName} on our platform 👇\n${shareLink}`;
+
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(text)}`,
+      "_blank"
+    );
+  };
+
+  /* ================= INSTAGRAM SHARE ================= */
+
+  const handleInstagramShare = async () => {
+    try {
+      await navigator.clipboard.writeText(
+        shareLink
+      );
+
+      alert(
+        "Link copied! Paste it in Instagram Story or DM."
+      );
+    } catch (error) {
+      alert("Unable to copy link");
+    }
   };
 
   return (
-
     <div className="bg-white min-h-screen">
-
       {/* ================= HEADER ================= */}
 
       <div className="relative">
-
         <Header cover={profile.cover} />
 
         {/* BACK BUTTON */}
 
         <div className="absolute top-4 left-4 flex items-center gap-2 text-white z-50">
-
           <button
             onClick={() => navigate(-1)}
             className="bg-black/40 p-2 rounded-full"
           >
-
             <ArrowLeft size={18} />
-
           </button>
-
         </div>
 
         {/* RIGHT ICONS */}
 
         <div className="absolute top-4 right-4 flex gap-3 z-50">
-
           <button
             onClick={toggleNotifications}
             className="bg-white/90 p-2 rounded-full shadow"
           >
-
             <Bell
               size={18}
               className={
@@ -244,14 +258,12 @@ export default function BusinessProfilePage() {
                   : ""
               }
             />
-
           </button>
 
           <button
             onClick={toggleFavorite}
             className="bg-white/90 p-2 rounded-full shadow"
           >
-
             <Heart
               size={18}
               className={
@@ -260,38 +272,29 @@ export default function BusinessProfilePage() {
                   : ""
               }
             />
-
           </button>
 
           <button
             onClick={handleAccount}
             className="bg-white/90 p-2 rounded-full shadow"
           >
-
             <User size={18} />
-
           </button>
 
           <button
             onClick={handleInfo}
             className="bg-white/90 p-2 rounded-full shadow"
           >
-
             <Info size={18} />
-
           </button>
 
           <button
             onClick={handleShare}
             className="bg-white/90 p-2 rounded-full shadow"
           >
-
             <Share2 size={18} />
-
           </button>
-
         </div>
-
       </div>
 
       {/* ================= MAIN ================= */}
@@ -310,15 +313,12 @@ export default function BusinessProfilePage() {
           md:gap-8
         "
       >
-
         {/* MOBILE PROFILE CARD */}
 
         <div className="lg:hidden">
-
           <BusinessProfileCard
             profile={profile}
           />
-
         </div>
 
         {/* LEFT CONTENT */}
@@ -334,7 +334,6 @@ export default function BusinessProfilePage() {
             lg:overflow-y-auto
           "
         >
-
           <AboutSection
             selectedService={selectedService}
             setSelectedService={
@@ -369,7 +368,6 @@ export default function BusinessProfilePage() {
               handleMeetingChange
             }
           />
-
         </div>
 
         {/* RIGHT PANEL */}
@@ -384,15 +382,12 @@ export default function BusinessProfilePage() {
             lg:-mt-[140px]
           "
         >
-
           {/* DESKTOP PROFILE */}
 
           <div className="hidden lg:block">
-
             <BusinessProfileCard
               profile={profile}
             />
-
           </div>
 
           {/* ================= BOOKING PANEL ================= */}
@@ -409,9 +404,7 @@ export default function BusinessProfilePage() {
             availability={{}}
             selectedPlan={selectedPlan}
           />
-
         </div>
-
       </div>
 
       {/* ================= EXTRA SECTIONS ================= */}
@@ -425,7 +418,6 @@ export default function BusinessProfilePage() {
       {/* ================= SHARE MODAL ================= */}
 
       {showShare && (
-
         <div
           className="
             fixed
@@ -435,67 +427,220 @@ export default function BusinessProfilePage() {
             items-center
             justify-center
             z-[999]
+            px-4
           "
         >
-
           <div
             className="
               bg-white
+              w-full
+              max-w-[360px]
+              rounded-3xl
               p-6
-              rounded-2xl
-              w-[320px]
-              text-center
               relative
+              shadow-2xl
+              animate-in
+              fade-in
+              zoom-in-95
             "
           >
+            {/* CLOSE BUTTON */}
 
             <button
               onClick={() =>
                 setShowShare(false)
               }
-              className="absolute top-2 right-2"
-            >
-
-              <X size={18} />
-
-            </button>
-
-            <h2 className="font-bold mb-3">
-              Share Business
-            </h2>
-
-            <QRCode
-              value={shareLink}
-              size={160}
-            />
-
-            <p className="text-xs mt-3 break-all">
-              {shareLink}
-            </p>
-
-            <button
-              onClick={handleCopy}
               className="
-                mt-3
-                bg-black
-                text-white
-                px-4
-                py-2
-                rounded-lg
-                w-full
+                absolute
+                top-4
+                right-4
+                w-8
+                h-8
+                rounded-full
+                bg-gray-100
+                flex
+                items-center
+                justify-center
+                hover:bg-gray-200
+                transition
               "
             >
-
-              Copy Link
-
+              <X size={16} />
             </button>
 
+            {/* TITLE */}
+
+            <div className="text-center">
+              <h2 className="text-xl font-bold text-gray-900">
+                Share Business
+              </h2>
+
+              <p className="text-sm text-gray-500 mt-1">
+                Scan or share this profile
+              </p>
+            </div>
+
+            {/* QR CODE */}
+
+            <div className="flex justify-center items-center mt-6">
+              <div
+                className="
+                  bg-white
+                  p-4
+                  rounded-2xl
+                  border
+                  border-gray-200
+                  shadow-md
+                "
+              >
+                <QRCode
+                  value={shareLink}
+                  size={170}
+                />
+              </div>
+            </div>
+
+            {/* LINK */}
+
+            <div
+              className="
+                mt-5
+                bg-gray-100
+                rounded-xl
+                px-3
+                py-3
+                text-xs
+                text-gray-700
+                break-all
+                text-center
+              "
+            >
+              {shareLink}
+            </div>
+
+            {/* SHARE BUTTONS */}
+
+            <div className="grid grid-cols-3 gap-3 mt-5">
+              {/* WHATSAPP */}
+
+              <button
+                onClick={handleWhatsappShare}
+                className="
+                  flex
+                  flex-col
+                  items-center
+                  justify-center
+                  gap-2
+                  py-3
+                  rounded-2xl
+                  bg-green-50
+                  hover:scale-[1.03]
+                  transition
+                "
+              >
+                <div
+                  className="
+                    w-11
+                    h-11
+                    rounded-full
+                    bg-green-500
+                    text-white
+                    flex
+                    items-center
+                    justify-center
+                    shadow
+                  "
+                >
+                  <MessageCircle size={20} />
+                </div>
+
+                <span className="text-xs font-medium">
+                  WhatsApp
+                </span>
+              </button>
+
+              {/* INSTAGRAM */}
+
+              <button
+                onClick={handleInstagramShare}
+                className="
+                  flex
+                  flex-col
+                  items-center
+                  justify-center
+                  gap-2
+                  py-3
+                  rounded-2xl
+                  bg-pink-50
+                  hover:scale-[1.03]
+                  transition
+                "
+              >
+                <div
+                  className="
+                    w-11
+                    h-11
+                    rounded-full
+                    bg-gradient-to-tr
+                    from-pink-500
+                    via-red-500
+                    to-yellow-500
+                    text-white
+                    flex
+                    items-center
+                    justify-center
+                    shadow
+                  "
+                >
+                  <Instagram size={20} />
+                </div>
+
+                <span className="text-xs font-medium">
+                  Instagram
+                </span>
+              </button>
+
+              {/* COPY */}
+
+              <button
+                onClick={handleCopy}
+                className="
+                  flex
+                  flex-col
+                  items-center
+                  justify-center
+                  gap-2
+                  py-3
+                  rounded-2xl
+                  bg-blue-50
+                  hover:scale-[1.03]
+                  transition
+                "
+              >
+                <div
+                  className="
+                    w-11
+                    h-11
+                    rounded-full
+                    bg-blue-500
+                    text-white
+                    flex
+                    items-center
+                    justify-center
+                    shadow
+                  "
+                >
+                  <Copy size={20} />
+                </div>
+
+                <span className="text-xs font-medium">
+                  Copy
+                </span>
+              </button>
+            </div>
           </div>
-
         </div>
-
       )}
-
     </div>
   );
 }

@@ -6,7 +6,7 @@ const plans = [
   {
     id: "silver",
     name: "Silver",
-    price: "$499",
+    price: "₹499",
     button: "Select Silver",
     features: [
       "Basic Risk Assessment",
@@ -18,7 +18,7 @@ const plans = [
   {
     id: "gold",
     name: "Gold",
-    price: "$1,299",
+    price: "₹1,299",
     button: "Active Selection",
     active: true,
     features: [
@@ -32,7 +32,7 @@ const plans = [
   {
     id: "platinum",
     name: "Platinum",
-    price: "$3,499",
+    price: "₹3,499",
     button: "Select Platinum",
     features: [
       "Full Board Representation",
@@ -238,9 +238,10 @@ export default function PricingPlans({
 
               <button
                 className={`
-                  mt-5
+                  mt-12
                   w-full
                   py-2
+                  
                   rounded-xl
                   font-semibold
                   text-[13px]
@@ -248,8 +249,8 @@ export default function PricingPlans({
 
                   ${
                     isSelected
-                      ? "bg-white text-[#243B93]"
-                      : "bg-[#EEF2FF] text-[#243B93]"
+                      ? "bg-white text-black"
+                      : "bg-[#EEF2FF] text-black"
                   }
                 `}
               >

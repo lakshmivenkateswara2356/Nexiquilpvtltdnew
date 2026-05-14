@@ -10,9 +10,9 @@ import {
 
 const menus = [
   { name: "Home", icon: Home, path: "/" },
-  { name: "Food", icon: Utensils, path: "/foodpage" },
-  { name: "Fashion", icon: Shirt, path: "/fashion" },
-  { name: "Event", icon: Ticket, path: "/events" },
+  // { name: "Food", icon: Utensils, path: "/foodpage" },
+  // { name: "Fashion", icon: Shirt, path: "/fashion" },
+  // { name: "Event", icon: Ticket, path: "/events" },
   { name: "Visit", icon: CalendarCheck, path: "/appointments" },
 ];
 
@@ -29,7 +29,7 @@ export default function BottomMenu() {
     >
       {/* Menu */}
       <div
-        className={`bg-[#2A88BF]/30 backdrop-blur-xl w-full px-10 z-[100] py-4 rounded-2xl flex gap-10 text-white shadow-xl transition-all duration-500 mb-[-16px]
+        className={`bg-[#2A88BF]/30 backdrop-blur-xl w-[190px] px-10 z-[100] py-4 rounded-2xl flex gap-10 text-white shadow-xl transition-all duration-500 mb-[-16px]
         ${
           open
             ? "opacity-100 translate-y-0"
@@ -79,7 +79,7 @@ export default function BottomMenu() {
       {/* Trigger Line */}
       <div
         onClick={() => setOpen(!open)}
-        className="flex items-center justify-center w-[400px] h-7 rounded-xl bg-[#2A88BF]/50 backdrop-blur-xl border border-white/20 shadow-xl cursor-pointer hover:bg-white/20 transition-all duration-300 mb-[-25px]"
+        className="flex items-center justify-center w-[190px] h-7 rounded-xl bg-[#2A88BF]/50 backdrop-blur-xl border border-white/20 shadow-xl cursor-pointer hover:bg-white/20 transition-all duration-300 mb-[-25px]"
       >
         <div className="w-[100px] h-[6px] mt-[-9px] bg-white/90 rounded-full"></div>
       </div>

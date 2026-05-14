@@ -35,19 +35,19 @@ const SmallCard = memo(
   ({ card, onNavigate }: any) => (
     <div
       className="
-        bg-[#F5F5F5]
+        bg-[#F8F8F8]
         flex justify-between
-        rounded-[40px]
+        rounded-[28px]
         h-[140px]
         pl-5 py-1
         shadow-lg
+        
         border border-sm
-        hover:shadow-md
+        hover:shadow-[400px]
         transition
       "
     >
       <div>
-
         <span className="text-[10px] bg-black text-white px-2 py-1 rounded-full">
           {card.tag}
         </span>
@@ -67,11 +67,9 @@ const SmallCard = memo(
         <p className="text-[35px] font-semibold -mt-[6px] text-gray-900">
           ₹{card.price}
         </p>
-
       </div>
 
-      <div className="flex gap-1">
-
+      <div className="flex gap-1  mr-[7px]">
         {card.images.map(
           (img: string, i: number) => (
             <div
@@ -83,6 +81,7 @@ const SmallCard = memo(
                 relative
                 w-[99px]
                 h-[130px]
+               
                 rounded-[28px]
                 overflow-hidden
                 cursor-pointer
@@ -95,7 +94,7 @@ const SmallCard = memo(
             >
               <img
                 loading="lazy"
-                src={`${img}?w=300&q=70`}
+                src={img}
                 className="
                   w-full h-full
                   object-cover
@@ -105,42 +104,38 @@ const SmallCard = memo(
               />
 
               <div className="absolute flex items-center top-1 left-4 z-10">
-
                 <span className="text-[8px] bg-[#2A88BF]/70 text-white px-4 py-[2px] rounded-full backdrop-blur-sm">
                   {card.serviceType}
                 </span>
-
               </div>
 
-              <div className="absolute bottom-1 right-1 z-10">
-
+              <div className="absolute inset-0 flex items-center justify-center mt-[80px] z-0">
                 <div
                   className="
-                    text-[8px]
-                    px-2 py-[2px]
+                    text-[9px]
+                    px-4 py-[4px]
                     rounded-full
-                    bg-white/80
+                    bg-white/85
                     backdrop-blur-md
                     text-black
                     font-medium
-                    flex items-center
+                    flex items-center justify-center
                     gap-1
                     group-hover:bg-black
                     group-hover:text-white
-                    transition
+                    transition-all
+                    duration-300
+                    shadow-sm
                   "
                 >
                   Visit →
                 </div>
-
               </div>
 
               <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-
             </div>
           )
         )}
-
       </div>
     </div>
   )
@@ -170,19 +165,35 @@ export default function ExploreEvents() {
         tag: "Verified",
         serviceType: "Lawyer",
         rating: 4.7,
-        images: [ELiteimage, DoctorImages],
+
+        /* IMPORTANT */
+        backgroundImage: ELiteimage,
+        profileImage: ELiteimage,
+
+        images: [
+          ELiteimage,
+          DoctorImages,
+        ],
       },
 
       {
         id: 2,
         type: "small",
-        title: "rated profiles",
+        title: "Top rated profiles",
         location: "Jaipur",
-        price: 0,
+        price: 400,
         tag: "Popular",
         serviceType: "Software",
         rating: 4.7,
-        images: [Itimages, DoctorImages],
+
+        /* IMPORTANT */
+        backgroundImage: Itimages,
+        profileImage: Itimages,
+
+        images: [
+          Itimages,
+          DoctorImages,
+        ],
       },
 
       /* FEATURED TILES */
@@ -198,7 +209,13 @@ export default function ExploreEvents() {
         price: 499,
         rating: 4.7,
         active: true,
+
+        /* IMPORTANT */
         image: DoctorImages,
+        backgroundImage:
+          DoctorImages,
+        profileImage:
+          DoctorImages,
       },
 
       {
@@ -212,7 +229,13 @@ export default function ExploreEvents() {
         price: 799,
         rating: 4.8,
         active: true,
+
+        /* IMPORTANT */
         image: ELiteimage,
+        backgroundImage:
+          ELiteimage,
+        profileImage:
+          ELiteimage,
       },
 
       {
@@ -226,7 +249,13 @@ export default function ExploreEvents() {
         price: 999,
         rating: 4.9,
         active: true,
+
+        /* IMPORTANT */
         image: Itimages,
+        backgroundImage:
+          Itimages,
+        profileImage:
+          Itimages,
       },
 
       {
@@ -240,15 +269,40 @@ export default function ExploreEvents() {
         price: 699,
         rating: 4.6,
         active: false,
+
+        /* IMPORTANT */
         image: DoctorImages,
+        backgroundImage:
+          DoctorImages,
+        profileImage:
+          DoctorImages,
       },
     ]);
   }, []);
 
+  /* ================= NAVIGATE ================= */
+
   const handleNavigate = useCallback(
     (card: any, imgIndex?: number) => {
-      navigate(`/Business`, {
-        state: { card, imgIndex },
+      navigate("/Business", {
+        state: {
+          card: {
+            ...card,
+
+            /* PASS THESE */
+            coverImage:
+              card.backgroundImage ||
+              card.image ||
+              card.images?.[0],
+
+            profileImage:
+              card.profileImage ||
+              card.image ||
+              card.images?.[0],
+          },
+
+          imgIndex,
+        },
       });
     },
     [navigate]
@@ -285,7 +339,8 @@ export default function ExploreEvents() {
     },
     {
       icon: Calendar,
-      label: "FLEXIBLE AVAILABILITY",
+      label:
+        "FLEXIBLE AVAILABILITY",
     },
     {
       icon: Lock,
@@ -297,7 +352,8 @@ export default function ExploreEvents() {
     },
     {
       icon: BadgeCheck,
-      label: "VERIFIED PROFILES",
+      label:
+        "VERIFIED PROFILES",
     },
     {
       icon: CreditCard,
@@ -305,7 +361,9 @@ export default function ExploreEvents() {
     },
   ];
 
-  const getSubText = (label: string) => {
+  const getSubText = (
+    label: string
+  ) => {
     switch (label) {
       case "ELITE PARTNERS":
         return "Top rated professionals";
@@ -335,7 +393,6 @@ export default function ExploreEvents() {
 
   return (
     <section className="w-full py-3">
-
       <Topcompo />
 
       <div
@@ -343,12 +400,10 @@ export default function ExploreEvents() {
           w-[97%]
           mx-auto
           flex
-          
           gap-3 md:gap-4 lg:gap-7
           min-h-[calc(100vh-120px)]
         "
       >
-
         {/* SIDEBAR */}
 
         <div
@@ -370,13 +425,14 @@ export default function ExploreEvents() {
           `}
         >
           <div className="flex flex-col gap-2">
-
             {sidebarItems.map(
               (item, i) => {
-                const Icon = item.icon;
+                const Icon =
+                  item.icon;
 
                 const isActive =
-                  activeFilter === item.label;
+                  activeFilter ===
+                  item.label;
 
                 return (
                   <button
@@ -393,7 +449,7 @@ export default function ExploreEvents() {
                       transition-all
                       ${
                         isActive
-                          ? "bg-white shadow-[0_0_20px_rgba(2,136,191,0.35)]"
+                          ? "bg-white shadow-[0_0_15px_rgb(99,180,226),0_0_10px_rgb(155,206,234)]"
                           : "bg-white hover:bg-gray-50"
                       }
                     `}
@@ -405,7 +461,6 @@ export default function ExploreEvents() {
                         rounded-full
                         bg-[#2A88BF]/15
                         text-[#006397]
-                        
                       "
                     >
                       <Icon size={15} />
@@ -413,7 +468,6 @@ export default function ExploreEvents() {
 
                     {sidebarOpen && (
                       <div className="hidden md:flex flex-col items-start">
-
                         <span className="text-[12px] font-bold text-[#006397]">
                           {item.label}
                         </span>
@@ -423,51 +477,47 @@ export default function ExploreEvents() {
                             item.label
                           )}
                         </span>
-
                       </div>
                     )}
-
                   </button>
                 );
               }
             )}
-
           </div>
         </div>
 
         {/* RIGHT */}
 
         <div className="flex-1 overflow-y-auto pr-2 max-h-screen">
-
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-
             {/* LEFT SMALL CARDS */}
 
             <div className="flex flex-col gap-4">
-
-              {smallCards.map((card) => (
-                <SmallCard
-                  key={card.id}
-                  card={card}
-                  onNavigate={handleNavigate}
-                />
-              ))}
-
+              {smallCards.map(
+                (card) => (
+                  <SmallCard
+                    key={card.id}
+                    card={card}
+                    onNavigate={
+                      handleNavigate
+                    }
+                  />
+                )
+              )}
             </div>
 
             {/* RIGHT TILE COMPONENT */}
 
             <Tilecomp
               cards={featuredCards}
-              onNavigate={handleNavigate}
+              onNavigate={
+                handleNavigate
+              }
             />
-
           </div>
 
           <Exploreeventcards />
-
         </div>
-
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 import Cardimg1 from "../../../Assets/Rectangle 34625316 (2).png";
 import Cardimg2 from "../../../Assets/Rectangle 34625316 (1).png";
 import Cardimg3 from "../../../Assets/Rectangle 34625317.png";
+import Cardimg4 from "../../../Assets/fashioneven.png";
 
 export default function ExploreSection() {
 
@@ -10,28 +11,28 @@ export default function ExploreSection() {
       title: "Appointments",
       description: "Discover Events, Activities And Lifestyle Experiences",
       image: Cardimg3,
-      button: "Explore Experiences"
+      button: "Comming soon.."
     },
     {
       id: 2,
       title: "Eat Smart Live Better",
       description: "Eat Smart — Subscribe Or Order Fresh In Minutes",
       image: Cardimg1,
-      button: "Start Your Meal Journey"
+      button: "Comming soon.."
     },
     {
       id: 3,
       title: "Style That Speaks",
       description: "Explore Exclusive Drops And Street Fashion",
       image: Cardimg2,
-      button: "Find Your Style"
+      button: "Comming soon.."
     },
     {
       id: 4,
       title: "Experiences That Inspire",
       description: "Discover Events, Activities And Lifestyle Experiences",
-      image: Cardimg3,
-      button: "Explore Experiences"
+      image: Cardimg4,
+      button: "Awaits"
     },
   ];
 

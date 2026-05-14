@@ -1,5 +1,5 @@
 import bowl from "../../../Assets/foodbowl.png";
-import logo from "../../../Assets/chlog.png";
+import logo from "../../../Assets/chlo.png";
 import Footerbgimg from "../../../Assets/Footerbgimg.png";
 import Bowlimg from "../../../Assets/bowlleft.png";
 import Bowlrghtimg from "../../../Assets/bowlright.png";

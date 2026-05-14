@@ -1,4 +1,4 @@
-import logo from "../../../Assets/chlog.png";
+import logo from "../../../Assets/chlo.png";
 
 export default function FooterSection() {
   return (
@@ -60,6 +60,7 @@ export default function FooterSection() {
                 <li>Food</li>
                 <li>Fashion</li>
                 <li>Events</li>
+                <li>Visit Us</li>
                 <li>About Us</li>
               </ul>
             </div>

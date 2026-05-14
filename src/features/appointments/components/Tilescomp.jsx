@@ -23,12 +23,14 @@ import {
 const cards = [
   {
     id: 1,
-    title: "Executive Strategy Consulting",
+    title: "Consultency",
     image:
-      "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=1200&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?q=80&w=1200&auto=format&fit=crop",
+    profileImage:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=crop",
     category: "Featured",
-    name: "Sarah Johnson",
-    location: "New York",
+    name: "Arjun Reddy",
+    location: "Hyderabad",
     price: "450",
     rating: "4.9",
     isActive: true,
@@ -40,12 +42,14 @@ const cards = [
 
   {
     id: 2,
-    title: "Business Growth Planning",
+    title: "Marketing",
     image:
-      "https://images.unsplash.com/photo-1497366754035-f200968a6e72?q=80&w=1200&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1200&auto=format&fit=crop",
+    profileImage:
+      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400&auto=format&fit=crop",
     category: "Premium",
-    name: "Michael Smith",
-    location: "California",
+    name: "Priya Sharma",
+    location: "Bengaluru",
     price: "320",
     rating: "4.8",
     isActive: true,
@@ -57,15 +61,73 @@ const cards = [
 
   {
     id: 3,
-    title: "Startup Financial Advisory",
+    title: "Business Advisor",
     image:
-      "https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?q=80&w=1200&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=1200&auto=format&fit=crop",
+    profileImage:
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=400&auto=format&fit=crop",
     category: "Popular",
-    name: "Emma Wilson",
-    location: "London",
+    name: "Rahul Verma",
+    location: "Mumbai",
     price: "620",
     rating: "5.0",
     isActive: false,
+    meetingTypes: [
+      "Home Visit",
+      "Online",
+    ],
+  },
+
+  {
+    id: 4,
+    title: "Lawyer",
+    image:
+      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop",
+    profileImage:
+      "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?q=80&w=400&auto=format&fit=crop",
+    category: "Trending",
+    name: "Neha Kapoor",
+    location: "Delhi",
+    price: "540",
+    rating: "4.7",
+    isActive: true,
+    meetingTypes: [
+      "Video Call",
+      "Online",
+    ],
+  },
+
+  {
+    id: 5,
+    title: "International Tax Planning",
+    image:
+      "https://images.unsplash.com/photo-1556155092-490a1ba16284?q=80&w=1200&auto=format&fit=crop",
+    profileImage:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=crop",
+    category: "Elite",
+    name: "Vikram Patel",
+    location: "Chennai",
+    price: "780",
+    rating: "4.9",
+    isActive: true,
+    meetingTypes: [
+      "Home Visit",
+      "Online",
+    ],
+  },
+   {
+    id: 6,
+    title: "Thiru saloon",
+    image:
+      "https://www.shutterstock.com/image-photo/selangor-malaysia-22nd-june-2019-260nw-1436891618.jpg",
+    profileImage:
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRg15HxElHyyxqUeOuep4zERQfxqfQ3AhbrnA&s",
+    category: "Elite",
+    name: "Vikram Patel",
+    location: "Vijaywada",
+    price: "280",
+    rating: "4.9",
+    isActive: true,
     meetingTypes: [
       "Home Visit",
       "Online",
@@ -96,15 +158,127 @@ const getIcon = (type) => {
 };
 
 /* =========================
+   3D POSITION STYLES
+========================= */
+
+const getPositionStyles = (
+  sidebarOpen
+) => {
+  return sidebarOpen
+    ? {
+        farLeft: {
+          x: -240,
+          scale: 0.68,
+          opacity: 0.6,
+          rotateY: 45,
+          z: -250,
+          zIndex: 1,
+          blur: "blur(1px)",
+        },
+
+        left: {
+          x: -120,
+          scale: 0.84,
+          opacity: 0.90,
+          rotateY: 22,
+          z: -100,
+          zIndex: 5,
+          blur: "blur(0px)",
+        },
+
+        center: {
+          x: 0,
+          scale: 1,
+          opacity: 1,
+          rotateY: 0,
+          z: 120,
+          zIndex: 20,
+          blur: "blur(0px)",
+        },
+
+        right: {
+          x: 120,
+          scale: 0.84,
+          opacity: 0.90,
+          rotateY: -22,
+          z: -100,
+          zIndex: 5,
+          blur: "blur(0px)",
+        },
+
+        farRight: {
+          x: 240,
+          scale: 0.68,
+          opacity: 0.6,
+          rotateY: -45,
+          z: -250,
+          zIndex: 1,
+          blur: "blur(1px)",
+        },
+      }
+    : {
+        farLeft: {
+          x: -360,
+          scale: 0.8,
+          opacity: 0.6,
+          rotateY: 45,
+          z: -250,
+          zIndex: 1,
+          blur: "blur(1px)",
+        },
+
+        left: {
+          x: -190,
+          scale: 0.9,
+          opacity: 0.72,
+          rotateY: 22,
+          z: -100,
+          zIndex: 5,
+          blur: "blur(0px)",
+        },
+
+        center: {
+          x: 0,
+          scale: 1.08,
+          opacity: 1,
+          rotateY: 0,
+          z: 120,
+          zIndex: 20,
+          blur: "blur(0px)",
+        },
+
+        right: {
+          x: 190,
+          scale: 0.9,
+          opacity: 1,
+          rotateY: -22,
+          z: -100,
+          zIndex: 5,
+          blur: "blur(0px)",
+        },
+
+        farRight: {
+          x: 360,
+          scale: 0.8,
+          opacity: 1,
+          rotateY: -45,
+          z: -250,
+          zIndex: 1,
+          blur: "blur(1px)",
+        },
+      };
+};
+
+/* =========================
    CARD
 ========================= */
 
 const TileCard = memo(
   ({
     card,
-    active,
     position,
     onNavigate,
+    sidebarOpen,
   }) => {
     const [fav, setFav] =
       useState(false);
@@ -114,79 +288,91 @@ const TileCard = memo(
     const isActive =
       card.isActive ?? true;
 
+    const styles =
+      getPositionStyles(
+        sidebarOpen
+      );
+
+    const currentStyle =
+      styles[position];
+
     return (
       <motion.div
-        onClick={() =>
-          onNavigate &&
-          onNavigate(card)
-        }
+        layout
+        layoutId={`card-${card.id}`}
         initial={false}
         animate={{
-  scale: active ? 1 : 0.84,
+          scale:
+            currentStyle.scale,
 
-  opacity: active
-    ? 1
-    : 0.5,
+          opacity:
+            currentStyle.opacity,
 
-  x:
-    position === "left"
-      ? -100
-      : position === "right"
-      ? 100
-      : 0,
+          x: currentStyle.x,
 
-  y:
-    position === "left"
-      ? 14
-      : position === "right"
-      ? 14
-      : 0,
+          rotateY:
+            currentStyle.rotateY,
 
-  rotate:
-    position === "left"
-      ? -8
-      : position === "right"
-      ? 8
-      : 0,
+          z: currentStyle.z,
 
-  zIndex: active
-    ? 20
-    : 10,
+          zIndex:
+            currentStyle.zIndex,
 
-  filter: active
-    ? "blur(0px)"
-    : "blur(0.8px)",
-}}
+          filter:
+            currentStyle.blur,
+        }}
         transition={{
-          duration: 1,
+          duration: 1.6,
           ease: [0.22, 1, 0.36, 1],
         }}
-        className="absolute cursor-pointer"
+        style={{
+          transformStyle:
+            "preserve-3d",
+        }}
+        className="absolute"
       >
         <motion.div
           whileHover={{
-            y: active ? -4 : 0,
+            y:
+              position === "center"
+                ? -5
+                : -2,
           }}
+          onClick={() =>
+            onNavigate &&
+            onNavigate(card)
+          }
           className={`
             group
             relative
             overflow-hidden
             rounded-[28px]
-            transition-all duration-700
             shadow-[0_10px_30px_rgba(0,0,0,0.12)]
+            transition-all duration-700
+            
             ${
-              active
+              sidebarOpen
                 ? "w-[250px] h-[290px]"
-                : "w-[250px] h-[290px]"
+                : "w-[280px] h-[320px]"
             }
           `}
         >
           {/* IMAGE */}
 
-          <img
+          <motion.img
             src={card.image}
             alt={card.title}
             className="absolute w-full h-full object-cover"
+            animate={{
+              scale:
+                position ===
+                "center"
+                  ? 1.05
+                  : 1,
+            }}
+            transition={{
+              duration: 5,
+            }}
           />
 
           {/* OVERLAY */}
@@ -214,6 +400,11 @@ const TileCard = memo(
             >
               <Heart
                 size={12}
+                fill={
+                  fav
+                    ? "#ef4444"
+                    : "transparent"
+                }
                 stroke={
                   fav
                     ? "#ef4444"
@@ -235,10 +426,9 @@ const TileCard = memo(
             <div className="absolute bottom-[108px] left-3 z-20">
               <div className="flex justify-between items-center gap-[100px]">
                 <img
-                  src={`https://randomuser.me/api/portraits/women/${
-                    card.id + 10
-                  }.jpg`}
-                  className="w-[38px] h-[38px] rounded-full border-2 border-white shadow-md"
+                  src={card.profileImage}
+                  alt={card.name}
+                  className="w-[38px] h-[38px] rounded-full border-2 border-white shadow-md object-cover"
                 />
 
                 <div className="flex items-center gap-1 ml-[40px] mt-[14px] px-2 py-[2px] bg-white text-black text-[8px] rounded">
@@ -325,6 +515,7 @@ const TileCard = memo(
 
 export default function Tilecomp({
   onNavigate,
+  sidebarOpen = true,
 }) {
   const [index, setIndex] =
     useState(0);
@@ -336,52 +527,108 @@ export default function Tilecomp({
           (prev + 1) %
           cards.length
       );
-    }, 3200);
+    }, 3500);
 
     return () =>
       clearInterval(interval);
   }, []);
 
-  const prevIndex =
-    index === 0
-      ? cards.length - 1
-      : index - 1;
+  const getCard = (offset) => {
+    return cards[
+      (index +
+        offset +
+        cards.length) %
+        cards.length
+    ];
+  };
 
-  const nextIndex =
-    (index + 1) % cards.length;
+  const visibleCards = [
+    {
+      position: "farLeft",
+      card: getCard(-2),
+    },
+
+    {
+      position: "left",
+      card: getCard(-1),
+    },
+
+    {
+      position: "center",
+      card: getCard(0),
+    },
+
+    {
+      position: "right",
+      card: getCard(1),
+    },
+
+    {
+      position: "farRight",
+      card: getCard(2),
+    },
+  ];
 
   return (
-    <div className="w-full h-[300px] flex items-center justify-center overflow-hidden px-2">
-      <div className="relative w-full max-w-[520px] h-[290px] flex items-center justify-center">
-        {/* LEFT */}
+    <div
+      className={`
+        w-full
+        flex
+        items-center
+        justify-center
+        overflow-hidden
+        px-2
+        transition-all
+        duration-700
+        
+        ${
+          sidebarOpen
+            ? "h-[320px]"
+            : "h-[380px]"
+        }
+      `}
+      style={{
+        perspective: "2200px",
+      }}
+    >
+      <div
+        className={`
+          relative
+          h-[320px]
+          flex
+          items-center
+          justify-center
+          transition-all
+          duration-700
 
-        <TileCard
-          card={cards[prevIndex]}
-          active={false}
-          position="left"
-          onNavigate={onNavigate}
-        />
-
-        {/* CENTER */}
-
-        <AnimatePresence mode="wait">
-          <TileCard
-            key={cards[index].id}
-            card={cards[index]}
-            active={true}
-            position="center"
-            onNavigate={onNavigate}
-          />
+          ${
+            sidebarOpen
+              ? "max-w-[900px]"
+              : "max-w-[1400px]"
+          }
+        `}
+        style={{
+          transformStyle:
+            "preserve-3d",
+        }}
+      >
+        <AnimatePresence mode="popLayout">
+          {visibleCards.map(
+            ({ card, position }) => (
+              <TileCard
+                key={card.id}
+                card={card}
+                position={position}
+                onNavigate={
+                  onNavigate
+                }
+                sidebarOpen={
+                  sidebarOpen
+                }
+              />
+            )
+          )}
         </AnimatePresence>
-
-        {/* RIGHT */}
-
-        <TileCard
-          card={cards[nextIndex]}
-          active={false}
-          position="right"
-          onNavigate={onNavigate}
-        />
       </div>
     </div>
   );

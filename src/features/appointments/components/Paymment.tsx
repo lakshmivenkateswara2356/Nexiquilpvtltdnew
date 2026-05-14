@@ -1054,7 +1054,7 @@ export default function BookingDetailsPage({
               </span>
 
               <span>
-                ${BASE_PRICE}
+                ₹{BASE_PRICE}
               </span>
 
             </div>
@@ -1075,7 +1075,7 @@ export default function BookingDetailsPage({
                 </span>
 
                 <span>
-                  - ${discount}
+                  - ₹{discount}
                 </span>
 
               </div>
@@ -1132,7 +1132,7 @@ export default function BookingDetailsPage({
               </span>
 
               <span>
-                ${total}
+                ₹{total}
               </span>
 
             </div>

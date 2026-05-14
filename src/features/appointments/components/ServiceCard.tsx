@@ -7,6 +7,7 @@ import {
   Video,
   Laptop,
 } from "lucide-react";
+
 import { useState, useEffect } from "react";
 
 interface Props {
@@ -50,10 +51,14 @@ export default function ServiceCard({ data, navigate }: Props) {
   // ✅ ICONS
   const getIcon = (type: string) => {
     const t = type.toLowerCase();
+
     if (t.includes("home")) return <HomeIcon size={10} />;
+
     if (t.includes("video")) return <Video size={10} />;
+
     if (t.includes("virtual") || t.includes("online"))
       return <Laptop size={10} />;
+
     return <HomeIcon size={10} />;
   };
 
@@ -62,9 +67,14 @@ export default function ServiceCard({ data, navigate }: Props) {
       onClick={() =>
         navigate && navigate(`/Business`, { state: { card: data } })
       }
-      className="group relative w-[285px]   h-[300px] gap-4 rounded-[40px] overflow-hidden
-      hover:shadow-[0_0_15px_rgb(99,180,226),0_0_10px_rgb(155,206,234)]"
+      className="
+        group relative w-[285px] h-[300px]
+        gap-4 rounded-[40px] overflow-hidden
+        hover:shadow-[0_0_15px_rgb(99,180,226),0_0_10px_rgb(155,206,234)]
+        transition-all duration-500
+      "
     >
+
       {/* IMAGE */}
       <img
         src={data.image}
@@ -82,33 +92,68 @@ export default function ServiceCard({ data, navigate }: Props) {
         </span>
       </div>
 
-      {/* ❤️ */}
+      {/* ❤️ FAVORITE BUTTON */}
       <div className="absolute top-3 right-3 z-20">
         <button
           onClick={(e) => {
             e.stopPropagation();
             setFav(!fav);
           }}
-          className="w-9 h-9 rounded-full bg-white/80 flex items-center justify-center"
+          className={`
+            relative
+            w-10 h-10
+            rounded-full
+            flex items-center justify-center
+            backdrop-blur-md
+            border border-white/40
+            transition-all duration-300
+            overflow-hidden
+            ${
+              fav
+                ? "bg-red-500/20 shadow-[0_0_20px_rgba(239,68,68,0.6)] scale-110"
+                : "bg-white/80 hover:scale-105"
+            }
+          `}
         >
-          <Heart size={16} stroke={fav ? "#ef4444" : "black"} />
+
+          {/* ANIMATION RING */}
+          {fav && (
+            <span className="absolute inset-0 rounded-full animate-ping bg-red-400/30" />
+          )}
+
+          <Heart
+            size={18}
+            className={`
+              relative z-10 transition-all duration-300
+              ${
+                fav
+                  ? "fill-red-500 text-red-500 scale-125"
+                  : "text-black"
+              }
+            `}
+          />
         </button>
       </div>
 
       {/* CONTENT */}
       <div className="relative z-10 h-full flex flex-col justify-end text-white">
+
         <div className="absolute bottom-0 w-full h-[150px] backdrop-blur-[10px]" />
 
         {/* PROFILE */}
         <div className="absolute bottom-[135px] left-4 z-20">
+
           <div className="flex justify-between items-center gap-[149px]">
+
             <img
               src={`https://randomuser.me/api/portraits/women/${data.id + 10}.jpg`}
               className="w-[50px] h-[50px] rounded-full border-2 border-white shadow-md"
             />
+
             <div className="flex items-center gap-1 mt-[20px] px-2 py-[2px] bg-white text-black text-[10px] rounded">
               ⭐ {data.rating}
             </div>
+
           </div>
 
           <span
@@ -116,20 +161,21 @@ export default function ServiceCard({ data, navigate }: Props) {
               isActive ? "bg-green-500" : "bg-red-500"
             }`}
           />
+
         </div>
 
-        {/* 🔥 MAIN CONTAINER (ROW SPLIT) */}
+        {/* MAIN CONTAINER */}
         <div className="relative px-4 pb-3 mt-[160px] flex justify-between items-start gap-2">
 
-          {/* LEFT SIDE (TEXT) */}
-          <div className="flex flex-col gap-1  flex-1 min-w-0">
+          {/* LEFT SIDE */}
+          <div className="flex flex-col gap-1 flex-1 min-w-0">
 
             <h2 className="text-[16px] font-semibold w-[170px] overflow-x-auto whitespace-nowrap no-scrollbar">
               {data.title}
             </h2>
 
             <p
-              className="text-[10px] "
+              className="text-[10px]"
               title={data.name}
             >
               {data.name}
@@ -141,19 +187,31 @@ export default function ServiceCard({ data, navigate }: Props) {
             </div>
 
             <div className="mt-1">
-              <p className="text-[9px]">Price starts from</p>
-              <p className="text-[20px] font-bold">₹{data.price}</p>
+              <p className="text-[9px]">
+                Price starts from
+              </p>
+
+              <p className="text-[20px] font-bold">
+                ₹{data.price}
+              </p>
             </div>
 
           </div>
 
-          {/* RIGHT SIDE (MEETING TYPES) */}
+          {/* RIGHT SIDE */}
           <div className="flex flex-col items-end gap-1 max-h-[80px] mt-[10px] overflow-y-auto">
 
             {meetingTypes.map((type, i) => (
               <span
                 key={i}
-                className="bg-white text-black px-2 py-[2px] rounded-full text-[9px] flex items-center gap-1 whitespace-nowrap"
+                className="
+                  bg-white text-black
+                  px-2 py-[2px]
+                  rounded-full
+                  text-[9px]
+                  flex items-center gap-1
+                  whitespace-nowrap
+                "
               >
                 {getIcon(type)}
                 {type}
@@ -165,7 +223,17 @@ export default function ServiceCard({ data, navigate }: Props) {
         </div>
 
         {/* ARROW */}
-        <div className="absolute bottom-3 right-3 w-8 h-8 rounded-full border border-white/40 flex items-center justify-center group-hover:bg-white group-hover:text-black transition">
+        <div
+          className="
+            absolute bottom-3 right-3
+            w-8 h-8 rounded-full
+            border border-white/40
+            flex items-center justify-center
+            group-hover:bg-white
+            group-hover:text-black
+            transition-all duration-300
+          "
+        >
           <ArrowRight size={12} />
         </div>
 

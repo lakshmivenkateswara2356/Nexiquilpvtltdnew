@@ -10,48 +10,124 @@ export default function Navbar() {
   return (
     <>
       <nav className="absolute top-6 w-full flex justify-center z-50">
-
-        <div className="
-          flex items-center justify-between 
-          w-[90%] max-w-6xl
-          rounded-full px-4 md:px-6 py-2
-          bg-white/90 md:bg-transparent backdrop-blur-md md:backdrop-blur-0
-          shadow-md md:shadow-lg
-        ">
-
+        <div
+          className="
+            flex items-center justify-between
+            w-[90%] max-w-6xl
+            rounded-full
+            px-5 md:px-6
+             h-[70px]
+            bg-white/30
+            backdrop-blur-[20px]
+            border border-white/40
+            shadow-[0_8px_30px_rgba(0,0,0,0.12)]
+          "
+        >
           {/* LOGO */}
-          <img src={CompLogo} className="h-7 md:h-8" />
+          <img
+            src={CompLogo}
+            alt="Company Logo"
+            className="w-[210px] md:w-[210px] object-contain"
+          />
 
           {/* RIGHT */}
-          <div className="flex items-center gap-2 md:gap-3">
-
+          <div className="flex items-center gap-3">
             {/* MOBILE SEARCH */}
-            <button className="md:hidden w-8 h-8 flex items-center justify-center rounded-full bg-white border">
-              <Search size={16} />
+            <button
+              className="
+                md:hidden
+                w-11 h-11
+                flex items-center justify-center
+                rounded-full
+                bg-white/80
+                backdrop-blur-md
+                border border-gray-200
+                shadow-sm
+              "
+            >
+              <Search size={18} className="text-gray-700" />
             </button>
 
             {/* DESKTOP SEARCH */}
-            <div className="hidden md:flex items-center bg-white rounded-full h-[40px] px-4 w-[240px] shadow-inner">
+            <div
+              className="
+                hidden md:flex
+                items-center
+                bg-white/80
+                backdrop-blur-md
+                rounded-full
+                h-[44px]
+                px-4
+                w-[260px]
+                border border-gray-200
+                shadow-sm
+              "
+            >
               <input
                 type="text"
                 placeholder="Search here..."
-                className="flex-1 text-sm outline-none bg-transparent"
+                className="
+                  flex-1
+                  text-sm
+                  outline-none
+                  bg-transparent
+                  text-gray-700
+                  placeholder:text-gray-500
+                "
               />
-              <Search size={16} />
+
+              <Search size={18} className="text-gray-600" />
             </div>
 
             {/* PROFILE */}
-            <button className="w-8 h-8 md:w-9 md:h-9 rounded-full bg-white border overflow-hidden">
-              <img src={Accountimg} />
-            </button>
+            <button
+  className="
+    w-11 h-11
+    rounded-full
+    bg-white/80
+    backdrop-blur-md
+    border border-gray-200
+    overflow-hidden
+    shadow-sm
+    flex items-center justify-center
+  "
+>
+  <img
+    src={Accountimg}
+    alt="Profile"
+    className="w-7 h-7 object-cover rounded-full"
+  />
+</button>
 
             {/* CART */}
             <div className="relative">
-              <button className="w-8 h-8 md:w-9 md:h-9 flex items-center justify-center rounded-full bg-white border">
-                <ShoppingCart size={16} />
+              <button
+                className="
+                  w-11 h-11
+                  flex items-center justify-center
+                  rounded-full
+                  bg-white/80
+                  backdrop-blur-md
+                  border border-gray-200
+                  shadow-sm
+                "
+              >
+                <ShoppingCart size={18} className="text-gray-700" />
               </button>
 
-              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full">
+              <span
+                className="
+                  absolute -top-1 -right-1
+                  bg-red-500
+                  text-white
+                  text-[10px]
+                  w-5 h-5
+                  flex items-center justify-center
+                  rounded-full
+                  font-semibold
+                  shadow
+                "
+              >
                 3
               </span>
             </div>
@@ -59,13 +135,24 @@ export default function Navbar() {
             {/* LOGIN */}
             <button
               onClick={() => setOpenAuth(true)}
-              className="hidden sm:block bg-[#2D9CDB] text-white px-4 md:px-5 py-1.5 rounded-full text-xs md:text-sm shadow"
+              className="
+                hidden sm:flex
+                items-center justify-center
+                h-11
+                px-6
+                rounded-full
+                bg-[#2D9CDB]
+                hover:bg-[#2387c2]
+                text-white
+                text-sm
+                font-medium
+                shadow-md
+                transition-all duration-300
+              "
             >
               Log In
             </button>
-
           </div>
-
         </div>
       </nav>
 

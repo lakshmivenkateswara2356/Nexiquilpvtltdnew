@@ -82,13 +82,13 @@ const services = [
 
 function ServiceCard({ item }) {
   return (
-    <div className="group relative rounded-[30px] overflow-hidden transition-all duration-300 hover:shadow-[0_0_30px_rgba(59,130,246,0.25)] min-w-[260px] max-w-[260px] flex-shrink-0">
+    <div className="group relative rounded-[30px] overflow-hidden transition-all duration-300 hover:shadow-[0_0_30px_rgba(59,130,246,0.25)]  flex-shrink-0">
       
       {/* Image */}
       <img
         src={item.image}
         alt={item.title}
-        className="w-full h-[300px] rounded-[30px] object-cover"
+        className="w-[285px]   h-[300px] rounded-[30px] object-cover"
       />
 
       {/* Overlay */}

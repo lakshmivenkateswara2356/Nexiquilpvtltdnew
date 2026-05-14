@@ -13,9 +13,9 @@ export default function FilterBar({ onFilterChange }: Props) {
     [key: string]: boolean;
   }>({});
 
-  const tabs = ["All","Starting price","Serviece mode","Rating", "Upcoming Services", "Past Services", "My Visits", "Upcoming"];
+  const tabs = ["All","Starting price","Service mode","Rating", ];
 
-  const filters = ["Category", "Date", "City", "Sort by","Within Radious", "More"];
+  const filters = ["Category", "Date", "City", "Sort by","Within Radius", "More"];
 
   // 🔥 Emit all filters together
   const emitFilters = (updated: any) => {
