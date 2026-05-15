@@ -1,7 +1,17 @@
 "use client";
 
-import { useState, useCallback, useMemo, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import {
+  useState,
+  useCallback,
+  useMemo,
+  useEffect,
+} from "react";
+
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
 
 import {
   Bell,
@@ -29,63 +39,307 @@ import PricingPlans from "./PricingPlans";
 
 import QRCode from "react-qr-code";
 
-type Profile = {
-  id: string;
-  businessName: string;
-  ownerName: string;
-  image: string;
-  cover: string;
-  rating: number;
-  reviews: number;
-  bookings: number;
-  experience: string;
-  response: string;
-  active: boolean;
-  services: {
-    phone: boolean;
-    virtual: boolean;
-    inPerson: boolean;
-  };
-};
-
 export default function BusinessProfilePage() {
   const location = useLocation();
 
   const navigate = useNavigate();
 
+  const { id } = useParams();
+
+  /* ================= GET CARD DATA ================= */
+
   const cardData = location.state?.card;
+
+  /* ================= MOCK BUSINESS DATABASE ================= */
+
+  const demoProfiles = {
+    1: {
+      id: "1",
+
+      title: "Beautician",
+
+      name: "K. Snehitha",
+
+      image:
+        "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9",
+
+      cover:
+        "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9",
+
+      rating: 4.7,
+
+      location:
+        "Banjara Hills, Hyderabad",
+
+      price: "500",
+
+      category: "Beauty",
+
+      reviews: 124,
+
+      bookings: 240,
+
+      experience: "4 Years",
+
+      response: "5 mins",
+
+      about:
+        "Professional beautician specializing in bridal makeup, skin care, hair styling, and home beauty services.",
+
+      services: [
+        {
+          id: 1,
+          name: "Bridal Makeup",
+          price: "₹2999",
+          duration: "2 Hours",
+        },
+
+        {
+          id: 2,
+          name: "Hair Styling",
+          price: "₹799",
+          duration: "45 mins",
+        },
+
+        {
+          id: 3,
+          name: "Facial Treatment",
+          price: "₹1499",
+          duration: "1 Hour",
+        },
+      ],
+    },
+
+    2: {
+      id: "2",
+
+      title: "Beautician",
+
+      name: "K. Snehitha",
+
+      image:
+        "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9",
+
+      cover:
+        "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9",
+
+      rating: 4.6,
+
+      location:
+        "Banjara Hills, Hyderabad",
+
+      price: "700",
+
+      category: "Beauty",
+
+      reviews: 98,
+
+      bookings: 180,
+
+      experience: "3 Years",
+
+      response: "10 mins",
+
+      about:
+        "Certified beauty expert providing luxury beauty and wellness experiences at home.",
+
+      services: [
+        {
+          id: 1,
+          name: "Hair Spa",
+          price: "₹999",
+          duration: "1 Hour",
+        },
+
+        {
+          id: 2,
+          name: "Skin Glow Facial",
+          price: "₹1299",
+          duration: "1 Hour",
+        },
+      ],
+    },
+
+    3: {
+      id: "3",
+
+      title:
+        "Attorney & Law Services",
+
+      name: "Adv. Priya Sharma",
+
+      image:
+        "https://images.unsplash.com/photo-1589829545856-d10d557cf95f",
+
+      cover:
+        "https://images.unsplash.com/photo-1589829545856-d10d557cf95f",
+
+      rating: 4.8,
+
+      location: "Hyderabad",
+
+      price: "999",
+
+      category: "Legal",
+
+      reviews: 312,
+
+      bookings: 410,
+
+      experience: "8 Years",
+
+      response: "15 mins",
+
+      about:
+        "Experienced legal advisor specializing in corporate law, family disputes, documentation, and legal consultation.",
+
+      services: [
+        {
+          id: 1,
+          name: "Legal Consultation",
+          price: "₹999",
+          duration: "45 mins",
+        },
+
+        {
+          id: 2,
+          name: "Property Verification",
+          price: "₹2499",
+          duration: "2 Hours",
+        },
+
+        {
+          id: 3,
+          name: "Agreement Drafting",
+          price: "₹1499",
+          duration: "1 Hour",
+        },
+      ],
+    },
+
+    4: {
+      id: "4",
+
+      title:
+        "Attorney & Law Services",
+
+      name: "Adv. Priya Sharma",
+
+      image:
+        "https://images.unsplash.com/photo-1589829545856-d10d557cf95f",
+
+      cover:
+        "https://images.unsplash.com/photo-1589829545856-d10d557cf95f",
+
+      rating: 4.9,
+
+      location: "Hyderabad",
+
+      price: "1200",
+
+      category: "Legal",
+
+      reviews: 440,
+
+      bookings: 530,
+
+      experience: "10 Years",
+
+      response: "5 mins",
+
+      about:
+        "Senior advocate offering expert consultation for legal documentation and disputes.",
+
+      services: [
+        {
+          id: 1,
+          name: "Corporate Law Advice",
+          price: "₹2999",
+          duration: "1 Hour",
+        },
+
+        {
+          id: 2,
+          name: "Court Representation",
+          price: "₹4999",
+          duration: "Custom",
+        },
+      ],
+    },
+  };
+
+  /* ================= FALLBACK ================= */
+
+  const fallbackData =
+    demoProfiles[id] || {
+      id: id || "1",
+
+      title: "Business Profile",
+
+      name: "Business Owner",
+
+      image:
+        "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop",
+
+      cover:
+        "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop",
+
+      rating: 4.8,
+
+      location: "Hyderabad",
+
+      price: "499",
+
+      category: "Services",
+
+      reviews: 120,
+
+      bookings: 200,
+
+      experience: "2 Years",
+
+      response: "Fast",
+
+      about:
+        "Professional business services.",
+
+      services: [],
+    };
+
+  /* ================= FINAL DATA ================= */
+
+  const businessData =
+    cardData || fallbackData;
 
   /* ================= STATES ================= */
 
   const [selectedDate, setSelectedDate] =
-    useState<Date | null>(null);
+    useState(null);
 
   const [selectedSlot, setSelectedSlot] =
-    useState<string | null>(null);
+    useState(null);
 
   const [meetingType, setMeetingType] =
     useState("In-person");
 
   const [selectedService, setSelectedService] =
-    useState<any>(null);
-
-  /* ================= PRICING ================= */
+    useState(
+      businessData?.services?.[0] || null
+    );
 
   const [selectedPlan, setSelectedPlan] =
     useState("gold");
 
-  /* ================= SHARE MODAL ================= */
-
   const [showShare, setShowShare] =
     useState(false);
-
-  /* ================= ICON STATES ================= */
 
   const [isFavorite, setIsFavorite] =
     useState(false);
 
   const [notificationsOn, setNotificationsOn] =
     useState(false);
+
+  /* ================= MOCK API ================= */
 
   useEffect(() => {
     const mockApi = async () => {
@@ -101,129 +355,146 @@ export default function BusinessProfilePage() {
     mockApi();
   }, []);
 
+  /* ================= TOGGLES ================= */
+
   const toggleFavorite = () =>
     setIsFavorite((prev) => !prev);
 
   const toggleNotifications = () =>
     setNotificationsOn((prev) => !prev);
 
+  /* ================= ACTIONS ================= */
+
   const handleAccount = () =>
-    alert("Account (dummy)");
+    alert("Account");
 
   const handleInfo = () =>
-    alert("Info (dummy)");
+    alert("Info");
 
   const handleShare = () =>
     setShowShare(true);
 
-  const handleDateChange = useCallback(
-    (date: Date) => {
+  /* ================= HANDLERS ================= */
+
+  const handleDateChange =
+    useCallback((date) => {
       setSelectedDate(date);
-    },
-    []
-  );
+    }, []);
 
-  const handleSlotChange = useCallback(
-    (slot: string) => {
+  const handleSlotChange =
+    useCallback((slot) => {
       setSelectedSlot(slot);
-    },
-    []
-  );
+    }, []);
 
-  const handleMeetingChange = useCallback(
-    (type: string) => {
+  const handleMeetingChange =
+    useCallback((type) => {
       setMeetingType(type);
-    },
-    []
-  );
+    }, []);
 
-  const handleServiceChange = useCallback(
-    (service: any) => {
+  const handleServiceChange =
+    useCallback((service) => {
       setSelectedService(service);
-    },
-    []
-  );
+    }, []);
 
-  if (!cardData) {
-    return (
-      <div className="p-10 text-center">
-        No Business Data Found
-      </div>
-    );
-  }
+  /* ================= PROFILE ================= */
 
-  const profile: Profile = useMemo(
+  const profile = useMemo(
     () => ({
-      id: cardData?.id || "default-id",
+      id:
+        businessData?.id ||
+        "default-id",
 
       businessName:
-        cardData?.title || "Business Name",
+        businessData?.title ||
+        "Business Name",
 
       ownerName:
-        cardData?.name || "Owner Name",
+        businessData?.name ||
+        "Owner Name",
 
-      image: cardData?.image,
+      image: businessData?.image,
 
-      cover: cardData?.image,
+      cover:
+        businessData?.cover ||
+        businessData?.image,
 
-      rating: cardData?.rating || 4.5,
+      rating:
+        businessData?.rating || 4.5,
 
-      reviews: 120,
+      reviews:
+        businessData?.reviews || 120,
 
-      bookings: 200,
+      bookings:
+        businessData?.bookings || 200,
 
-      experience: "2Yrs",
+      experience:
+        businessData?.experience ||
+        "2 Years",
 
-      response: "Fast",
+      response:
+        businessData?.response ||
+        "Fast",
 
       active: true,
 
       services: {
         phone: true,
+
         virtual: true,
+
         inPerson: true,
       },
     }),
-    [cardData]
+    [businessData]
   );
 
-  const shareLink =
-    `${window.location.origin}/business/${profile.id}`;
+  /* ================= SHARE LINK ================= */
 
-  /* ================= COPY LINK ================= */
+  const shareLink = `${window.location.origin}/Business/${profile.id}`;
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(shareLink);
+  /* ================= COPY ================= */
 
-    alert("Link copied!");
-  };
-
-  /* ================= WHATSAPP SHARE ================= */
-
-  const handleWhatsappShare = () => {
-    const text = `Check out ${profile.businessName} on our platform 👇\n${shareLink}`;
-
-    window.open(
-      `https://wa.me/?text=${encodeURIComponent(text)}`,
-      "_blank"
-    );
-  };
-
-  /* ================= INSTAGRAM SHARE ================= */
-
-  const handleInstagramShare = async () => {
+  const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(
         shareLink
       );
 
-      alert(
-        "Link copied! Paste it in Instagram Story or DM."
-      );
+      alert("Link copied!");
     } catch (error) {
       alert("Unable to copy link");
     }
   };
+
+  /* ================= WHATSAPP ================= */
+
+  const handleWhatsappShare = () => {
+    const text = `Check out ${profile.businessName} on our platform 👇\n${shareLink}`;
+
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(
+        text
+      )}`,
+      "_blank"
+    );
+  };
+
+  /* ================= INSTAGRAM ================= */
+
+  const handleInstagramShare =
+    async () => {
+      try {
+        await navigator.clipboard.writeText(
+          shareLink
+        );
+
+        alert(
+          "Link copied! Paste it in Instagram Story or DM."
+        );
+      } catch (error) {
+        alert("Unable to copy link");
+      }
+    };
 
   return (
     <div className="bg-white min-h-screen">
@@ -247,7 +518,9 @@ export default function BusinessProfilePage() {
 
         <div className="absolute top-4 right-4 flex gap-3 z-50">
           <button
-            onClick={toggleNotifications}
+            onClick={
+              toggleNotifications
+            }
             className="bg-white/90 p-2 rounded-full shadow"
           >
             <Bell
@@ -313,7 +586,7 @@ export default function BusinessProfilePage() {
           md:gap-8
         "
       >
-        {/* MOBILE PROFILE CARD */}
+        {/* MOBILE PROFILE */}
 
         <div className="lg:hidden">
           <BusinessProfileCard
@@ -321,7 +594,7 @@ export default function BusinessProfilePage() {
           />
         </div>
 
-        {/* LEFT CONTENT */}
+        {/* LEFT */}
 
         <div
           className="
@@ -334,33 +607,119 @@ export default function BusinessProfilePage() {
             lg:overflow-y-auto
           "
         >
+          {/* ABOUT SECTION */}
+
           <AboutSection
-            selectedService={selectedService}
+            selectedService={
+              selectedService
+            }
             setSelectedService={
               handleServiceChange
             }
+            businessData={businessData}
           />
+
+          {/* SERVICES SECTION */}
+
+          <div className="bg-white border rounded-[30px] p-5">
+            <div className="flex items-center justify-between mb-5">
+              <div>
+                <h2 className="text-[22px] font-semibold">
+                  Services Offered
+                </h2>
+
+                <p className="text-sm text-gray-500 mt-1">
+                  Services provided by{" "}
+                  {businessData.name}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-4">
+              {businessData?.services?.map(
+                (service) => {
+                  const isSelected =
+                    selectedService?.id ===
+                    service.id;
+
+                  return (
+                    <button
+                      key={service.id}
+                      onClick={() =>
+                        handleServiceChange(
+                          service
+                        )
+                      }
+                      className={`
+                        w-full
+                        border
+                        rounded-2xl
+                        p-4
+                        flex
+                        items-center
+                        justify-between
+                        text-left
+                        transition-all
+                        duration-300
+
+                        ${
+                          isSelected
+                            ? "border-black bg-black text-white"
+                            : "border-gray-200 hover:border-black"
+                        }
+                      `}
+                    >
+                      <div>
+                        <h3 className="font-semibold text-[16px]">
+                          {service.name}
+                        </h3>
+
+                        <p
+                          className={`
+                            text-sm mt-1
+                            ${
+                              isSelected
+                                ? "text-white/80"
+                                : "text-gray-500"
+                            }
+                          `}
+                        >
+                          {service.duration}
+                        </p>
+                      </div>
+
+                      <div className="text-right">
+                        <p className="font-bold text-[18px]">
+                          {service.price}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                }
+              )}
+            </div>
+          </div>
 
           <Calendar
             selectedDate={selectedDate}
             setSelectedDate={
               handleDateChange
             }
-            selectedSlot={selectedSlot}
+            selectedSlot={
+              selectedSlot
+            }
             setSelectedSlot={
               handleSlotChange
             }
             availability={{}}
           />
 
-          {/* ================= PRICING ================= */}
-
           <PricingPlans
             selected={selectedPlan}
-            setSelected={setSelectedPlan}
+            setSelected={
+              setSelectedPlan
+            }
           />
-
-          {/* ================= MEETING TYPE ================= */}
 
           <MeetingType
             meetingType={meetingType}
@@ -370,7 +729,7 @@ export default function BusinessProfilePage() {
           />
         </div>
 
-        {/* RIGHT PANEL */}
+        {/* RIGHT */}
 
         <div
           className="
@@ -382,15 +741,11 @@ export default function BusinessProfilePage() {
             lg:-mt-[140px]
           "
         >
-          {/* DESKTOP PROFILE */}
-
           <div className="hidden lg:block">
             <BusinessProfileCard
               profile={profile}
             />
           </div>
-
-          {/* ================= BOOKING PANEL ================= */}
 
           <BookingPanel
             selectedDate={selectedDate}
@@ -407,7 +762,7 @@ export default function BusinessProfilePage() {
         </div>
       </div>
 
-      {/* ================= EXTRA SECTIONS ================= */}
+      {/* ================= EXTRA ================= */}
 
       <RatingsSection />
 
@@ -439,13 +794,8 @@ export default function BusinessProfilePage() {
               p-6
               relative
               shadow-2xl
-              animate-in
-              fade-in
-              zoom-in-95
             "
           >
-            {/* CLOSE BUTTON */}
-
             <button
               onClick={() =>
                 setShowShare(false)
@@ -461,14 +811,10 @@ export default function BusinessProfilePage() {
                 flex
                 items-center
                 justify-center
-                hover:bg-gray-200
-                transition
               "
             >
               <X size={16} />
             </button>
-
-            {/* TITLE */}
 
             <div className="text-center">
               <h2 className="text-xl font-bold text-gray-900">
@@ -479,8 +825,6 @@ export default function BusinessProfilePage() {
                 Scan or share this profile
               </p>
             </div>
-
-            {/* QR CODE */}
 
             <div className="flex justify-center items-center mt-6">
               <div
@@ -500,8 +844,6 @@ export default function BusinessProfilePage() {
               </div>
             </div>
 
-            {/* LINK */}
-
             <div
               className="
                 mt-5
@@ -518,13 +860,11 @@ export default function BusinessProfilePage() {
               {shareLink}
             </div>
 
-            {/* SHARE BUTTONS */}
-
             <div className="grid grid-cols-3 gap-3 mt-5">
-              {/* WHATSAPP */}
-
               <button
-                onClick={handleWhatsappShare}
+                onClick={
+                  handleWhatsappShare
+                }
                 className="
                   flex
                   flex-col
@@ -534,8 +874,6 @@ export default function BusinessProfilePage() {
                   py-3
                   rounded-2xl
                   bg-green-50
-                  hover:scale-[1.03]
-                  transition
                 "
               >
                 <div
@@ -548,10 +886,11 @@ export default function BusinessProfilePage() {
                     flex
                     items-center
                     justify-center
-                    shadow
                   "
                 >
-                  <MessageCircle size={20} />
+                  <MessageCircle
+                    size={20}
+                  />
                 </div>
 
                 <span className="text-xs font-medium">
@@ -559,10 +898,10 @@ export default function BusinessProfilePage() {
                 </span>
               </button>
 
-              {/* INSTAGRAM */}
-
               <button
-                onClick={handleInstagramShare}
+                onClick={
+                  handleInstagramShare
+                }
                 className="
                   flex
                   flex-col
@@ -572,8 +911,6 @@ export default function BusinessProfilePage() {
                   py-3
                   rounded-2xl
                   bg-pink-50
-                  hover:scale-[1.03]
-                  transition
                 "
               >
                 <div
@@ -589,18 +926,17 @@ export default function BusinessProfilePage() {
                     flex
                     items-center
                     justify-center
-                    shadow
                   "
                 >
-                  <Instagram size={20} />
+                  <Instagram
+                    size={20}
+                  />
                 </div>
 
                 <span className="text-xs font-medium">
                   Instagram
                 </span>
               </button>
-
-              {/* COPY */}
 
               <button
                 onClick={handleCopy}
@@ -613,8 +949,6 @@ export default function BusinessProfilePage() {
                   py-3
                   rounded-2xl
                   bg-blue-50
-                  hover:scale-[1.03]
-                  transition
                 "
               >
                 <div
@@ -627,7 +961,6 @@ export default function BusinessProfilePage() {
                     flex
                     items-center
                     justify-center
-                    shadow
                   "
                 >
                   <Copy size={20} />
