@@ -9,7 +9,6 @@ export default function AboutSection({
   setSelectedService,
 }: any) {
   const [activeTab, setActiveTab] = useState("about");
-  const [showPortfolio, setShowPortfolio] = useState(false);
 
   const location = useLocation();
 
@@ -268,7 +267,6 @@ export default function AboutSection({
               key={tab.key}
               onClick={() => {
                 setActiveTab(tab.key);
-                setShowPortfolio(false);
               }}
               className={`whitespace-nowrap transition-all duration-300 ${
                 activeTab === tab.key

@@ -86,7 +86,7 @@ function App() {
 
         <Route
           path="/auth"
-          element={<AuthPage />}
+          element={<AuthPage close={() => {}} />}
         />
       </Routes>
     </BrowserRouter>

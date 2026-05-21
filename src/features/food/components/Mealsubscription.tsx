@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import glossybag from "../../../Assets/Foodsectionimage/glossycomp.png";
 import Platesub from "../../../Assets/Foodsectionimage/subscriptionplan.png";
+const Cardimg1 = glossybag;
 // ================= TYPES =================
 type Plan = {
   id: string;

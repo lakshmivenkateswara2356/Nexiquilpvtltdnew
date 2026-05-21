@@ -19,14 +19,6 @@ export default function BookingPanel({
 }: any) {
   const navigate = useNavigate();
 
-  /* ================= MEETING DETAILS ================= */
-
-  const meetingDetails: any = {
-    "In-person": "Banjara Hills",
-    Virtual: "Secure Zoom",
-    "Phone Call": "Direct Line",
-  };
-
   /* ================= PLAN PRICING ================= */
 
   const planPricing: any = {

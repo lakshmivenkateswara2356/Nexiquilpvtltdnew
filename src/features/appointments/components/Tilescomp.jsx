@@ -514,9 +514,11 @@ const TileCard = memo(
 ========================= */
 
 export default function Tilecomp({
+  cards: cardsProp,
   onNavigate,
   sidebarOpen = true,
 }) {
+  const cardsData = cardsProp?.length ? cardsProp : cards;
   const [index, setIndex] =
     useState(0);
 
@@ -525,7 +527,7 @@ export default function Tilecomp({
       setIndex(
         (prev) =>
           (prev + 1) %
-          cards.length
+          cardsData.length
       );
     }, 3500);
 
@@ -534,11 +536,11 @@ export default function Tilecomp({
   }, []);
 
   const getCard = (offset) => {
-    return cards[
+    return cardsData[
       (index +
         offset +
-        cards.length) %
-        cards.length
+        cardsData.length) %
+        cardsData.length
     ];
   };
 
