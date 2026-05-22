@@ -44,7 +44,7 @@ export default function BusinessProfilePage() {
 
   const navigate = useNavigate();
 
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
 
   /* ================= GET CARD DATA ================= */
 
@@ -52,7 +52,7 @@ export default function BusinessProfilePage() {
 
   /* ================= MOCK BUSINESS DATABASE ================= */
 
-  const demoProfiles = {
+  const demoProfiles: Record<string, any> = {
     1: {
       id: "1",
 
@@ -271,7 +271,7 @@ export default function BusinessProfilePage() {
   /* ================= FALLBACK ================= */
 
   const fallbackData =
-    demoProfiles[id] || {
+    demoProfiles[id as string] || {
       id: id || "1",
 
       title: "Business Profile",
@@ -314,21 +314,21 @@ export default function BusinessProfilePage() {
   /* ================= STATES ================= */
 
   const [selectedDate, setSelectedDate] =
-    useState(null);
+    useState<Date | null>(null);
 
   const [selectedSlot, setSelectedSlot] =
-    useState(null);
+    useState<string | null>(null);
 
   const [meetingType, setMeetingType] =
-    useState("In-person");
+    useState<string>("In-person");
 
   const [selectedService, setSelectedService] =
-    useState(
+    useState<any>(
       businessData?.services?.[0] || null
     );
 
   const [selectedPlan, setSelectedPlan] =
-    useState("gold");
+    useState<string>("gold");
 
   const [showShare, setShowShare] =
     useState(false);
@@ -377,22 +377,22 @@ export default function BusinessProfilePage() {
   /* ================= HANDLERS ================= */
 
   const handleDateChange =
-    useCallback((date) => {
+    useCallback((date: Date | null) => {
       setSelectedDate(date);
     }, []);
 
   const handleSlotChange =
-    useCallback((slot) => {
+    useCallback((slot: string | null) => {
       setSelectedSlot(slot);
     }, []);
 
   const handleMeetingChange =
-    useCallback((type) => {
+    useCallback((type: string) => {
       setMeetingType(type);
     }, []);
 
   const handleServiceChange =
-    useCallback((service) => {
+    useCallback((service: any) => {
       setSelectedService(service);
     }, []);
 
@@ -637,7 +637,7 @@ export default function BusinessProfilePage() {
 
             <div className="flex flex-col gap-4">
               {businessData?.services?.map(
-                (service) => {
+                (service: any) => {
                   const isSelected =
                     selectedService?.id ===
                     service.id;

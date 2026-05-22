@@ -85,7 +85,21 @@ const services = [
   },
 ];
 
-function ServiceCard({ item }) {
+type YouMayAlsoLikeItem = {
+  id: number;
+  title: string;
+  name: string;
+  category: string;
+  location: string;
+  price: string;
+  rating: number;
+  tag: string;
+  isActive: boolean;
+  image: string;
+  avatar: string;
+};
+
+function ServiceCard({ item }: { item: YouMayAlsoLikeItem }) {
   const navigate = useNavigate();
 
   /* =========================

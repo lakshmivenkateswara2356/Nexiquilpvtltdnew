@@ -7,7 +7,7 @@ import Register from "./Register";
 import food from "../../../Assets/Loginimgs/login.png";
 import logo from "../../../Assets/companylogo/caloryhivlogo.png";
 
-export default function AuthModal({ close }: { close: () => void }) {
+export default function AuthModal({ close }: { close?: () => void }) {
   const [screen, setScreen] = useState("phone");
 
   return (
@@ -29,7 +29,7 @@ export default function AuthModal({ close }: { close: () => void }) {
 
             {/* CLOSE BUTTON */}
             <button
-              onClick={close}
+              onClick={() => close?.()}
               className="absolute right-4 top-4 w-8 h-8 flex items-center justify-center rounded-full bg-white shadow"
             >
               ✕

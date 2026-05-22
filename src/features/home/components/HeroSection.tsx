@@ -5,7 +5,6 @@ import Image3 from "../../../Assets/Rectangle 2 (3).png";
 import Navbar from "../../../../src/features/home/components/Navebar";
 
 import BottomMenu from "../../../../src/features/home/components/BottomMenu";
-import DeliveryStatus from "../../../../src/features/home/components/DeliveryStatus";
 
 const slides = [
   {

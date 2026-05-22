@@ -5,13 +5,14 @@ import FilterBar from "../components/FilterBar";
 import ServiceCard from "../components/ServiceCard";
 import Serviceallcard from "../components/Servieceallcrd";
 
+import { Service } from "../services/service";
 import { getServices } from "../services/serviceApi";
 
 export default function ExploreServices({
   isSidebarOpen = false,
 }) {
-  const [services, setServices] = useState([]);
-  const [filtered, setFiltered] = useState([]);
+  const [services, setServices] = useState<Service[]>([]);
+  const [filtered, setFiltered] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
 
   /* SHOW INITIALLY */
@@ -34,6 +35,9 @@ export default function ExploreServices({
   const handleFilterChange = ({
     type,
     search,
+  }: {
+    type: string;
+    search: string;
   }) => {
     let data = [...services];
 

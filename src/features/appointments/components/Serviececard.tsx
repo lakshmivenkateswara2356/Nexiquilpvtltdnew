@@ -4,13 +4,7 @@ import ServiceCard from "./ServiceCard";
 
 import Serviececarde from "./Servieceallcrd";
 
-interface Props {
-  navigate: any;
-}
-
-export default function ServiceSections({
-  navigate,
-}: Props) {
+export default function ServiceSections() {
   const [nearYou, setNearYou] =
     useState<any[]>([]);
 
@@ -91,7 +85,6 @@ export default function ServiceSections({
             <ServiceCard
               key={item.id}
               data={item}
-              navigate={navigate}
             />
           ))}
         </div>
@@ -117,7 +110,6 @@ export default function ServiceSections({
             <Serviececarde
               key={item.id}
               data={item}
-              navigate={navigate}
             />
           ))}
         </div>

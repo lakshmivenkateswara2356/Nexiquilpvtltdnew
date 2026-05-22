@@ -2,9 +2,6 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Home,
-  Utensils,
-  Shirt,
-  Ticket,
   CalendarCheck,
 } from "lucide-react";
 

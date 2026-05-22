@@ -1,4 +1,4 @@
-export const fetchAvailableSlots = async (date: string) => {
+export const fetchAvailableSlots = async (_date: string) => {
   await new Promise((res) => setTimeout(res, 500));
 
   return [

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Calendar, MapPin, FileText } from "lucide-react";
 import ChatSupport from "../components/ChatSupport";
