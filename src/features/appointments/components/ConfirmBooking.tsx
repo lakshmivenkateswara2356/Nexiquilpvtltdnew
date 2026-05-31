@@ -9,6 +9,7 @@ export default function ConfirmationPage() {
   const location = useLocation();
   const state = location.state;
 
+  // ✅ SAFE GUARD (prevents crash)
   if (!state || !state.booking || !state.profile || !state.service) {
     return (
       <div className="flex justify-center items-center py-32 text-center">
@@ -19,16 +20,33 @@ export default function ConfirmationPage() {
 
   const { profile, service, booking } = state;
 
-  const [referenceId] = useState<string>(
-    booking.referenceId || `BK-${Date.now()}-${Math.floor(Math.random() * 1000)}`
+  const [referenceId] = useState(
+    booking.referenceId ||
+      `BK-${Date.now()}-${Math.floor(Math.random() * 1000)}`
   );
 
-  const formatDate = (date: Date) =>
-    new Date(date).toLocaleDateString("en-US", {
-      weekday: "long",
-      month: "short",
-      day: "numeric",
-    });
+  // ✅ SAFE DATE HANDLING
+  const safeDate = booking?.date ? new Date(booking.date) : null;
+
+  const formatDate = (date) =>
+    date
+      ? new Date(date).toLocaleDateString("en-US", {
+          weekday: "long",
+          month: "short",
+          day: "numeric",
+        })
+      : "--";
+
+  // ✅ SAFE SLOT HANDLING
+  const renderSlot = () => {
+    if (!booking?.slot) return "--";
+
+    if (typeof booking.slot === "object") {
+      return `${booking.slot.startTime} - ${booking.slot.endTime}`;
+    }
+
+    return booking.slot;
+  };
 
   return (
     <div className="flex flex-col items-center justify-center py-16 sm:py-21 px-4 bg-[#f6f8fb]">
@@ -47,11 +65,12 @@ export default function ConfirmationPage() {
       </h1>
 
       <p className="text-gray-500 mt-2 text-xs sm:text-sm text-center max-w-md">
-        Your consultation has been successfully scheduled with {profile.ownerName} ({profile.businessName})
+        Your consultation has been successfully scheduled with {profile.ownerName} (
+        {profile.businessName})
       </p>
 
-      {/* 🔥 Glass Card */}
-      <div className="mt-8 sm:mt-12 w-full sm:w-[720px] rounded-2xl sm:rounded-[28px] backdrop-blur-xl bg-white/70 border border-white/40 shadow-lg sm:shadow-[0_20px_60px_rgba(0,0,0,0.12)] overflow-hidden">
+      {/* GLASS CARD */}
+      <div className="mt-8 sm:mt-12 w-full sm:w-[720px] rounded-2xl sm:rounded-[28px] backdrop-blur-xl bg-white/70 border border-white/40 shadow-lg overflow-hidden">
 
         <div className="flex flex-col sm:flex-row">
 
@@ -69,7 +88,7 @@ export default function ConfirmationPage() {
               {profile.ownerName}
             </h3>
 
-            <p className="relative text-[10px] sm:text-xs tracking-wider opacity-70 text-center">
+            <p className="relative text-[10px] sm:text-xs opacity-70 text-center">
               {profile.businessName}
             </p>
 
@@ -80,20 +99,22 @@ export default function ConfirmationPage() {
           </div>
 
           {/* RIGHT PANEL */}
-          <div className="w-full sm:w-[62%] p-5 sm:p-8 space-y-5 sm:space-y-7 bg-white/60 backdrop-blur-md">
+          <div className="w-full sm:w-[62%] p-5 sm:p-8 space-y-6 bg-white/60 backdrop-blur-md">
 
             {/* DATE */}
             <div className="flex items-start gap-3 sm:gap-4">
               <div className="bg-blue-100 p-2 rounded-lg">
-                <Calendar className="text-[#2F7FB5] w-4 h-4 sm:w-5 sm:h-5" />
+                <Calendar className="text-[#2F7FB5] w-5 h-5" />
               </div>
+
               <div>
-                <p className="text-[10px] sm:text-xs text-gray-600">Date & Time</p>
+                <p className="text-xs text-gray-600">Date & Time</p>
                 <p className="font-semibold text-sm sm:text-base text-gray-800">
-                  {formatDate(booking.date)}
+                  {safeDate ? formatDate(safeDate) : "--"}
                 </p>
+
                 <p className="text-xs sm:text-sm text-black">
-                  at {booking.slot}
+                  at {renderSlot()}
                 </p>
               </div>
             </div>
@@ -101,11 +122,12 @@ export default function ConfirmationPage() {
             {/* LOCATION */}
             <div className="flex items-start gap-3 sm:gap-4">
               <div className="bg-blue-100 p-2 rounded-lg">
-                <MapPin className="text-[#2F7FB5] w-4 h-4 sm:w-5 sm:h-5" />
+                <MapPin className="text-[#2F7FB5] w-5 h-5" />
               </div>
+
               <div>
-                <p className="text-[10px] sm:text-xs text-gray-600">Meeting Location</p>
-                <p className="font-semibold text-sm sm:text-base text-black">
+                <p className="text-xs text-gray-600">Meeting Location</p>
+                <p className="font-semibold text-sm text-black">
                   {booking.meetingType}
                 </p>
                 <p className="text-xs sm:text-sm text-black">
@@ -117,11 +139,12 @@ export default function ConfirmationPage() {
             {/* REF ID */}
             <div className="flex items-start gap-3 sm:gap-4">
               <div className="bg-blue-100 p-2 rounded-lg">
-                <FileText className="text-[#2F7FB5] w-4 h-4 sm:w-5 sm:h-5" />
+                <FileText className="text-[#2F7FB5] w-5 h-5" />
               </div>
+
               <div>
-                <p className="text-[10px] sm:text-xs text-gray-600">Reference ID</p>
-                <p className="font-semibold text-sm sm:text-base text-black">
+                <p className="text-xs text-gray-600">Reference ID</p>
+                <p className="font-semibold text-sm text-black">
                   {referenceId}
                 </p>
               </div>
@@ -131,14 +154,14 @@ export default function ConfirmationPage() {
         </div>
       </div>
 
-      {/* Buttons */}
-      <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mt-8 sm:mt-10 w-full sm:w-auto">
+      {/* BUTTONS */}
+      <div className="flex flex-col sm:flex-row gap-3 mt-8">
 
-        <button className="w-full sm:w-auto bg-black text-white px-6 py-3 rounded-xl flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition">
+        <button className="bg-black text-white px-6 py-3 rounded-xl">
           📅 Add to Calendar
         </button>
 
-        <button className="w-full sm:w-auto bg-gray-200 text-gray-700 px-6 py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-gray-300 transition">
+        <button className="bg-gray-200 text-gray-700 px-6 py-3 rounded-xl">
           ⬛ Return to Dashboard
         </button>
 
@@ -146,7 +169,7 @@ export default function ConfirmationPage() {
 
       <ChatSupport />
 
-      <p className="text-[10px] sm:text-xs text-gray-400 mt-6 text-center px-4">
+      <p className="text-xs text-gray-400 mt-6 text-center px-4">
         A confirmation email has been sent to your registered address.
         <br />
         Please arrive 10 minutes prior to your scheduled time.

@@ -21,18 +21,7 @@ export default function BookingPanel({
 
   /* ================= PLAN PRICING ================= */
 
-  const planPricing: any = {
-    gold: 1299,
-    silver: 899,
-    platinum: 1999,
-    basic: 499,
-  };
-
-  const currentPlan =
-    selectedPlan?.toLowerCase() || "gold";
-
-  const totalAmount =
-    planPricing[currentPlan] || 1299;
+  const totalAmount = selectedPlan?.price || 0;
 
   /* ================= FORMAT DATE ================= */
 
@@ -52,7 +41,6 @@ export default function BookingPanel({
     if (
       !selectedDate ||
       !selectedSlot ||
-      !service ||
       !selectedPlan
     ) {
       alert("Please complete all booking details");
@@ -81,8 +69,7 @@ export default function BookingPanel({
   const isReady =
     selectedDate &&
     selectedSlot &&
-    service &&
-    selectedPlan;
+    selectedPlan; // ✅ FIX: service removed
 
   return (
     <div
@@ -123,37 +110,28 @@ export default function BookingPanel({
       {/* ================= CONTENT ================= */}
 
       <div className="px-7 py-3">
+
         {/* ================= PACKAGE ================= */}
 
         <div className="flex items-start justify-between">
           <div>
-            <p
-              className="
-                text-[14px]
-                uppercase
-                tracking-[1px]
-                text-[#707070]
-                font-medium
-              "
-            >
+            <p className="
+              text-[14px]
+              uppercase
+              tracking-[1px]
+              text-[#707070]
+              font-medium
+            ">
               Package
             </p>
 
-            <h3
-              className="
-                text-[19px]
-                leading-none
-                
-                font-bold
-                text-[#111827]
-              "
-            >
-              {selectedPlan
-                ? `${
-                    selectedPlan.charAt(0).toUpperCase() +
-                    selectedPlan.slice(1)
-                  } Monthly`
-                : "Gold Monthly"}
+            <h3 className="
+              text-[19px]
+              leading-none
+              font-bold
+              text-[#111827]
+            ">
+              {selectedPlan?.displayName || "Select Plan"}
             </h3>
           </div>
 
@@ -183,41 +161,16 @@ export default function BookingPanel({
         {/* ================= DATE ================= */}
 
         <div className="flex items-start gap-4 mb-4">
-          <div
-            className="
-              w-[24px]
-              h-[24px]
-              flex
-              items-center
-              justify-center
-              text-[#2f7fb5]
-              mt-[2px]
-            "
-          >
+          <div className="w-[24px] h-[24px] flex items-center justify-center text-[#2f7fb5] mt-[2px]">
             <CalendarDays size={22} strokeWidth={2} />
           </div>
 
           <div>
-            <p
-              className="
-                text-[12px]
-                text-[#6B7280]
-                font-medium
-                leading-none
-              "
-            >
+            <p className="text-[12px] text-[#6B7280] font-medium leading-none">
               Date & Time
             </p>
 
-            <p
-              className="
-                text-[15px]
-                font-bold
-                text-[#111827]
-                mt-2
-                leading-none
-              "
-            >
+            <p className="text-[15px] font-bold text-[#111827] mt-2 leading-none">
               {formatDate(selectedDate)}
             </p>
           </div>
@@ -226,42 +179,20 @@ export default function BookingPanel({
         {/* ================= TIME ================= */}
 
         <div className="flex items-start gap-4 mb-7">
-          <div
-            className="
-              w-[24px]
-              h-[24px]
-              flex
-              items-center
-              justify-center
-              text-[#2f7fb5]
-              mt-[2px]
-            "
-          >
+          <div className="w-[24px] h-[24px] flex items-center justify-center text-[#2f7fb5] mt-[2px]">
             <Clock3 size={22} strokeWidth={2} />
           </div>
 
           <div>
-            <p
-              className="
-                text-[12px]
-                text-[#6B7280]
-                font-medium
-                leading-none
-              "
-            >
+            <p className="text-[12px] text-[#6B7280] font-medium leading-none">
               Initial Strategy Call
             </p>
 
-            <p
-              className="
-                text-[15px]
-                font-bold
-                text-[#111827]
-                mt-2
-                leading-none
-              "
-            >
-              {selectedSlot || "09:00 AM"} (60 min)
+            <p className="text-[15px] font-bold text-[#111827] mt-2 leading-none">
+              {selectedSlot?.startTime && selectedSlot?.endTime
+                ? `${selectedSlot.startTime} - ${selectedSlot.endTime}`
+                : "Select Time Slot"}{" "}
+              (60 min)
             </p>
           </div>
         </div>
@@ -269,44 +200,16 @@ export default function BookingPanel({
         {/* ================= FORMAT ================= */}
 
         <div className="flex items-start gap-4">
-          <div
-            className="
-              w-[24px]
-              h-[24px]
-              flex
-              items-center
-              justify-center
-              text-[#2f7fb5]
-              mt-[2px]
-            "
-          >
-            <MonitorSmartphone
-              size={22}
-              strokeWidth={2}
-            />
+          <div className="w-[24px] h-[24px] flex items-center justify-center text-[#2f7fb5] mt-[2px]">
+            <MonitorSmartphone size={22} strokeWidth={2} />
           </div>
 
           <div>
-            <p
-              className="
-                text-[12px]
-                text-[#6B7280]
-                font-medium
-                leading-none
-              "
-            >
+            <p className="text-[12px] text-[#6B7280] font-medium leading-none">
               Format
             </p>
 
-            <p
-              className="
-                text-[15px]
-                font-bold
-                text-[#111827]
-                mt-2
-                leading-none
-              "
-            >
+            <p className="text-[15px] font-bold text-[#111827] mt-2 leading-none">
               {meetingType || "Virtual"}
             </p>
           </div>
@@ -320,45 +223,21 @@ export default function BookingPanel({
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <p
-              className="
-                text-[15px]
-                text-[#4B5563]
-                font-medium
-              "
-            >
+            <p className="text-[15px] text-[#4B5563] font-medium">
               Monthly Fee
             </p>
 
-            <p
-              className="
-                text-[15px]
-                font-bold
-                text-[#111827]
-              "
-            >
+            <p className="text-[15px] font-bold text-[#111827]">
               ₹{totalAmount.toLocaleString()}.00
             </p>
           </div>
 
           <div className="flex items-center justify-between">
-            <p
-              className="
-                text-[15px]
-                text-[#4B5563]
-                font-medium
-              "
-            >
+            <p className="text-[15px] text-[#4B5563] font-medium">
               Onboarding Fee
             </p>
 
-            <p
-              className="
-                text-[15px]
-                font-bold
-                text-[#2f7fb5]
-              "
-            >
+            <p className="text-[15px] font-bold text-[#2f7fb5]">
               Waived
             </p>
           </div>
@@ -367,23 +246,11 @@ export default function BookingPanel({
         {/* ================= TOTAL ================= */}
 
         <div className="flex items-end justify-between mt-4">
-          <p
-            className="
-              text-[18px]
-              font-semibold
-              text-[#111827]
-            "
-          >
+          <p className="text-[18px] font-semibold text-[#111827]">
             Total Due
           </p>
 
-          <p
-            className="
-              text-[18px]
-              font-bold
-              text-[#2f7fb5]
-            "
-          >
+          <p className="text-[18px] font-bold text-[#2f7fb5]">
             ₹{totalAmount.toLocaleString()}.00
           </p>
         </div>

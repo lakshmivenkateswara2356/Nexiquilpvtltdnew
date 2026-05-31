@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useEffect } from "react";
 
 import {
   Calendar,
@@ -16,6 +17,8 @@ import {
 } from "react-router-dom";
 
 import HammerImg from "../../../Assets/Appointment/hammer.png";
+import { checkoutPreviewMock } from "../../../core/api/detailsapi";
+
 
 export default function BookingDetailsPage({
   onSuccess,
@@ -31,12 +34,10 @@ export default function BookingDetailsPage({
     booking,
   } = location.state || {};
 
-  const {
-    date: selectedDate,
-    slot: selectedSlot,
-    meetingType,
-    selectedPlan,
-  } = booking || {};
+  const selectedDate = booking?.date || null;
+const selectedSlot = booking?.slot || null;
+const meetingType = booking?.meetingType || "Virtual";
+const selectedPlan = booking?.selectedPlan || null;
 
   const BASE_PRICE =
     service?.price || 150;
@@ -61,17 +62,55 @@ export default function BookingDetailsPage({
   const [showTerms, setShowTerms] =
     useState(false);
 
-  const [form, setForm] =
-    useState({
-      firstName: "",
-      lastName: "",
-      email: "",
-      phone: "",
-      country: "",
-      state: "",
-      city: "",
-      zip: "",
-    });
+
+    const [backendData, setBackendData] = useState<any>(null);
+const [loading, setLoading] = useState(true);
+
+    const prefill = location.state?.customerPrefill || {};
+
+  const [form, setForm] = useState({
+  firstName: prefill.firstName || "",
+  lastName: prefill.lastName || "",
+  email: prefill.email || "",
+  phone: prefill.phone || "",
+  country: prefill.country || "",
+  state: prefill.state || "",
+  city: prefill.city || "",
+  zip: prefill.zip || "",
+});
+
+useEffect(() => {
+  async function loadBackend() {
+    try {
+      setLoading(true);
+
+      const data = await checkoutPreviewMock();
+
+      setBackendData(data);
+
+      // prefill form from backend
+      const p = data.customerPrefill;
+
+      setForm({
+        firstName: p.firstName || "",
+        lastName: p.lastName || "",
+        email: p.email || "",
+        phone: p.phone || "",
+        country: "",
+        state: "",
+        city: "",
+        zip: "",
+      });
+
+    } catch (err) {
+      console.error("Backend load failed", err);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  loadBackend();
+}, []);
 
   const [formErrors, setFormErrors] =
     useState<any>({});
@@ -87,6 +126,9 @@ export default function BookingDetailsPage({
   const [paymentErrors, setPaymentErrors] =
     useState<any>({});
 
+
+
+    
   /* ================= COUPONS ================= */
 
   const coupons: any = {
@@ -256,6 +298,10 @@ export default function BookingDetailsPage({
     );
 
   };
+
+
+
+
 
   /* ================= NEXT ================= */
 
@@ -468,6 +514,12 @@ export default function BookingDetailsPage({
 
                 </div>
 
+                  <Input
+                    label="Address line 2 *"
+                    name="address2"
+                    
+                  />
+
                 <div className="grid grid-cols-2 gap-4">
 
                   <Input
@@ -496,6 +548,8 @@ export default function BookingDetailsPage({
 
                 </div>
 
+                
+
                 <button
                   onClick={
                     handleNextStep
@@ -505,7 +559,7 @@ export default function BookingDetailsPage({
                     bg-black
                     text-white
                     py-3
-                    rounded-[30px]
+                    rounded-[15px]
                     font-medium
                     mt-4
                   "
@@ -735,12 +789,12 @@ export default function BookingDetailsPage({
                     bg-black
                     text-white
                     py-3
-                    rounded-[30px]
+                    rounded-[15px]
                     font-medium
                   "
                 >
 
-                  Place Order (${total})
+                  Place Order (₹{total})
 
                 </button>
 
@@ -754,7 +808,7 @@ export default function BookingDetailsPage({
                     border-red-500
                     text-red-500
                     py-3
-                    rounded-[30px]
+                    rounded-[15px]
                     font-medium
                   "
                 >
@@ -778,9 +832,16 @@ export default function BookingDetailsPage({
             bg-[#f2f2f2]
             rounded-2xl
             shadow-md
+            lg:sticky
             h-[670px]
             overflow-hidden
-          "
+            
+          lg:top-[50px]
+      flex
+      flex-col
+      gap-6
+      transition-all
+      duration-300"
         >
 
           <div
@@ -902,12 +963,14 @@ export default function BookingDetailsPage({
                   "
                 >
 
-                  {formatDate(
-                    selectedDate
-                  )}{" "}
-                  at{" "}
-                  {selectedSlot ||
-                    "--"}
+                   {formatDate(selectedDate)} at{" "}
+  {selectedSlot
+    ? `${typeof selectedSlot === "object" && selectedSlot?.startTime && selectedSlot?.endTime
+  ? `${selectedSlot.startTime} - ${selectedSlot.endTime}`
+  : typeof selectedSlot === "string"
+    ? selectedSlot
+    : "--"}`
+    : "--"}
 
                 </div>
 
@@ -964,8 +1027,7 @@ export default function BookingDetailsPage({
                 "
               >
 
-                {selectedPlan ||
-                  "--"}
+                {selectedPlan?.displayName || "--"}
 
               </p>
 
@@ -1000,7 +1062,7 @@ export default function BookingDetailsPage({
                   }
                   className="
                     border
-                    rounded-[30px]
+                    rounded-[15px]
                     px-4
                     py-2
                     text-sm
@@ -1016,7 +1078,7 @@ export default function BookingDetailsPage({
                     bg-black
                     text-white
                     px-5
-                    rounded-[30px]
+                    rounded-[15px]
                     text-sm
                   "
                 >
@@ -1084,7 +1146,27 @@ export default function BookingDetailsPage({
 
             {/* TERMS */}
 
+            
+
             <div
+              className="
+                flex
+                justify-between
+                font-semibold
+                text-lg
+              "
+            >
+
+              <span>
+                Total Amount
+              </span>
+
+              <span>
+                ₹{total}
+              </span>
+
+            </div>
+<div
               className="
                 flex
                 justify-between
@@ -1108,7 +1190,7 @@ export default function BookingDetailsPage({
                   text-white
                   px-4
                   py-2
-                  rounded-[30px]
+                  rounded-[12px]
                 "
               >
 
@@ -1117,29 +1199,11 @@ export default function BookingDetailsPage({
               </button>
 
             </div>
-
-            <div
-              className="
-                flex
-                justify-between
-                font-semibold
-                text-lg
-              "
-            >
-
-              <span>
-                Total Amount
-              </span>
-
-              <span>
-                ₹{total}
-              </span>
-
-            </div>
-
           </div>
+          
 
         </div>
+        
 
       </div>
 
@@ -1251,7 +1315,7 @@ function Input({
         {...props}
         className={`
           border
-          rounded-[30px]
+          rounded-[14px]
           px-4
           py-3
           text-sm

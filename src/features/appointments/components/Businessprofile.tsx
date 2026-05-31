@@ -327,8 +327,10 @@ export default function BusinessProfilePage() {
       businessData?.services?.[0] || null
     );
 
-  const [selectedPlan, setSelectedPlan] =
-    useState<string>("gold");
+const [selectedPlan, setSelectedPlan] =
+  useState(
+    businessData?.pricingOptions?.[0] || null
+  );
 
   const [showShare, setShowShare] =
     useState(false);
@@ -602,9 +604,9 @@ export default function BusinessProfilePage() {
             lg:col-span-8
             flex
             flex-col
+            
             gap-4
-            lg:max-h-[770px]
-            lg:overflow-y-auto
+            
           "
         >
           {/* ABOUT SECTION */}
@@ -700,6 +702,14 @@ export default function BusinessProfilePage() {
             </div>
           </div>
 
+
+            <PricingPlans
+            selected={selectedPlan}
+            setSelected={
+              setSelectedPlan
+            }
+          />
+
           <Calendar
             selectedDate={selectedDate}
             setSelectedDate={
@@ -714,12 +724,7 @@ export default function BusinessProfilePage() {
             availability={{}}
           />
 
-          <PricingPlans
-            selected={selectedPlan}
-            setSelected={
-              setSelectedPlan
-            }
-          />
+        
 
           <MeetingType
             meetingType={meetingType}
@@ -747,6 +752,14 @@ export default function BusinessProfilePage() {
             />
           </div>
 
+
+<div className="lg:sticky
+      lg:top-[20px]
+      flex
+      flex-col
+      gap-6
+      transition-all
+      duration-300">
           <BookingPanel
             selectedDate={selectedDate}
             selectedSlot={selectedSlot}
@@ -759,14 +772,17 @@ export default function BusinessProfilePage() {
             availability={{}}
             selectedPlan={selectedPlan}
           />
+          </div>
         </div>
       </div>
 
       {/* ================= EXTRA ================= */}
 
+      <YouMayAlsoLike />
+
       <RatingsSection />
 
-      <YouMayAlsoLike />
+      
 
       <Footer />
 

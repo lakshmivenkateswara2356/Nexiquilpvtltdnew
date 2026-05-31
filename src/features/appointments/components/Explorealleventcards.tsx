@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 
@@ -5,30 +7,167 @@ import FilterBar from "../components/FilterBar";
 import ServiceCard from "../components/ServiceCard";
 import Serviceallcard from "../components/Servieceallcrd";
 
-import { Service } from "../services/service";
+/* ================= APIs ================= */
+
 import { getServices } from "../services/serviceApi";
+import { getServicesAll } from "../services/allservicesapi";
+
+/* ================= TYPES ================= */
+
+interface Service {
+  id: string;
+  category: string;
+  title: string;
+  name: string;
+  location: string;
+  price: number;
+  rating: number;
+  meetingTypes: string[];
+  image: string;
+  isActive: boolean;
+}
 
 export default function ExploreServices({
   isSidebarOpen = false,
+}: {
+  isSidebarOpen?: boolean;
 }) {
-  const [services, setServices] = useState<Service[]>([]);
-  const [filtered, setFiltered] = useState<Service[]>([]);
-  const [loading, setLoading] = useState(true);
+  /* ================= TOP PICKS ================= */
 
-  /* SHOW INITIALLY */
+  const [services, setServices] = useState<
+    Service[]
+  >([]);
 
-  const [visibleCount, setVisibleCount] =
-    useState(12);
+  /* ================= ALL SERVICES ================= */
 
-  /* ================= FETCH ================= */
+  const [allServices, setAllServices] =
+    useState<Service[]>([]);
+
+  const [filtered, setFiltered] = useState<
+    Service[]
+  >([]);
+
+  /* ================= PAGINATION ================= */
+
+  const [page, setPage] = useState(0);
+
+  const [hasMore, setHasMore] =
+    useState(true);
+
+  /* ================= LOADING ================= */
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const [loadingMore, setLoadingMore] =
+    useState(false);
+
+  /* ================= FILTER ================= */
+
+  const [filterType, setFilterType] =
+    useState("All");
+
+  const [searchText, setSearchText] =
+    useState("");
+
+  /* ================= FETCH INITIAL ================= */
 
   useEffect(() => {
-    getServices().then((res) => {
-      setServices(res);
-      setFiltered(res);
-      setLoading(false);
-    });
+    fetchInitialData();
   }, []);
+
+  const fetchInitialData = async () => {
+    try {
+      setLoading(true);
+
+      /* ================= TOP PICKS API ================= */
+
+      const topPicksData =
+        await getServices();
+
+      setServices(topPicksData);
+
+      /* ================= ALL SERVICES API ================= */
+
+      const response =
+        await getServicesAll(0, 20);
+
+      setAllServices(response.content);
+
+      setFiltered(response.content);
+
+      setHasMore(response.hasMore);
+
+      setPage(0);
+    } catch (error) {
+      console.log(
+        "ERROR FETCHING SERVICES:",
+        error
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  /* ================= LOAD MORE ================= */
+
+  const handleLoadMore = async () => {
+    try {
+      setLoadingMore(true);
+
+      const nextPage = page + 1;
+
+      const response =
+        await getServicesAll(
+          nextPage,
+          20
+        );
+
+      const updatedServices = [
+        ...allServices,
+        ...response.content,
+      ];
+
+      setAllServices(updatedServices);
+
+      /* ================= APPLY FILTER AGAIN ================= */
+
+      let data = [...updatedServices];
+
+      if (searchText) {
+        data = data.filter((item) =>
+          item.title
+            .toLowerCase()
+            .includes(
+              searchText.toLowerCase()
+            )
+        );
+      }
+
+      if (filterType !== "All") {
+        data = data.filter((item) =>
+          item.category
+            .toLowerCase()
+            .includes(
+              filterType.toLowerCase()
+            )
+        );
+      }
+
+      setFiltered(data);
+
+      setPage(nextPage);
+
+      setHasMore(response.hasMore);
+    } catch (error) {
+      console.log(
+        "LOAD MORE ERROR:",
+        error
+      );
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   /* ================= FILTER ================= */
 
@@ -39,7 +178,13 @@ export default function ExploreServices({
     type: string;
     search: string;
   }) => {
-    let data = [...services];
+    setFilterType(type);
+
+    setSearchText(search);
+
+    let data = [...allServices];
+
+    /* ================= SEARCH ================= */
 
     if (search) {
       data = data.filter((item) =>
@@ -48,6 +193,8 @@ export default function ExploreServices({
           .includes(search.toLowerCase())
       );
     }
+
+    /* ================= CATEGORY ================= */
 
     if (type !== "All") {
       data = data.filter((item) =>
@@ -58,10 +205,6 @@ export default function ExploreServices({
     }
 
     setFiltered(data);
-
-    /* RESET */
-
-    setVisibleCount(12);
   };
 
   /* ================= LOADING ================= */
@@ -79,19 +222,6 @@ export default function ExploreServices({
   /* ================= TOP PICKS ================= */
 
   const topPicks = services.slice(0, 8);
-
-  /* ================= VISIBLE ================= */
-
-  const visibleServices = filtered.slice(
-    0,
-    visibleCount
-  );
-
-  /* ================= LOAD MORE ================= */
-
-  const handleLoadMore = () => {
-    setVisibleCount((prev) => prev + 12);
-  };
 
   return (
     <div className="w-full px-2 md:px-4 py-8">
@@ -130,11 +260,11 @@ export default function ExploreServices({
               leading-relaxed
             "
           >
-            CALOR’YE HIVE is a unified lifestyle
-            platform combining nutrition,
-            wellness, premium experiences,
-            personal styling, and modern digital
-            services.
+            CALOR’YE HIVE is a unified
+            lifestyle platform combining
+            nutrition, wellness, premium
+            experiences, personal styling,
+            and modern digital services.
           </p>
         </div>
 
@@ -149,7 +279,8 @@ export default function ExploreServices({
           "
         >
           <span>
-            {filtered.length} Services Available
+            {filtered.length} Services
+            Available
           </span>
         </div>
       </div>
@@ -157,7 +288,9 @@ export default function ExploreServices({
       {/* ================= FILTER ================= */}
 
       <FilterBar
-        onFilterChange={handleFilterChange}
+        onFilterChange={
+          handleFilterChange
+        }
       />
 
       {/* ================= TOP PICKS ================= */}
@@ -205,7 +338,9 @@ export default function ExploreServices({
                 flex-shrink-0
               "
             >
-              <ServiceCard data={item} />
+              <ServiceCard
+                data={item}
+              />
             </div>
           ))}
         </div>
@@ -226,8 +361,7 @@ export default function ExploreServices({
           </h2>
 
           <span className="text-sm text-gray-500">
-            Showing {visibleServices.length} of{" "}
-            {filtered.length}
+            Showing {filtered.length} Services
           </span>
         </div>
 
@@ -256,22 +390,25 @@ export default function ExploreServices({
             }
           `}
         >
-          {visibleServices.map((item) => (
+          {filtered.map((item) => (
             <div
               key={item.id}
               className="w-full"
             >
-              <Serviceallcard data={item} />
+              <Serviceallcard
+                data={item}
+              />
             </div>
           ))}
         </div>
 
         {/* ================= LOAD MORE ================= */}
 
-        {visibleCount < filtered.length && (
+        {hasMore && (
           <div className="flex justify-center mt-12">
             <button
               onClick={handleLoadMore}
+              disabled={loadingMore}
               className="
                 group
                 h-[56px]
@@ -286,10 +423,13 @@ export default function ExploreServices({
                 transition-all
                 duration-300
                 shadow-lg
+                disabled:opacity-50
               "
             >
               <span className="text-sm font-medium">
-                Explore More
+                {loadingMore
+                  ? "Loading..."
+                  : "Show More"}
               </span>
 
               <div

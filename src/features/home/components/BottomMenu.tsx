@@ -7,7 +7,7 @@ import {
 
 const menus = [
   { name: "Home", icon: Home, path: "/" },
-  // { name: "Food", icon: Utensils, path: "/foodpage" },
+{ name: "Food", icon: Utensils, path: "/foodpage" },
   // { name: "Fashion", icon: Shirt, path: "/fashion" },
   // { name: "Event", icon: Ticket, path: "/events" },
   { name: "Visit", icon: CalendarCheck, path: "/appointments" },

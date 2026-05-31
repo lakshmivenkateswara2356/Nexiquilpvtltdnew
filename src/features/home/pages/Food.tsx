@@ -2,6 +2,9 @@ import FoodSection from "../../food/components/FoodHerosection";
 
 import ScrollReveal from "../components/ScrollReveal";
 import Mealsubscription from "../../food/components/Mealsubscription";
+import Sasonfresh from "../../food/components/Seasonfresh";
+import Freshbowls from "../../food/components/Freshbowl";
+import Footer from "../../food/components/Footerapn";
 
 
 
@@ -18,9 +21,8 @@ export default function Home() {
         <Mealsubscription />
       </ScrollReveal>
 
-    
 
-
+      <Footer />
     </div>
   );
 }
