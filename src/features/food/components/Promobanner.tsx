@@ -26,7 +26,10 @@ export default function PromoBanner() {
         p-8
         rounded-[28px]
         backdrop-blur-xl
-        bg-[#8B0000]/60
+         bg-gradient-to-b
+          from-[#8B0000]/60
+          to-[black]/50
+      
       ">
         <h2 className="
           text-white

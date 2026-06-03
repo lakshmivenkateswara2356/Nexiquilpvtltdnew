@@ -93,7 +93,7 @@ export default function TabLayout() {
           tabBarIcon: ({ focused }) => (
             <TabItem
               focused={focused}
-              label="Appointment"
+              label="Visit"
               icon={
                 <Ionicons
                   name="calendar-outline"

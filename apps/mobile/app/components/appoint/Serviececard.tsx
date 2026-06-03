@@ -6,22 +6,34 @@ import {
   Image,
   TouchableOpacity,
 } from "react-native";
+
 import { BlurView } from "expo-blur";
+
+import {
+  Heart,
+  MapPin,
+  ArrowRight,
+  Home,
+  Video,
+  Laptop,
+} from "lucide-react-native";
 
 interface Props {
   data?: any;
-  navigation?: any;
+  onPress?: () => void;
 }
 
-export default function ServiceCard({ data, navigation }: Props) {
+export default function ServiceCard({
+  data,
+  onPress,
+}: Props) {
   const [fav, setFav] = useState(false);
 
   if (!data) return null;
 
-  /* ✅ SAFE IMAGE HANDLER */
   const getImageSource = (img: any) => {
-    if (!img || img === "") {
-      return require("../../assets/images/coloryhivimgs/appointments/electricard.png"); // 👈 fallback
+    if (!img) {
+      return require("../../assets/images/coloryhivimgs/appointments/electricard.png");
     }
 
     if (typeof img === "string") {
@@ -31,21 +43,53 @@ export default function ServiceCard({ data, navigation }: Props) {
     return img;
   };
 
-  /* ✅ SAFE PROFILE IMAGE */
   const getProfileImage = () => {
-    const id = data?.id || Math.floor(Math.random() * 50);
+    const id = data?.id || 1;
+
     return {
-      uri: `https://randomuser.me/api/portraits/women/${id % 50}.jpg`,
+      uri: `https://randomuser.me/api/portraits/women/${(id + 10) % 50}.jpg`,
     };
+  };
+
+  let meetingTypes =
+    data?.meetingTypes ||
+    data?.meetingType ||
+    [];
+
+  if (typeof meetingTypes === "string") {
+    meetingTypes = meetingTypes.split(",");
+  }
+
+  if (!meetingTypes.length) {
+    meetingTypes = ["Home Visit"];
+  }
+
+  const getIcon = (type: string) => {
+    const t = type.toLowerCase();
+
+    if (t.includes("home")) {
+      return <Home size={10} color="#000" />;
+    }
+
+    if (t.includes("video")) {
+      return <Video size={10} color="#000" />;
+    }
+
+    if (
+      t.includes("virtual") ||
+      t.includes("online")
+    ) {
+      return <Laptop size={10} color="#000" />;
+    }
+
+    return <Home size={10} color="#000" />;
   };
 
   return (
     <TouchableOpacity
-      activeOpacity={0.9}
+      activeOpacity={0.95}
       style={styles.card}
-      onPress={() =>
-        navigation && navigation.navigate("Business", { card: data })
-      }
+      onPress={onPress}
     >
       {/* IMAGE */}
       <Image
@@ -53,17 +97,17 @@ export default function ServiceCard({ data, navigation }: Props) {
         style={styles.image}
       />
 
-      {/* OVERLAY */}
+      {/* DARK OVERLAY */}
       <View style={styles.overlay} />
 
       {/* CATEGORY */}
-      <View style={styles.categoryBox}>
+      <View style={styles.categoryBadge}>
         <Text style={styles.categoryText}>
-          {data?.category || "General"}
+          {data?.category || "GENERAL"}
         </Text>
       </View>
 
-      {/* ❤️ FAVORITE */}
+      {/* HEART */}
       <TouchableOpacity
         style={styles.heartBtn}
         onPress={(e) => {
@@ -71,76 +115,111 @@ export default function ServiceCard({ data, navigation }: Props) {
           setFav(!fav);
         }}
       >
-        <Text style={{ color: fav ? "red" : "#555", fontSize: 16 }}>
-          ♥
-        </Text>
+        <Heart
+          size={18}
+          color={fav ? "#ef4444" : "#000"}
+          fill={fav ? "#ef4444" : "transparent"}
+        />
       </TouchableOpacity>
 
-      {/* PROFILE IMAGE */}
-      <Image source={getProfileImage()} style={styles.profile} />
+      {/* PROFILE + RATING */}
+      <View style={styles.profileRow}>
+        <View>
+          <Image
+            source={getProfileImage()}
+            style={styles.profile}
+          />
 
-      {/* GLASS CONTENT */}
-      <BlurView intensity={40} tint="dark" style={styles.glass}>
-        <View style={styles.content}>
-          {/* TITLE + RATING */}
-          <View style={styles.rowBetween}>
-            <Text numberOfLines={1} style={styles.title}>
-              {data?.title || "No Title"}
-            </Text>
+          <View style={styles.onlineDot} />
+        </View>
 
-            <View style={styles.ratingBox}>
-              <Text style={styles.rating}>
-                ⭐ {data?.rating || "4.5"}
-              </Text>
-            </View>
-          </View>
-
-          {/* NAME */}
-          <Text style={styles.name}>
-            {data?.name || "Service Provider"}
+        <View style={styles.ratingBadge}>
+          <Text style={styles.ratingText}>
+            ⭐ {data?.rating || 4.5}
           </Text>
+        </View>
+      </View>
 
-          {/* LOCATION + TAG */}
-          <View style={styles.rowBetween}>
-            <Text style={styles.location}>
-              📍 {data?.location || "Nearby"}
+      {/* GLASS PANEL */}
+      <BlurView
+        intensity={50}
+        tint="dark"
+        style={styles.glass}
+      >
+        <View style={styles.contentRow}>
+          <View style={styles.left}>
+            <Text
+              numberOfLines={1}
+              style={styles.title}
+            >
+              {data?.title}
             </Text>
 
-            <View style={styles.tag}>
-              <Text style={styles.tagText}>
-                🏠 {data?.tag || "Home-visit"}
-              </Text>
-            </View>
-          </View>
+            <Text style={styles.name}>
+              {data?.name || "Provider"}
+            </Text>
 
-          {/* PRICE + ARROW */}
-          <View style={styles.rowBetween}>
-            <View>
-              <Text style={styles.priceLabel}>
-                Price starts from
-              </Text>
-              <Text style={styles.price}>
-                ₹{data?.price || "0"}
+            <View style={styles.locationRow}>
+              <MapPin
+                size={11}
+                color="#7C0002"
+              />
+
+              <Text style={styles.location}>
+                {data?.location || "Nearby"}
               </Text>
             </View>
 
-            <View style={styles.arrowBtn}>
-              <Text style={{ color: "#fff" }}>→</Text>
-            </View>
+            <Text style={styles.priceLabel}>
+              Price starts from
+            </Text>
+
+            <Text style={styles.price}>
+              ₹{data?.price || 0}
+            </Text>
           </View>
+
+          {/* TAGS */}
+          <View style={styles.tagsContainer}>
+            {meetingTypes.map(
+              (
+                type: string,
+                index: number
+              ) => (
+                <View
+                  key={index}
+                  style={styles.tag}
+                >
+                  {getIcon(type)}
+
+                  <Text style={styles.tagText}>
+                    {type}
+                  </Text>
+                </View>
+              )
+            )}
+          </View>
+        </View>
+
+        {/* ARROW */}
+        <View style={styles.arrowBtn}>
+          <ArrowRight
+            size={12}
+            color="#fff"
+          />
         </View>
       </BlurView>
     </TouchableOpacity>
   );
 }
 
-/* ================= STYLES ================= */
 const styles = StyleSheet.create({
   card: {
-    width: "100%",
-    height: 300,
-    borderRadius: 22,
+    width: 385,
+    height: 330,
+    borderRadius: 40,
     overflow: "hidden",
+    alignSelf: "center",
     marginVertical: 10,
   },
 
@@ -152,40 +231,51 @@ const styles = StyleSheet.create({
 
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(0,0,0,0.5)",
+    backgroundColor:
+      "rgba(0,0,0,0.55)",
   },
 
-  categoryBox: {
+  categoryBadge: {
     position: "absolute",
-    top: 10,
-    left: 10,
-    backgroundColor: "rgba(255,255,255,0.3)",
-    paddingHorizontal: 10,
-    paddingVertical: 3,
+    top: 12,
+    left: 12,
+    backgroundColor:
+      "rgba(255,255,255,0.35)",
+    paddingHorizontal: 12,
+    paddingVertical: 4,
     borderRadius: 20,
   },
 
   categoryText: {
     color: "#fff",
     fontSize: 10,
+    fontWeight: "600",
   },
 
   heartBtn: {
     position: "absolute",
-    top: 10,
-    right: 10,
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#fff",
+    top: 12,
+    right: 12,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor:
+      "rgba(255,255,255,0.9)",
     justifyContent: "center",
     alignItems: "center",
   },
 
-  profile: {
+  profileRow: {
     position: "absolute",
-    bottom: 140,
+    bottom: 135,
     left: 15,
+    right: 15,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+
+  profile: {
     width: 50,
     height: 50,
     borderRadius: 25,
@@ -193,84 +283,115 @@ const styles = StyleSheet.create({
     borderColor: "#fff",
   },
 
+  onlineDot: {
+    position: "absolute",
+    bottom: 2,
+    left: 2,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: "#22c55e",
+    borderWidth: 2,
+    borderColor: "#fff",
+  },
+
+  ratingBadge: {
+    backgroundColor: "#fff",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+
+  ratingText: {
+    color: "#000",
+    fontSize: 10,
+  },
+
   glass: {
     position: "absolute",
     bottom: 0,
     width: "100%",
     height: 150,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    overflow: "hidden",
-    padding: 12,
+    padding: 15,
   },
 
-  content: {
-    flex: 1,
-    justifyContent: "space-between",
-  },
-
-  rowBetween: {
+  contentRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
+  },
+
+  left: {
+    flex: 1,
+    paddingRight: 10,
   },
 
   title: {
     color: "#fff",
     fontSize: 16,
-    fontWeight: "600",
-    maxWidth: 200,
-  },
-
-  ratingBox: {
-    backgroundColor: "#fff",
-    paddingHorizontal: 6,
-    borderRadius: 6,
-  },
-
-  rating: {
-    fontSize: 10,
-    color: "#000",
+    fontWeight: "700",
   },
 
   name: {
     color: "#ddd",
-    fontSize: 12,
+    fontSize: 10,
+    marginTop: 2,
+  },
+
+  locationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 4,
   },
 
   location: {
     color: "#fff",
-    fontSize: 11,
-  },
-
-  tag: {
-    backgroundColor: "#fff",
-    paddingHorizontal: 8,
-    borderRadius: 20,
-  },
-
-  tagText: {
     fontSize: 10,
-    color: "#000",
+    marginLeft: 4,
   },
 
   priceLabel: {
-    color: "#ccc",
-    fontSize: 10,
+    color: "#ddd",
+    fontSize: 9,
+    marginTop: 8,
   },
 
   price: {
     color: "#fff",
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: "bold",
   },
 
+  tagsContainer: {
+    alignItems: "flex-end",
+    marginTop: 10,
+  },
+
+  tag: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#fff",
+    borderRadius: 20,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    marginBottom: 4,
+  },
+
+  tagText: {
+    color: "#000",
+    fontSize: 9,
+    marginLeft: 4,
+  },
+
   arrowBtn: {
+    position: "absolute",
+    right: 15,
+    bottom: 15,
     width: 32,
     height: 32,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#fff",
+    borderColor:
+      "rgba(255,255,255,0.4)",
     justifyContent: "center",
     alignItems: "center",
   },

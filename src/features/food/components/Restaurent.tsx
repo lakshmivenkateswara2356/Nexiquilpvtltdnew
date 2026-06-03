@@ -1,8 +1,5 @@
-import {
-  ArrowRight,
-  MapPin,
-  Star,
-} from "lucide-react";
+import { ArrowRight, MapPin, Star } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 interface Restaurant {
   id: number;
@@ -13,25 +10,35 @@ interface Restaurant {
   deliveryTime: string;
 }
 
+interface RestaurantCardProps {
+  restaurant: Restaurant;
+}
+
 export default function RestaurantCard({
   restaurant,
-}: {
-  restaurant: Restaurant;
-}) {
+}: RestaurantCardProps) {
+  const navigate = useNavigate();
+
+  const handleViewMenu = () => {
+    navigate(`/restaurant/${restaurant.id}`);
+  };
+
   return (
     <div
+      onClick={handleViewMenu}
       className="
-        min-w-[210px]
-         w-[285px]
+       
+        w-[285px]
         h-[300px]
         rounded-[28px]
         overflow-hidden
         relative
         shadow-[0_10px_30px_rgba(0,0,0,0.18)]
+        cursor-pointer
         group
       "
     >
-      {/* Food Image */}
+      {/* Restaurant Image */}
       <img
         src={restaurant.image}
         alt={restaurant.name}
@@ -45,90 +52,78 @@ export default function RestaurantCard({
         "
       />
 
-      {/* Bottom Glass Card */}
-      <div
-        className="
-          absolute
-          left-0
-          right-0
-          bottom-0
-          
-        "
-      >
+      {/* Glass Card */}
+      <div className="absolute inset-x-0 bottom-0 p-4">
         <div
           className="
             rounded-[24px]
             p-5
-
             backdrop-blur-xl
-            bg-black/25
-            border
-            border-white/15
+            bg-black/30
+            border border-white/15
           "
         >
           {/* Name + Rating */}
           <div className="flex items-center justify-between">
-            <h3 className="text-white text-[10px] font-bold">
+            <h3 className="text-white text-[20px] font-bold truncate">
               {restaurant.name}
             </h3>
 
             <div className="flex items-center gap-1">
               <Star
-                size={18}
+                size={16}
                 fill="#FDBA4A"
                 stroke="#FDBA4A"
               />
-              <span className="text-white text-[11px]">
+
+              <span className="text-white text-[13px]">
                 {restaurant.rating}
               </span>
             </div>
           </div>
 
           {/* Location + Time */}
-          <div className="flex items-center justify-between mt-3">
-            <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between mt-2">
+            <div className="flex items-center gap-1">
               <MapPin
-                size={16}
+                size={14}
                 fill="red"
                 color="red"
               />
 
-              <span className="text-white text-[11px]">
+              <span className="text-white text-[12px]">
                 {restaurant.location}
               </span>
             </div>
 
-            <div className="flex items-center gap-4">
-              <div className="w-px h-5 bg-white/40" />
-
-              <span className="text-white text-[11px]">
-                {restaurant.deliveryTime}
-              </span>
-            </div>
+            <span className="text-white text-[12px]">
+              {restaurant.deliveryTime}
+            </span>
           </div>
 
-          {/* Button */}
+          {/* CTA */}
           <button
+            type="button"
             className="
-              mt-5
+              mt-4
               w-full
-              h-[44px]
+              h-[46px]
               rounded-full
               bg-white
               flex
               items-center
               justify-between
-              px-7
+              px-6
               text-[14px]
               font-medium
-              text-black
               transition-all
+              duration-300
               hover:scale-[1.02]
             "
           >
-            View Menu
+            <span>View Menu</span>
 
-            <ArrowRight size={16} />
+            <ArrowRight size={18} />
           </button>
         </div>
       </div>

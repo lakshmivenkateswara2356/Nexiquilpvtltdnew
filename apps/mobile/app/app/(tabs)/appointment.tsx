@@ -5,6 +5,8 @@ import Topcomponent from "../../components/appoint/Topcomponent";
 import ExploreServices from "../../components/appoint/Exploreeventscard";
 import Chillcom from "../../components/appoint/Chillcom";
 import Businessprofile from "../../components/appoint/Businessprofilemob";
+import Tilecomp from "../../components/appoint/Tilecomp";
+import Businesspage from "../../components/appoint/Businesspage"
 
 export default function HomeScreen() {
   return (
@@ -17,6 +19,8 @@ export default function HomeScreen() {
 
         {/* ✅ REMOVE navigation prop */}
         <ExploreServices />
+
+        
 
         <Chillcom />      
       </ScrollView>

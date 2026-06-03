@@ -124,7 +124,7 @@ export default function ExploreServices() {
         keyExtractor={(item, index) => index.toString()}
         showsHorizontalScrollIndicator={false}
         renderItem={({ item }) => (
-          <View style={{ width: 260 }}>
+          <View style={{ width: 400 }}>
             <ServiceCard
               data={item}
               onPress={() => handlePress(item)} // ✅ FIXED

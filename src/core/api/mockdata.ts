@@ -36,6 +36,31 @@ export const nearYouRestaurants = [
     location: "Greater kailash",
     deliveryTime: "20-25 mins",
   },
+  {
+    id: 2,
+    name: "Fitfuel Kitchen",
+    image: Pizza3,
+    rating: 4.8,
+    location: "Greater kailash",
+    deliveryTime: "20-25 mins",
+  },
+  {
+    id: 3,
+    restaurantId: 3,
+
+    name: "Turkey Sandwich",
+
+    image: "/images/turkey.jpg",
+
+    price: 350,
+
+    type: "instant",
+
+    rating: 4.8,
+
+    description:
+      "Fresh turkey sandwich",
+  },
 ];
 
 export const topPickupRestaurants = [
