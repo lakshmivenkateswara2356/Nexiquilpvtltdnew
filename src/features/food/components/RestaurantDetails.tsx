@@ -309,80 +309,130 @@ export default function RestaurantDetails() {
         </div>
 
         {/* Popular Meals */}
-        <div className="mt-7 px-20">
-          <h2 className="text-[20px] font-bold mb-3">
-            Popular Meals
-          </h2>
+       {/* Popular Meals */}
+<div className="mt-7 px-20">
+  <h2 className="text-[20px] font-bold mb-5">
+    Popular Meals
+  </h2>
 
-          <div className="grid grid-cols-4 gap-6">
-            {restaurantProducts.map((product) => (
-              <div
-                key={product.id}
-                onClick={() =>
-                  handleProductClick(product.id)
-                }
-                className="
-                  bg-white
-                  rounded-[24px]
-                  overflow-hidden
-                  shadow-sm
-                  w-[285px]
-        h-[300px]
-                  hover:shadow-xl
-                  transition-all
-                  duration-300
-                  cursor-pointer
-                "
+  <div className="grid lg:grid-cols-4 sm:grid-cols-1 gap-6">
+    {restaurantProducts.map((product) => (
+      <div
+        key={product.id}
+        onClick={() =>
+          handleProductClick(product.id)
+        }
+        className="
+          w-[285px]
+          h-[300px]
+          rounded-[28px]
+          overflow-hidden
+          relative
+          shadow-[0_10px_30px_rgba(0,0,0,0.18)]
+          cursor-pointer
+          group
+        "
+      >
+        {/* Product Image */}
+        <img
+          src={product.image}
+          alt={product.name}
+          className="
+            w-full
+            h-full
+            object-cover
+            transition-transform
+            duration-500
+            group-hover:scale-105
+          "
+        />
+
+        {/* Glass Card */}
+        <div className="absolute inset-x-0 bottom-0 p-0">
+          <div
+            className="
+              rounded-[24px]
+              p-3
+              backdrop-blur-[6px]
+              bg-black/30
+              border border-white/15
+            "
+          >
+            {/* Product Name + Price */}
+            <div className="flex items-center justify-between">
+              <h3 className="text-white text-[16px] font-semibold truncate">
+                {product.name}
+              </h3>
+
+              {product.type === "instant" ? (
+                <span className="text-white text-[14px] font-semibold">
+                  ₹{product.price}
+                </span>
+              ) : (
+                <span className="text-[#F8B84E] text-[12px] font-semibold">
+                  Plan
+                </span>
+              )}
+            </div>
+
+            {/* Description */}
+            <p className="text-white/90 text-[12px] mt-1 line-clamp-1">
+              {product.description}
+            </p>
+
+            {/* CTA */}
+            <button
+              type="button"
+              className="
+                mt-3
+                w-full
+                h-[46px]
+                rounded-[18px]
+                bg-white
+                flex
+                items-center
+                justify-between
+                px-5
+                text-[13px]
+                font-medium
+                transition-all
+                duration-300
+                hover:scale-[1.02]
+              "
+            >
+              <span>
+                {product.type === "instant"
+                  ? "View Meal"
+                  : "View Plan"}
+              </span>
+
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
               >
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="
-                    w-full
-                    h-[200px]
-                    object-cover
-                  "
+                <path
+                  d="M5 12H19"
+                  stroke="#111"
+                  strokeWidth="2"
+                  strokeLinecap="round"
                 />
-
-                <div className="p-5">
-                  <h3 className="font-bold text-[15px]">
-                    {product.name}
-                  </h3>
-
-                  <p className="text-[12px] text-[#666] ">
-                    {product.description}
-                  </p>
-
-                  <div className="mt-1 flex justify-between items-center">
-                    {product.type ===
-                    "instant" ? (
-                      <span className="font-bold">
-                        ₹{product.price}
-                      </span>
-                    ) : (
-                      <span className="font-bold text-[14px] text-[#F8B84E]">
-                        Subscription Plan
-                      </span>
-                    )}
-
-                    <button
-                      className="
-                        bg-[#F8B84E]
-                        text-white
-                        px-4
-                        py-2
-                        text-[12px]
-                        rounded-[10px]
-                      "
-                    >
-                      View
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
+                <path
+                  d="M13 6L19 12L13 18"
+                  stroke="#111"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
           </div>
         </div>
+      </div>
+    ))}
+  </div>
+</div>
 
       </div>
       <Subscriptioncard/>

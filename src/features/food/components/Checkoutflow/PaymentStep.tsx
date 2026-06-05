@@ -1,10 +1,9 @@
 import { useState } from "react";
 import {
+  ArrowLeft,
   CreditCard,
   Wallet,
-  Landmark,
-  PlusCircle,
-  ArrowLeft,
+  Banknote,
 } from "lucide-react";
 
 import CheckoutLayout from "../CheckoutLayout";
@@ -20,206 +19,203 @@ export default function PaymentStep({
   onBack,
 }: Props) {
   const [selectedMethod, setSelectedMethod] =
-    useState("card");
+    useState("new-card");
+
+  const methods = [
+    {
+      id: "visa",
+      icon: "💳",
+      label: "VISA",
+      subLabel: "**** **** **** 1234",
+    },
+    {
+      id: "gpay",
+      icon: "🟢",
+      label: "Google Pay",
+    },
+    {
+      id: "cod",
+      icon: "💵",
+      label: "Cash On Delivery",
+    },
+    {
+      id: "new-card",
+      icon: <CreditCard size={16} />,
+      label: "Add New Credit/Debit Card",
+    },
+  ];
 
   return (
     <CheckoutLayout
       left={
-        <div className="bg-white rounded-[28px] border border-[#ECECEC] p-8 lg:p-10">
-          {/* Header */}
+        <div>
+          {/* Top Header */}
           <div className="flex items-center gap-3 mb-8">
             <button
               onClick={onBack}
-              className="w-10 h-10 rounded-full border flex items-center justify-center"
+              className="flex items-center gap-2 text-[28px] font-medium"
             >
-              <ArrowLeft size={18} />
+              <ArrowLeft size={22} />
+              Cart
             </button>
+          </div>
 
-            <div>
-              <h1 className="text-[32px] font-bold text-[#111]">
-                Payment Information
-              </h1>
+          {/* Title */}
+          <div className="mb-8">
+            <h1 className="text-[30px] font-semibold text-[#222]">
+              Payment Info
+            </h1>
 
-              <p className="text-[#7A7A7A] mt-1">
-                Choose your preferred payment
-                method
+            {/* Decorative Lines */}
+            <div className="flex gap-1 mt-2">
+              <div className="w-[70px] h-[3px] bg-[#333]" />
+              <div className="w-[35px] h-[3px] bg-[#333]" />
+              <div className="w-[35px] h-[3px] bg-[#333]" />
+            </div>
+          </div>
+
+          {/* Payment Form */}
+          <div className="border border-[#D9D9D9] rounded-sm p-5">
+            {/* Heading */}
+            <h3 className="font-semibold text-[14px] mb-4">
+              Select Payment Method{" "}
+              <span className="text-red-500">*</span>
+            </h3>
+
+            {/* Payment Methods */}
+            <div className="space-y-3">
+              {methods.map((method) => (
+                <label
+                  key={method.id}
+                  className={`flex items-center gap-4 h-[54px] px-4 border rounded-lg cursor-pointer transition ${
+                    selectedMethod === method.id
+                      ? "border-[#222] bg-[#FAFAFA]"
+                      : "border-[#E5E5E5]"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="payment"
+                    checked={
+                      selectedMethod === method.id
+                    }
+                    onChange={() =>
+                      setSelectedMethod(method.id)
+                    }
+                  />
+
+                  <div className="flex items-center gap-3 text-sm">
+                    {method.icon}
+
+                    <span className="font-medium">
+                      {method.label}
+                    </span>
+
+                    {method.subLabel && (
+                      <span className="text-[#777] text-xs">
+                        {method.subLabel}
+                      </span>
+                    )}
+                  </div>
+                </label>
+              ))}
+            </div>
+
+            {/* Card Form */}
+            {selectedMethod === "new-card" && (
+              <>
+                <div className="grid grid-cols-2 gap-4 mt-6">
+                  <div>
+                    <label className="block text-[13px] mb-2 font-medium">
+                      Card Holder Name{" "}
+                      <span className="text-red-500">
+                        *
+                      </span>
+                    </label>
+
+                    <input
+                      placeholder="Enter Name"
+                      className="w-full h-[52px] border rounded-xl px-4 text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[13px] mb-2 font-medium">
+                      Card Number{" "}
+                      <span className="text-red-500">
+                        *
+                      </span>
+                    </label>
+
+                    <input
+                      placeholder="1234 5678 9101 1121"
+                      className="w-full h-[52px] border rounded-xl px-4 text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[13px] mb-2 font-medium">
+                      Expiration Date{" "}
+                      <span className="text-red-500">
+                        *
+                      </span>
+                    </label>
+
+                    <input
+                      placeholder="MM/YY"
+                      className="w-full h-[52px] border rounded-xl px-4 text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[13px] mb-2 font-medium">
+                      CVV{" "}
+                      <span className="text-red-500">
+                        *
+                      </span>
+                    </label>
+
+                    <input
+                      placeholder="123"
+                      className="w-full h-[52px] border rounded-xl px-4 text-sm"
+                    />
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* Terms */}
+            <div className="mt-4 flex items-center gap-2">
+              <input
+                type="checkbox"
+                defaultChecked
+              />
+
+              <p className="text-[11px] text-[#666]">
+                I have read and agree to the Terms
+                and Conditions.
               </p>
             </div>
           </div>
 
-          {/* Payment Methods */}
-          <div className="grid md:grid-cols-2 gap-4 mb-8">
-            <button
-              onClick={() =>
-                setSelectedMethod("card")
-              }
-              className={`h-[90px] rounded-2xl border transition-all flex items-center gap-4 px-5 ${
-                selectedMethod === "card"
-                  ? "border-black bg-black text-white"
-                  : "border-[#E7E7E7]"
-              }`}
-            >
-              <CreditCard size={24} />
-
-              <div className="text-left">
-                <p className="font-semibold">
-                  Visa Card
-                </p>
-
-                <p className="text-sm opacity-80">
-                  Pay with card
-                </p>
-              </div>
-            </button>
-
-            <button
-              onClick={() =>
-                setSelectedMethod("wallet")
-              }
-              className={`h-[90px] rounded-2xl border transition-all flex items-center gap-4 px-5 ${
-                selectedMethod === "wallet"
-                  ? "border-black bg-black text-white"
-                  : "border-[#E7E7E7]"
-              }`}
-            >
-              <Wallet size={24} />
-
-              <div className="text-left">
-                <p className="font-semibold">
-                  Google Pay
-                </p>
-
-                <p className="text-sm opacity-80">
-                  Fast payment
-                </p>
-              </div>
-            </button>
-
-            <button
-              onClick={() =>
-                setSelectedMethod("cod")
-              }
-              className={`h-[90px] rounded-2xl border transition-all flex items-center gap-4 px-5 ${
-                selectedMethod === "cod"
-                  ? "border-black bg-black text-white"
-                  : "border-[#E7E7E7]"
-              }`}
-            >
-              <Landmark size={24} />
-
-              <div className="text-left">
-                <p className="font-semibold">
-                  Cash On Delivery
-                </p>
-
-                <p className="text-sm opacity-80">
-                  Pay at doorstep
-                </p>
-              </div>
-            </button>
-
-            <button
-              onClick={() =>
-                setSelectedMethod("new")
-              }
-              className={`h-[90px] rounded-2xl border transition-all flex items-center gap-4 px-5 ${
-                selectedMethod === "new"
-                  ? "border-black bg-black text-white"
-                  : "border-[#E7E7E7]"
-              }`}
-            >
-              <PlusCircle size={24} />
-
-              <div className="text-left">
-                <p className="font-semibold">
-                  Add New Card
-                </p>
-
-                <p className="text-sm opacity-80">
-                  Save for future
-                </p>
-              </div>
-            </button>
-          </div>
-
-          {/* Card Form */}
-          {(selectedMethod === "card" ||
-            selectedMethod === "new") && (
-            <>
-              <h2 className="text-xl font-semibold mb-5">
-                Card Details
-              </h2>
-
-              <div className="grid gap-5">
-                <div>
-                  <label className="block text-sm font-medium mb-2">
-                    Card Holder Name
-                  </label>
-
-                  <input
-                    type="text"
-                    placeholder="John Doe"
-                    className="w-full h-[58px] px-4 rounded-xl border border-[#E5E5E5] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium mb-2">
-                    Card Number
-                  </label>
-
-                  <input
-                    type="text"
-                    placeholder="1234 5678 9012 3456"
-                    className="w-full h-[58px] px-4 rounded-xl border border-[#E5E5E5] focus:outline-none"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-5">
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Expiry Date
-                    </label>
-
-                    <input
-                      type="text"
-                      placeholder="MM/YY"
-                      className="w-full h-[58px] px-4 rounded-xl border border-[#E5E5E5] focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
-                      CVV
-                    </label>
-
-                    <input
-                      type="password"
-                      placeholder="***"
-                      className="w-full h-[58px] px-4 rounded-xl border border-[#E5E5E5] focus:outline-none"
-                    />
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
-
-          {/* Buttons */}
-          <div className="flex gap-4 mt-10">
-            <button
-              onClick={onBack}
-              className="h-[56px] px-8 rounded-xl border border-[#DADADA] font-medium"
-            >
-              Back
-            </button>
-
-            <button
-              onClick={onNext}
-              className="h-[56px] px-10 rounded-xl bg-black text-white font-medium"
-            >
-              Place Order
-            </button>
-          </div>
+          {/* Button */}
+          <button
+            onClick={onNext}
+            className="
+              mt-10
+              w-full
+              h-[58px]
+              rounded-xl
+              bg-[#222]
+              text-white
+              font-semibold
+              text-[15px]
+              hover:bg-black
+              transition
+            "
+          >
+            Place Order (₹245)
+          </button>
         </div>
       }
       right={<OrderSummary />}

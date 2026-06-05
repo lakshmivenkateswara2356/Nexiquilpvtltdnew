@@ -20,16 +20,46 @@ export default function RestaurantSection({
 }: Props) {
   return (
     <section className="mb-14">
-      <h2 className="text-[24px] font-bold text-[#3F3F46] mb-8">
+      <h2
+        className="
+          text-[20px]
+          md:text-[24px]
+          font-bold
+          text-[#3F3F46]
+          mb-6
+          md:mb-8
+        "
+      >
         {title}
       </h2>
 
-      <div className="flex gap-8 overflow-x-auto scrollbar-hide pb-4">
+      <div
+        className="
+          flex
+          gap-4
+          md:gap-8
+          overflow-x-auto
+          scrollbar-hide
+          pb-4
+          snap-x
+          snap-mandatory
+        "
+      >
         {restaurants.map((restaurant) => (
-          <RestaurantCard
+          <div
             key={restaurant.id}
-            restaurant={restaurant}
-          />
+            className="
+              w-full
+              min-w-full
+              md:min-w-[320px]
+              lg:min-w-[350px]
+              snap-center
+            "
+          >
+            <RestaurantCard
+              restaurant={restaurant}
+            />
+          </div>
         ))}
       </div>
     </section>

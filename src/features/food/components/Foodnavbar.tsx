@@ -13,7 +13,7 @@ export default function Navbar() {
 
   const navigate = useNavigate();
 
-  const { totalItems } = useCart();
+  const { totalItems } = useCart()
 
   return (
     <>

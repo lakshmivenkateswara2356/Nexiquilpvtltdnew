@@ -4,29 +4,30 @@ import {
   Route,
 } from "react-router-dom";
 
+/* HOME */
 import Home from "../src/features/home/Home";
-
 import AuthPage from "../src/features/auth/components/AuthModal";
-
 import FoodHome from "../src/features/home/pages/Food";
 
+/* APPOINTMENTS */
 import Appointment from "../src/features/home/pages/Appointmentpage";
-
 import Businessprofile from "../src/features/appointments/components/Businessprofile";
-
 import Paymentdetals from "../src/features/appointments/components/Paymment";
-
 import Bookingconfom from "../src/features/appointments/components/ConfirmBooking";
 
+/* EVENTS */
 import Events from "../src/features/events/components/Eventshero";
 
-/* FOOD ROUTES */
+/* FOOD */
 import RestaurantDetails from "../src/features/food/components/RestaurantDetails";
 import CartPage from "../src/features/food/components/CartPage";
 import ProductDetailsPage from "../src/features/food/pages/ProductDetailsPage";
-
-/* CHECKOUT */
 import CheckoutFlow from "../src/features/food/components/CheckoutFlow";
+
+/* SUBSCRIPTION FLOW */
+import SubscriptionPlanDetails from "../src/features/food/components/PlanDetailsPage";
+import SubscriptionPersonalization from "../src/features/food/components/SubscriptionPersonalization";
+import MealSelectionPage from "../src/features/food/components/MealSelectionPage";
 
 function App() {
   return (
@@ -39,49 +40,72 @@ function App() {
           element={<Home />}
         />
 
-        {/* FOOD */}
+        {/* FOOD HOME */}
         <Route
           path="/foodpage"
           element={<FoodHome />}
         />
 
-        {/* RESTAURANT DETAILS */}
+        {/* =======================
+            SUBSCRIPTION FLOW
+        ======================= */}
+
+        {/* PLAN DETAILS */}
+        <Route
+          path="/subscription-plan/:id"
+          element={<SubscriptionPlanDetails />}
+        />
+
+        {/* PERSONALIZATION */}
+        <Route
+          path="/subscription-plan/:id/personalize"
+          element={<SubscriptionPersonalization />}
+        />
+
+        {/* MEAL SELECTION */}
+        <Route
+          path="/subscription-plan/:id/meal-selection"
+          element={<MealSelectionPage />}
+        />
+
+        {/* =======================
+            FOOD
+        ======================= */}
+
         <Route
           path="/restaurant/:id"
           element={<RestaurantDetails />}
         />
 
-        {/* PRODUCT DETAILS */}
         <Route
           path="/product/:id"
           element={<ProductDetailsPage />}
         />
 
-        {/* CART */}
         <Route
           path="/cart"
           element={<CartPage />}
         />
 
-        {/* CHECKOUT FLOW */}
         <Route
           path="/checkout"
           element={<CheckoutFlow />}
         />
 
-        {/* APPOINTMENTS */}
+        {/* =======================
+            APPOINTMENTS
+        ======================= */}
+
         <Route
           path="/Appointments"
           element={<Appointment />}
         />
 
-        {/* PAYMENT */}
         <Route
           path="/Payment-details"
           element={<Paymentdetals />}
         />
 
-        {/* BUSINESS PROFILE */}
         <Route
           path="/Business"
           element={<Businessprofile />}
@@ -92,19 +116,20 @@ function App() {
           element={<Businessprofile />}
         />
 
-        {/* BOOKING */}
         <Route
           path="/Booking-conform"
           element={<Bookingconfom />}
         />
 
         {/* EVENTS */}
+
         <Route
           path="/Events"
           element={<Events />}
         />
 
         {/* AUTH */}
+
         <Route
           path="/auth"
           element={<AuthPage close={() => {}} />}

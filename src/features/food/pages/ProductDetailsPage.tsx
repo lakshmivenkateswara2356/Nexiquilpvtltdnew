@@ -65,15 +65,14 @@ const { addToCart } = useCart();
               className="
                 overflow-hidden
                 rounded-[32px]
-                border-[3px]
-                border-[#1E90FF]
+               
               "
             >
               <img
                 src={product.image}
                 alt={product.name}
                 className="
-                  w-[330px]
+                  w-full
                   h-[460px]
                   object-cover
                 "
@@ -316,120 +315,94 @@ const { addToCart } = useCart();
           <div
             className="
               grid
-              grid-cols-4
+              lg:grid-cols-4
+              sm:grid-cols-1
               gap-8
               mt-12
             "
           >
             {relatedProducts.map((item) => (
-              <div
-                key={item.id}
-                className="
-                  bg-white
-                  rounded-[24px]
-                  w-[285px]
-        h-[300px]
-                  overflow-hidden
-                  shadow-lg
-                "
-              >
-                <img
-                  src={item.image}
-                  alt={item.name}
-                  className="
-                    w-full
-                    h-[220px]
-                    object-cover
-                  "
-                />
-
-                <div className="p-4">
-
-                  <div
-                    className="
-                      flex
-                      justify-between
-                    "
-                  >
-                    <h3 className="font-bold">
-                      {item.name}
-                    </h3>
-
-                    <div
-                      className="
-                        flex
-                        items-center
-                        gap-1
-                        text-[#F4B24C]
-                      "
-                    >
-                      <Star
-                        size={14}
-                        fill="currentColor"
-                      />
-                      {item.rating}
-                    </div>
-                  </div>
-
-                  <div
-                    className="
-                      flex
-                      items-center
-                      gap-1
-                      text-sm
-                      text-[#666]
-                      mt-2
-                    "
-                  >
-                    <MapPin size={14} />
-                    Greater Kailash
-                  </div>
-
-                  <div
-                    className="
-                      flex
-                      justify-between
-                      items-center
-                      mt-5
-                    "
-                  >
-                    <button
-                      onClick={() =>
-                        navigate(
-                          `/product/${item.id}`
-                        )
-                      }
-                      className="
-                        h-[42px]
-                        px-5
-                        rounded-full
-                        border
-                        text-sm
-                      "
-                    >
-                      View Menu
-                    </button>
-
-                   <button
-  onClick={() =>
-    navigate(`/product/${item.id}`)
-  }
+             <div
+  key={product.id}
+  onClick={() => handleProductClick(product.id)}
   className="
-    w-10
-    h-10
-    rounded-full
-    border
-    flex
-    items-center
-    justify-center
+    w-[285px]
+    h-[300px]
+    rounded-[28px]
+    overflow-hidden
+    relative
+    shadow-[0_10px_30px_rgba(0,0,0,0.18)]
+    cursor-pointer
+    group
   "
 >
-  <ArrowRight size={16} />
-</button>
-                  </div>
+  {/* Image */}
+  <img
+    src={product.image}
+    alt={product.name}
+    className="
+      w-full
+      h-full
+      object-cover
+      transition-transform
+      duration-500
+      group-hover:scale-105
+    "
+  />
 
-                </div>
-              </div>
+  {/* Glass Overlay */}
+  <div className="absolute inset-x-0 bottom-0 p-0">
+    <div
+      className="
+        rounded-[24px]
+        p-3
+        backdrop-blur-[6px]
+        bg-black/30
+        border border-white/15
+      "
+    >
+      {/* Name + Price */}
+      <div className="flex justify-between items-center">
+        <h3 className="text-white text-[16px] font-semibold truncate">
+          {product.name}
+        </h3>
+
+        <span className="text-white font-semibold">
+          ₹{product.price}
+        </span>
+      </div>
+
+      {/* Description */}
+      <p className="text-white/90 text-[12px] mt-1 line-clamp-1">
+        {product.description}
+      </p>
+
+      {/* Button */}
+      <button
+        className="
+          mt-3
+          w-full
+          h-[46px]
+          rounded-[18px]
+          bg-white
+          flex
+          items-center
+          justify-between
+          px-5
+          text-[13px]
+          font-medium
+          transition-all
+          duration-300
+          hover:scale-[1.02]
+        "
+      >
+        <span>View Meal</span>
+
+        <ArrowRight size={18} />
+      </button>
+    </div>
+  </div>
+</div>
             ))}
           </div>
 

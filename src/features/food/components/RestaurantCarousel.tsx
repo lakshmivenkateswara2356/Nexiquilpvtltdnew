@@ -7,7 +7,7 @@ import {
 
 export default function RestaurantHome() {
   return (
-    <div className="px-8 text-[12px]">
+    <div className="px-8 bg-[white] text-[12px]">
       <RestaurantSection
         title="Restaurants Near You To Deliver Pizza"
         restaurants={nearYouRestaurants}

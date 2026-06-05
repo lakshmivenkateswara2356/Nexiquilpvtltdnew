@@ -4,6 +4,7 @@ import glossybag from "../../../Assets/Foodsectionimage/glossycomp.png";
 import Platesub from "../../../Assets/Foodsectionimage/subscriptionplan.png";
 import Seasonfres from "../components/Seasonfresh";
 import Freshbowl from "../components/Freshbowl";
+import { useNavigate } from "react-router-dom";
 // ================= TYPES =================
 type Plan = {
   id: string;
@@ -32,6 +33,33 @@ const fetchPlans = async (): Promise<Plan[]> => {
           ],
           tag: "Perfect for New Users",
         },
+
+        {
+          id: "2",
+          title: "3-Month Premium Plan",
+          price: 13997,
+          image: Platesub,
+          description: [
+            "Daily meal delivery (Custom)",
+            "Balanced macros (Protein, Carbs, Fats)",
+            "24x7 nutrition support via app chat",
+            "Pause, resume, or customize anytime",
+          ],
+          tag: "Perfect for New Users",
+        },
+        {
+          id: "3",
+          title: "1-Month Starter Plan",
+          price: 4999,
+          image: Platesub,
+          description: [
+            "Daily meal delivery (Custom)",
+            "Balanced macros (Protein, Carbs, Fats)",
+            "24x7 nutrition support via app chat",
+            "Pause, resume, or customize anytime",
+          ],
+          tag: "Perfect for New Users",
+        },
          
       ]);
     }, 400);
@@ -39,8 +67,17 @@ const fetchPlans = async (): Promise<Plan[]> => {
 };
 
 const Section = () => {
+   const navigate = useNavigate();
   const [plans, setPlans] = useState<Plan[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const handleSubscribe = (plan: Plan) => {
+  navigate(`/subscription-plan/${plan.id}`, {
+    state: {
+      plan,
+    },
+  });
+};
 
   useEffect(() => {
     fetchPlans().then((data) => {
@@ -50,7 +87,7 @@ const Section = () => {
   }, []);
 
   return (
-    <div className="w-full bg-[#F5F5F5] text-[#2B2B2B]">
+    <div className="w-full bg-[white]  text-[#2B2B2B]">
       {/* ================= HEADER ================= */}
       <div className="max-w-[1200px] mx-auto px-6 pt-0 pb-1">
         <div className="flex flex-col lg:flex-row justify-between items-start gap-8">
@@ -91,7 +128,7 @@ const Section = () => {
       </div>
 
       {/* ================= SUBSCRIPTION ================= */}
-      <div className="max-w-[1200px] mx-auto px-0 py-2">
+      <div className="max-w-[1200px] mx-auto px-0 py-20">
         <div className="flex flex-col lg:flex-row justify-between items-start gap-8 mb-14">
           <div className="flex items-start gap-4">
             <div className="relative">
@@ -120,16 +157,66 @@ const Section = () => {
               key={plan.id}
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              className="relative bg-gradient-to-r from-[#F4A64A] to-[#B8792F] rounded-[30px]  overflow-hidden flex flex-col lg:flex-row items-center"
-            >
+className="
+relative
+bg-gradient-to-r
+from-[#F4A64A]
+to-[#B8792F]
+rounded-[30px]
+overflow-hidden
+flex
+flex-col
+lg:flex-row
+items-center
+mt-10
+lg:mt-[85px]
+mx-4
+lg:mx-0
+"            >
               {/* LEFT CURVE IMAGE */}
-              <div className="relative w-full lg:w-[45%] flex justify-center items-center py-0">
-                <div className="absolute left-0 top-0 bottom-0 w-[60%] bg-[#F5F5F5] rounded-r-[100px]"></div>
+             <div
+  className="
+  relative
+  w-full
+  lg:w-[45%]
+  flex
+  justify-center
+  items-center
+  py-8
+  lg:py-0
+"
+>
+                <div className="absolute left-0 bg-[white] top-0 bottom-0 w-[60%] bg-[#F5F5F5] rounded-r-[100px]"></div>
 
-                <div className="relative w-[320px] h-[320px] lg:w-[420px] lg:h-[420px] bg-white rounded-full flex items-center justify-center shadow-[0_20px_60px_rgba(0,0,0,0.2)]">
+                <div
+  className="
+  relative
+  w-[240px]
+  h-[240px]
+  sm:w-[300px]
+  sm:h-[300px]
+  lg:w-[420px]
+  lg:h-[420px]
+  bg-white
+  rounded-full
+  flex
+  items-center
+  justify-center
+  shadow-[0_20px_60px_rgba(0,0,0,0.2)]
+"
+>
                   <img
                     src={plan.image}
-                    className="w-[480px] h-[480px] lg:w-[460px] lg:h-[460px] rounded-full object-cover"
+                    className="
+w-[280px]
+h-[280px]
+sm:w-[360px]
+sm:h-[360px]
+lg:w-[460px]
+lg:h-[460px]
+rounded-full
+object-cover
+"
                   />
                 </div>
               </div>
@@ -151,9 +238,12 @@ const Section = () => {
                   <p className="text-[13px] opacity-80 italic">({plan.tag})</p>
                 </div>
 
-                <button className="bg-white/20 backdrop-blur-md border border-white/30 text-white px-6 py-3 rounded-full text-[14px] flex items-center gap-2 hover:bg-white/30 transition">
-                  Swipe to subscribe →
-                </button>
+               <button
+  onClick={() => handleSubscribe(plan)}
+  className="bg-white/20 backdrop-blur-md border border-white/30 text-white px-6 py-3 rounded-full text-[14px] flex items-center gap-2 hover:bg-white/30 transition"
+>
+  Swipe to Subscribe →
+</button>
               </div>
             </motion.div>
           ))

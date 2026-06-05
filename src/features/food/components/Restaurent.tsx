@@ -53,19 +53,19 @@ export default function RestaurantCard({
       />
 
       {/* Glass Card */}
-      <div className="absolute inset-x-0 bottom-0 p-4">
+      <div className="absolute inset-x-0 bottom-0 p-0">
         <div
           className="
             rounded-[24px]
-            p-5
-            backdrop-blur-xl
+            p-3
+            backdrop-blur-[5px]
             bg-black/30
             border border-white/15
           "
         >
           {/* Name + Rating */}
           <div className="flex items-center justify-between">
-            <h3 className="text-white text-[20px] font-bold truncate">
+            <h3 className="text-white text-[18px] truncate">
               {restaurant.name}
             </h3>
 
@@ -83,7 +83,7 @@ export default function RestaurantCard({
           </div>
 
           {/* Location + Time */}
-          <div className="flex items-center justify-between mt-2">
+          <div className="flex items-center justify-between mt-1">
             <div className="flex items-center gap-1">
               <MapPin
                 size={14}
@@ -105,16 +105,16 @@ export default function RestaurantCard({
           <button
             type="button"
             className="
-              mt-4
+              mt-2
               w-full
               h-[46px]
-              rounded-full
+              rounded-[19px]
               bg-white
               flex
               items-center
               justify-between
               px-6
-              text-[14px]
+              text-[13px]
               font-medium
               transition-all
               duration-300
