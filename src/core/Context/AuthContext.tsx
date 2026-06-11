@@ -1,0 +1,139 @@
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+
+interface AuthState {
+  isAuthenticated: boolean;
+  token: string | null;
+  refreshToken: string | null;
+  roles: string[];
+}
+
+interface AuthContextType extends AuthState {
+  login: (data: {
+    token: string;
+    refreshToken: string;
+    roles: string[];
+  }) => Promise<void>;
+  logout: () => Promise<void>;
+  loading: boolean;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(
+  undefined
+);
+
+export const AuthProvider = ({
+  children,
+}: {
+  children: React.ReactNode;
+}) => {
+  const [loading, setLoading] = useState(true);
+
+  const [authState, setAuthState] = useState<AuthState>({
+    isAuthenticated: false,
+    token: null,
+    refreshToken: null,
+    roles: [],
+  });
+
+  useEffect(() => {
+    loadStoredAuth();
+  }, []);
+
+  const loadStoredAuth = () => {
+    try {
+      const token = localStorage.getItem("token");
+      const refreshToken =
+        localStorage.getItem("refreshToken");
+
+      const rolesJson =
+        localStorage.getItem("roles");
+
+      const roles = rolesJson
+        ? JSON.parse(rolesJson)
+        : [];
+
+      if (token) {
+        setAuthState({
+          isAuthenticated: true,
+          token,
+          refreshToken,
+          roles,
+        });
+      }
+    } catch (error) {
+      console.error("Auth Load Error:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const login = async ({
+    token,
+    refreshToken,
+    roles,
+  }: {
+    token: string;
+    refreshToken: string;
+    roles: string[];
+  }) => {
+    localStorage.setItem("token", token);
+    localStorage.setItem(
+      "refreshToken",
+      refreshToken
+    );
+    localStorage.setItem(
+      "roles",
+      JSON.stringify(roles)
+    );
+
+    setAuthState({
+      isAuthenticated: true,
+      token,
+      refreshToken,
+      roles,
+    });
+  };
+
+  const logout = async () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("refreshToken");
+    localStorage.removeItem("roles");
+
+    setAuthState({
+      isAuthenticated: false,
+      token: null,
+      refreshToken: null,
+      roles: [],
+    });
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{
+        ...authState,
+        login,
+        logout,
+        loading,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error(
+      "useAuth must be used within AuthProvider"
+    );
+  }
+
+  return context;
+};

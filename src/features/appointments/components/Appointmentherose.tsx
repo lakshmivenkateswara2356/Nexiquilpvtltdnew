@@ -5,7 +5,7 @@ import Image1 from "../../../Assets/Appointment/appontment.png";
 import Image2 from "../../../Assets/Appointment/appontment.png";
 import Image3 from "../../../Assets/Appointment/appontment.png";
 
-import Navbar from "../../../../src/features/home/components/Navebar";
+import Navbar from "../../../../src/features/appointments/components/AppointmentNavbar";
 import BottomMenu from "../../../../src/features/home/components/BottomMenu";
 import { ArrowRight } from "lucide-react";
 import NotificationStack from "./NotificationStack";

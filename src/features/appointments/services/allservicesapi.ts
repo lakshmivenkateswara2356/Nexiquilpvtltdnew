@@ -29,11 +29,13 @@ export const getServicesAll = async (
       /* ================= ALL SERVICES ================= */
 
       const allServices = [
-        ...(homeApiResponse?.discoverySections
-          ?.eliteServices || []),
+        ...(homeApiResponse?.discoverySections?.topPicks || []),
 
-        ...(homeApiResponse?.discoverySections
-          ?.newRegistrations || []),
+        ...(homeApiResponse?.discoverySections?.eliteServices || []),
+
+        ...(homeApiResponse?.discoverySections?.newRegistrations || []),
+
+        ...(homeApiResponse?.discoverySections?.servicesNearYou || []),
 
         ...(homeApiResponse?.serviceFeed || []),
       ];
@@ -44,48 +46,55 @@ export const getServicesAll = async (
 
       const end = start + size;
 
-      const paginatedData =
-        allServices.slice(start, end);
+      const paginatedData = allServices.slice(
+        start,
+        end
+      );
 
       /* ================= MAP DATA ================= */
 
       const services: Service[] =
-        paginatedData.map((item: any) => ({
-          id:
-            item.serviceId || "",
+        paginatedData.map(
+          (item: any, index: number) => ({
+            id: `${item.serviceId}-${start}-${index}`,
 
-          category:
-            item.categoryName || "",
+            businessId:
+              item.businessId || "",
 
-          title:
-            item.serviceName || "",
+            category:
+              item.categoryName || "",
 
-          name:
-            item.businessName || "",
+            title:
+              item.serviceName || "",
 
-          location:
-            item.distanceInKm
-              ? `${item.distanceInKm} km away`
-              : "Nearby",
+            name:
+              item.businessName || "",
 
-          price:
-            item.minPrice || 0,
+            location:
+              item.distanceInKm
+                ? `${item.distanceInKm} km away`
+                : "Nearby",
 
-          rating:
-            item.averageRating || 0,
+            price:
+              item.minPrice || 0,
 
-          meetingTypes:
-            item.serviceModes?.map(
-              (mode: string) =>
-                mode.replaceAll("_", " ")
-            ) || [],
+            rating:
+              item.averageRating || 0,
 
-          image:
-            item.primaryImageUrl || "",
+            meetingTypes:
+              item.serviceModes?.map(
+                (mode: string) =>
+                  mode.replaceAll("_", " ")
+              ) || [],
 
-          isActive:
-            item.isInstant ?? true,
-        }));
+            image:
+              item.primaryImageUrl ||
+              "https://via.placeholder.com/400x400?text=Service",
+
+            isActive:
+              item.isInstant ?? true,
+          })
+        );
 
       /* ================= RESPONSE ================= */
 

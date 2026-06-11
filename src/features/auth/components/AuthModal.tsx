@@ -1,8 +1,11 @@
 import { useState } from "react";
+
 import PhoneLogin from "./PhoneLogin";
 import OtpVerify from "./OtpVerify";
 import EmailLogin from "./EmailLogin";
 import Register from "./Register";
+import ForgotPassword from "./ForgotPassword";
+import ResetPassword from "./ResetPassword";
 
 import food from "../../../Assets/Loginimgs/login.png";
 import logo from "../../../Assets/companylogo/caloryhivlogo.png";
@@ -12,22 +15,17 @@ export default function AuthModal({ close }: { close?: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-
-      {/* MODAL CONTAINER */}
       <div
         className="relative w-[900px] h-[520px] flex rounded-3xl overflow-hidden shadow-2xl bg-cover bg-center"
         style={{ backgroundImage: `url(${food})` }}
       >
-
-        {/* LEFT SIDE (IMAGE AREA) */}
+        {/* LEFT IMAGE */}
         <div className="w-1/2"></div>
 
-        {/* RIGHT SIDE LOGIN GLASS CARD */}
+        {/* RIGHT PANEL */}
         <div className="w-1/2 flex items-center h-full justify-center">
-
-          <div className="relative h-full rounded-3xl backdrop-blur-3xl border border-white/30 shadow-xl p-[59px]">
-
-            {/* CLOSE BUTTON */}
+          <div className="relative h-full rounded-3xl backdrop-blur-3xl border border-white/30 shadow-xl p-[59px] w-full">
+            {/* CLOSE */}
             <button
               onClick={() => close?.()}
               className="absolute right-4 top-4 w-8 h-8 flex items-center justify-center rounded-full bg-white shadow"
@@ -37,25 +35,47 @@ export default function AuthModal({ close }: { close?: () => void }) {
 
             {/* LOGO */}
             <div className="flex justify-start mb-3">
-              <img src={logo} className="h-10" />
+              <img src={logo} className="h-10" alt="logo" />
             </div>
 
             {/* TITLE */}
             <h2 className="text-2xl font-bold text-left mb-6">
-              Sign In
+              {screen === "register"
+                ? "Create Account"
+                : screen === "forgotPassword"
+                ? "Forgot Password"
+                : screen === "resetPassword"
+                ? "Reset Password"
+                : "Sign In"}
             </h2>
-              <div className="pt-0">
-            {/* AUTH SCREENS */}
-            {screen === "phone" && <PhoneLogin setScreen={setScreen} />}
-            {screen === "otp" && <OtpVerify />}
-            {screen === "email" && <EmailLogin setScreen={setScreen} />}
-            {screen === "register" && <Register setScreen={setScreen} />}
-               
-               </div>
+
+            <div>
+              {screen === "phone" && (
+                <PhoneLogin setScreen={setScreen} />
+              )}
+
+              {screen === "otp" && (
+                <OtpVerify setScreen={setScreen} />
+              )}
+
+              {screen === "email" && (
+                <EmailLogin setScreen={setScreen} />
+              )}
+
+              {screen === "register" && (
+                <Register setScreen={setScreen} />
+              )}
+
+              {screen === "forgotPassword" && (
+                <ForgotPassword setScreen={setScreen} />
+              )}
+
+              {screen === "resetPassword" && (
+                <ResetPassword setScreen={setScreen} />
+              )}
+            </div>
           </div>
-
         </div>
-
       </div>
     </div>
   );

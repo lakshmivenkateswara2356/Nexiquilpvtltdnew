@@ -295,7 +295,7 @@ export default function ExploreServices({
 
       {/* ================= TOP PICKS ================= */}
 
-      <div className="mt-10">
+      <div className="mt-10 ">
         <div className="flex items-center justify-between mb-5">
           <h2
             className="
@@ -320,14 +320,27 @@ export default function ExploreServices({
         </div>
 
         <div
-          className="
-            flex
-            gap-5
-            overflow-x-auto
-            pb-4
-            scroll-smooth
-            no-scrollbar
-          "
+          className={`
+            grid
+            transition-all
+            duration-300
+            gap-6
+
+            ${
+              isSidebarOpen
+                ? `
+                  grid-cols-1
+                  sm:grid-cols-2
+                  xl:grid-cols-3
+                `
+                : `
+                  grid-cols-1
+                  sm:grid-cols-2
+                  lg:grid-cols-3
+                  2xl:grid-cols-5
+                `
+            }
+          `}
         >
           {topPicks.map((item) => (
             <div
@@ -385,7 +398,7 @@ export default function ExploreServices({
                   grid-cols-1
                   sm:grid-cols-2
                   lg:grid-cols-3
-                  2xl:grid-cols-4
+                  2xl:grid-cols-5
                 `
             }
           `}

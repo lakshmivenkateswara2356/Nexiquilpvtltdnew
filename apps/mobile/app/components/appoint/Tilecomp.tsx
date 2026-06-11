@@ -74,34 +74,25 @@ const getIcon = (type: string) => {
 ========================= */
 
 const positions = {
-  farLeft: {
-    translateX: -240,
-    scale: 0.7,
-    opacity: 0.5,
-  },
-
   left: {
-    translateX: -120,
-    scale: 0.85,
-    opacity: 0.8,
+    translateX: -95,
+    scale: 0.82,
+    opacity: 0.55,
+    zIndex: 1,
   },
 
   center: {
     translateX: 0,
     scale: 1,
     opacity: 1,
+    zIndex: 3,
   },
 
   right: {
-    translateX: 120,
-    scale: 0.85,
-    opacity: 0.8,
-  },
-
-  farRight: {
-    translateX: 240,
-    scale: 0.7,
-    opacity: 0.5,
+    translateX: 95,
+    scale: 0.82,
+    opacity: 0.55,
+    zIndex: 1,
   },
 };
 
@@ -121,27 +112,37 @@ const TileCard = memo(
   }) => {
     const [fav, setFav] = useState(false);
 
-    const animatedStyle = useAnimatedStyle(() => ({
-      transform: [
-        {
-          translateX: withTiming(
-            positions[position].translateX,
-            { duration: 1000 }
-          ),
-        },
-        {
-          scale: withTiming(
-            positions[position].scale,
-            { duration: 1000 }
-          ),
-        },
-      ],
+    const animatedStyle = useAnimatedStyle(() => {
+      return {
+        transform: [
+          {
+            translateX: withTiming(
+              positions[position].translateX,
+              {
+                duration: 600,
+              }
+            ),
+          },
+          {
+            scale: withTiming(
+              positions[position].scale,
+              {
+                duration: 600,
+              }
+            ),
+          },
+        ],
 
-      opacity: withTiming(
-        positions[position].opacity,
-        { duration: 1000 }
-      ),
-    }));
+        opacity: withTiming(
+          positions[position].opacity,
+          {
+            duration: 600,
+          }
+        ),
+
+        zIndex: positions[position].zIndex,
+      };
+    });
 
     return (
       <Animated.View
@@ -174,12 +175,16 @@ const TileCard = memo(
             <Heart
               size={14}
               color={fav ? "red" : "black"}
-              fill={fav ? "red" : "transparent"}
+              fill={
+                fav ? "red" : "transparent"
+              }
             />
           </TouchableOpacity>
 
           <Image
-            source={{ uri: card.profileImage }}
+            source={{
+              uri: card.profileImage,
+            }}
             style={styles.profile}
           />
 
@@ -193,7 +198,10 @@ const TileCard = memo(
             </Text>
 
             <View style={styles.locationRow}>
-              <MapPin size={10} color="#ff4d4f" />
+              <MapPin
+                size={10}
+                color="#ff4d4f"
+              />
 
               <Text style={styles.location}>
                 {card.location}
@@ -206,14 +214,19 @@ const TileCard = memo(
 
             <View style={styles.tags}>
               {card.meetingTypes.map(
-                (type: string, index: number) => (
+                (
+                  type: string,
+                  index: number
+                ) => (
                   <View
                     key={index}
                     style={styles.tag}
                   >
                     {getIcon(type)}
 
-                    <Text style={styles.tagText}>
+                    <Text
+                      style={styles.tagText}
+                    >
                       {type}
                     </Text>
                   </View>
@@ -245,17 +258,19 @@ export default function TileComp({
 }) {
   const [index, setIndex] = useState(0);
 
-  useEffect(() => {
-    if (!cards.length) return;
+ useEffect(() => {
+  if (!cards.length) return;
 
-    const interval = setInterval(() => {
-      setIndex(
-        (prev) => (prev + 1) % cards.length
-      );
-    }, 3500);
+  const interval = setInterval(() => {
+    setIndex(
+      (prev) =>
+        (prev + 1) % cards.length
+    );
+  }, 2500);
 
-    return () => clearInterval(interval);
-  }, []);
+  return () =>
+    clearInterval(interval);
+}, []);
 
   if (!cards.length) {
     return null;
@@ -268,12 +283,21 @@ export default function TileComp({
     ];
 
   const visibleCards = [
-    { position: "farLeft", card: getCard(-2) },
-    { position: "left", card: getCard(-1) },
-    { position: "center", card: getCard(0) },
-    { position: "right", card: getCard(1) },
-    { position: "farRight", card: getCard(2) },
-  ];
+  {
+    position: "left",
+    card: getCard(-1),
+  },
+
+  {
+    position: "center",
+    card: getCard(0),
+  },
+
+  {
+    position: "right",
+    card: getCard(1),
+  },
+];
 
   return (
     <View style={styles.wrapper}>

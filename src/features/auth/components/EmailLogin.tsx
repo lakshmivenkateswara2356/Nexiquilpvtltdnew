@@ -1,67 +1,139 @@
 import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { loginEmail } from "../../auth/services/authApi";
 
-export default function EmailLogin({setScreen}:any){
+export default function EmailLogin({ setScreen }: any) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-const [email,setEmail] = useState("")
-const [password,setPassword] = useState("")
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
-const login = async()=>{
+  const login = async () => {
+    try {
+      if (!email.trim()) {
+        alert("Please enter email");
+        return;
+      }
 
-await loginEmail(email,password)
+      const emailRegex =
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-}
+      if (!emailRegex.test(email)) {
+        alert("Please enter a valid email");
+        return;
+      }
 
-return(
+      if (!password.trim()) {
+        alert("Please enter password");
+        return;
+      }
 
-<div className="space-y-4">
+      setLoading(true);
 
-<input
-placeholder="Enter your email address"
-className="w-full p-3 rounded-lg bg-gray-100"
-onChange={(e)=>setEmail(e.target.value)}
-/>
+      await loginEmail(email, password);
 
-<input
-type="password"
-placeholder="Enter your password"
-className="w-full p-3 rounded-lg bg-gray-100"
-onChange={(e)=>setPassword(e.target.value)}
-/>
+      alert("Login Successful");
+    } catch (error: any) {
+      alert(
+        error?.message ||
+          error?.response?.data?.message ||
+          "Invalid email or password"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
-<button
-onClick={login}
-className="w-full bg-[#2D9CDB] text-white py-3 rounded-lg"
->
-Sign In
-</button>
+  const handleKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement>
+  ) => {
+    if (e.key === "Enter") {
+      login();
+    }
+  };
 
-<div className="flex gap-4">
+  return (
+    <div className="space-y-4">
+      {/* EMAIL */}
+      <input
+        type="email"
+        placeholder="Enter your email address"
+        value={email}
+        className="w-full p-2 text-[14px] rounded-lg bg-gray-100 outline-none"
+        onChange={(e) => setEmail(e.target.value)}
+        onKeyDown={handleKeyDown}
+      />
 
-<button className="flex-1 border p-2 rounded-lg bg-white">
-Google
-</button>
+      {/* PASSWORD */}
+      <div className="relative">
+        <input
+          type={showPassword ? "text" : "password"}
+          placeholder="Enter your password"
+          value={password}
+          className="w-full p-2 pr-10 text-[14px] rounded-lg bg-gray-100 outline-none"
+          onChange={(e) => setPassword(e.target.value)}
+          onKeyDown={handleKeyDown}
+        />
 
-<button
-onClick={()=>setScreen("phone")}
-className="flex-1 border p-2 rounded-lg bg-white"
->
-Phone
-</button>
+        <button
+          type="button"
+          onClick={() =>
+            setShowPassword(!showPassword)
+          }
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+        >
+          {showPassword ? (
+            <EyeOff size={18} />
+          ) : (
+            <Eye size={18} />
+          )}
+        </button>
+      </div>
 
-</div>
+      {/* FORGOT PASSWORD */}
+      <div className="flex justify-end">
+        <button
+          onClick={() =>
+            setScreen("forgotPassword")
+          }
+          className="text-[14px] text-[#2D9CDB] hover:underline"
+        >
+          Forgot Password?
+        </button>
+      </div>
 
-<p className="text-center text-sm">
-Don’t have any account?
-<span
-onClick={()=>setScreen("register")}
-className="text-red-500 ml-1 cursor-pointer"
->
-Sign Up
-</span>
-</p>
+      {/* LOGIN BUTTON */}
+      <button
+        onClick={login}
+        disabled={loading}
+        className="w-full bg-[#2D9CDB] text-white py-2 rounded-lg text-[14px] disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        {loading
+          ? "Signing In..."
+          : "Sign In"}
+      </button>
 
-</div>
+      {/* PHONE LOGIN */}
+      <div className="flex gap-4">
+        <button
+          onClick={() => setScreen("phone")}
+          className="flex-1 border p-2 rounded-lg bg-white text-[14px] hover:bg-gray-50"
+        >
+          Phone Login
+        </button>
+      </div>
 
-)
+      {/* SIGN UP */}
+      <p className="text-center text-sm">
+        Don’t have an account?
+        <span
+          onClick={() => setScreen("register")}
+          className="text-red-500 ml-1 cursor-pointer hover:underline"
+        >
+          Sign Up
+        </span>
+      </p>
+    </div>
+  );
 }

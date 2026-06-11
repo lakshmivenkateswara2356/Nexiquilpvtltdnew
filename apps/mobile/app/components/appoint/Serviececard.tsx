@@ -215,12 +215,13 @@ export default function ServiceCard({
 
 const styles = StyleSheet.create({
   card: {
-    width: 385,
-    height: 330,
+    width: 190,
+    height: 240,
     borderRadius: 40,
     overflow: "hidden",
-    alignSelf: "center",
-    marginVertical: 10,
+    
+    
+    marginVertical: 1,
   },
 
   image: {
@@ -248,7 +249,7 @@ const styles = StyleSheet.create({
 
   categoryText: {
     color: "#fff",
-    fontSize: 10,
+    fontSize: 9,
     fontWeight: "600",
   },
 
@@ -267,9 +268,10 @@ const styles = StyleSheet.create({
 
   profileRow: {
     position: "absolute",
-    bottom: 135,
+    bottom: 120,
     left: 15,
     right: 15,
+    
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
@@ -279,6 +281,7 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
+    marginTop:-5,
     borderWidth: 2,
     borderColor: "#fff",
   },
@@ -298,26 +301,29 @@ const styles = StyleSheet.create({
   ratingBadge: {
     backgroundColor: "#fff",
     paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingVertical: 3,
     borderRadius: 6,
+    marginTop:16,
   },
 
   ratingText: {
     color: "#000",
-    fontSize: 10,
+    fontSize: 7,
   },
 
   glass: {
     position: "absolute",
     bottom: 0,
     width: "100%",
-    height: 150,
+    height: 130,
+    
     padding: 15,
   },
 
   contentRow: {
     flexDirection: "row",
     justifyContent: "space-between",
+    
   },
 
   left: {
@@ -327,7 +333,8 @@ const styles = StyleSheet.create({
 
   title: {
     color: "#fff",
-    fontSize: 16,
+    fontSize: 12,
+    marginTop:1,
     fontWeight: "700",
   },
 
@@ -340,30 +347,32 @@ const styles = StyleSheet.create({
   locationRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 4,
+    marginTop: 1,
+   
   },
 
   location: {
     color: "#fff",
-    fontSize: 10,
-    marginLeft: 4,
+    fontSize: 7,
+    width:100,
+    marginLeft:4,
   },
 
   priceLabel: {
     color: "#ddd",
-    fontSize: 9,
-    marginTop: 8,
+    fontSize: 7,
+    marginTop: 2,
   },
 
   price: {
     color: "#fff",
-    fontSize: 20,
+    fontSize: 15,
     fontWeight: "bold",
   },
 
   tagsContainer: {
     alignItems: "flex-end",
-    marginTop: 10,
+    marginTop: 1,
   },
 
   tag: {
@@ -374,11 +383,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     marginBottom: 4,
+    marginTop: 1,
   },
 
   tagText: {
     color: "#000",
-    fontSize: 9,
+    fontSize: 7,
     marginLeft: 4,
   },
 
