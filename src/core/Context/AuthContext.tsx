@@ -5,6 +5,8 @@ import React, {
   useState,
 } from "react";
 
+import { logoutUser } from "../api/authapi";
+
 interface AuthState {
   isAuthenticated: boolean;
   token: string | null;
@@ -18,37 +20,60 @@ interface AuthContextType extends AuthState {
     refreshToken: string;
     roles: string[];
   }) => Promise<void>;
+
   logout: () => Promise<void>;
+
   loading: boolean;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(
-  undefined
-);
+const AuthContext = createContext<
+  AuthContextType | undefined
+>(undefined);
 
 export const AuthProvider = ({
   children,
 }: {
   children: React.ReactNode;
 }) => {
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] =
+    useState(true);
 
-  const [authState, setAuthState] = useState<AuthState>({
-    isAuthenticated: false,
-    token: null,
-    refreshToken: null,
-    roles: [],
-  });
+  const [authState, setAuthState] =
+    useState<AuthState>({
+      isAuthenticated: false,
+      token: null,
+      refreshToken: null,
+      roles: [],
+    });
 
   useEffect(() => {
     loadStoredAuth();
   }, []);
 
+  const clearAuth = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem(
+      "refreshToken"
+    );
+    localStorage.removeItem("roles");
+
+    setAuthState({
+      isAuthenticated: false,
+      token: null,
+      refreshToken: null,
+      roles: [],
+    });
+  };
+
   const loadStoredAuth = () => {
     try {
-      const token = localStorage.getItem("token");
+      const token =
+        localStorage.getItem("token");
+
       const refreshToken =
-        localStorage.getItem("refreshToken");
+        localStorage.getItem(
+          "refreshToken"
+        );
 
       const rolesJson =
         localStorage.getItem("roles");
@@ -57,7 +82,7 @@ export const AuthProvider = ({
         ? JSON.parse(rolesJson)
         : [];
 
-      if (token) {
+      if (token && refreshToken) {
         setAuthState({
           isAuthenticated: true,
           token,
@@ -66,7 +91,12 @@ export const AuthProvider = ({
         });
       }
     } catch (error) {
-      console.error("Auth Load Error:", error);
+      console.error(
+        "Auth Load Error:",
+        error
+      );
+
+      clearAuth();
     } finally {
       setLoading(false);
     }
@@ -81,11 +111,16 @@ export const AuthProvider = ({
     refreshToken: string;
     roles: string[];
   }) => {
-    localStorage.setItem("token", token);
+    localStorage.setItem(
+      "token",
+      token
+    );
+
     localStorage.setItem(
       "refreshToken",
       refreshToken
     );
+
     localStorage.setItem(
       "roles",
       JSON.stringify(roles)
@@ -100,16 +135,16 @@ export const AuthProvider = ({
   };
 
   const logout = async () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("refreshToken");
-    localStorage.removeItem("roles");
-
-    setAuthState({
-      isAuthenticated: false,
-      token: null,
-      refreshToken: null,
-      roles: [],
-    });
+    try {
+      await logoutUser();
+    } catch (error) {
+      console.error(
+        "Logout API Error:",
+        error
+      );
+    } finally {
+      clearAuth();
+    }
   };
 
   return (
@@ -127,7 +162,8 @@ export const AuthProvider = ({
 };
 
 export const useAuth = () => {
-  const context = useContext(AuthContext);
+  const context =
+    useContext(AuthContext);
 
   if (!context) {
     throw new Error(

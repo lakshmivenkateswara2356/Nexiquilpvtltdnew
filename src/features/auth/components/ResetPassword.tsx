@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
+
 import { resetPassword } from "../../../core/api/authapi";
 
 export default function ResetPassword({
@@ -12,7 +13,9 @@ export default function ResetPassword({
   );
 
   const [otp, setOtp] = useState("");
-  const [newPassword, setNewPassword] = useState("");
+  const [newPassword, setNewPassword] =
+    useState("");
+
   const [confirmPassword, setConfirmPassword] =
     useState("");
 
@@ -28,8 +31,20 @@ export default function ResetPassword({
 
   const handleResetPassword = async () => {
     try {
+      if (!phone) {
+        alert(
+          "Phone number not found. Please restart forgot password flow."
+        );
+        return;
+      }
+
       if (!otp.trim()) {
         alert("Please enter OTP");
+        return;
+      }
+
+      if (otp.length < 4) {
+        alert("Please enter valid OTP");
         return;
       }
 
@@ -57,7 +72,7 @@ export default function ResetPassword({
 
       setLoading(true);
 
-      await resetPassword({
+      const response = await resetPassword({
         phone,
         otp,
         newPassword,
@@ -67,14 +82,17 @@ export default function ResetPassword({
       localStorage.removeItem("resetPhone");
 
       alert(
-        "Password reset successful. Please login with your new password."
+        response?.message ||
+          "Password reset successful"
       );
 
       setScreen("email");
     } catch (error: any) {
+      console.error(error);
+
       alert(
-        error?.message ||
-          error?.response?.data?.message ||
+        error?.response?.data?.message ||
+          error?.message ||
           "Password reset failed"
       );
     } finally {
@@ -105,7 +123,12 @@ export default function ResetPassword({
         type="text"
         placeholder="Enter OTP"
         value={otp}
-        onChange={(e) => setOtp(e.target.value)}
+        maxLength={6}
+        onChange={(e) =>
+          setOtp(
+            e.target.value.replace(/\D/g, "")
+          )
+        }
         onKeyDown={handleKeyDown}
         className="w-full p-2 text-[14px] rounded-lg bg-gray-100 outline-none"
       />
@@ -114,7 +137,9 @@ export default function ResetPassword({
       <div className="relative">
         <input
           type={
-            showNewPassword ? "text" : "password"
+            showNewPassword
+              ? "text"
+              : "password"
           }
           placeholder="New Password"
           value={newPassword}
@@ -128,7 +153,9 @@ export default function ResetPassword({
         <button
           type="button"
           onClick={() =>
-            setShowNewPassword(!showNewPassword)
+            setShowNewPassword(
+              !showNewPassword
+            )
           }
           className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
         >
@@ -151,7 +178,9 @@ export default function ResetPassword({
           placeholder="Confirm Password"
           value={confirmPassword}
           onChange={(e) =>
-            setConfirmPassword(e.target.value)
+            setConfirmPassword(
+              e.target.value
+            )
           }
           onKeyDown={handleKeyDown}
           className="w-full p-2 pr-10 text-[14px] rounded-lg bg-gray-100 outline-none"

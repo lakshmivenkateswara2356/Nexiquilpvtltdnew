@@ -1,22 +1,25 @@
-const BASE_URL = import.meta.env.VITE_BASE_URL;
+// src/core/api/axiosclient.ts
 
-export const apiClient = async (
-  endpoint: string,
-  options: RequestInit = {}
-) => {
-  const response = await fetch(
-    `${BASE_URL}${endpoint}`,
-    {
-      headers: {
-        "Content-Type": "application/json",
-      },
-      ...options,
+import axios from "axios";
+
+const axiosClient = axios.create({
+  baseURL: import.meta.env.VITE_BASE_URL,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+axiosClient.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("token");
+
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
     }
-  );
 
-  if (!response.ok) {
-    throw new Error("API Error");
-  }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
-  return response.json();
-};
+export default axiosClient;

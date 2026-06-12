@@ -1,27 +1,6 @@
-// // services/authApi.ts
+// src/core/api/authapi.ts
 
-// import axios from "axios";
-
-// const api = axios.create({
-//   baseURL: "https://your-api-url.com", // temporary
-// });
-
-// export const login = (data: {
-//   email: string;
-//   password: string;
-// }) => api.post("/login", data);
-
-// export const requestOtp = (phone: string) =>
-//   api.post("/login/otp", { phone });
-
-// export const verifyOtp = (phone: string, otp: string) =>
-//   api.post("/login/verify-otp", { phone, otp });
-
-
-// services/authApi.ts
-
-const delay = (ms: number) =>
-  new Promise((resolve) => setTimeout(resolve, ms));
+import axiosClient from "./axiosClient";
 
 /* ---------------- LOGIN ---------------- */
 
@@ -29,91 +8,95 @@ export const loginEmail = async (
   email: string,
   password: string
 ) => {
-  await delay(1000);
+  const response = await axiosClient.post(
+    "/login",
+    {
+      email,
+      password,
+    }
+  );
 
-  if (
-    email === "test@gmail.com" &&
-    password === "123456"
-  ) {
-    const response = {
-      token: "dummy-access-token",
-      refreshToken: "dummy-refresh-token",
-      roles: ["CUSTOMER"],
-    };
+  const data = response.data;
 
-    localStorage.setItem("token", response.token);
-    localStorage.setItem(
-      "refreshToken",
-      response.refreshToken
-    );
+  localStorage.setItem("token", data.token);
 
-    return response;
-  }
+  localStorage.setItem(
+    "refreshToken",
+    data.refreshToken
+  );
 
-  throw new Error("Invalid email or password");
+  localStorage.setItem(
+    "roles",
+    JSON.stringify(data.roles || [])
+  );
+
+  return data;
 };
 
-/* ---------------- PHONE OTP ---------------- */
+/* ---------------- LOGIN OTP REQUEST ---------------- */
 
-export const requestOtp = async (phone: string) => {
-  await delay(1000);
+export const requestOtp = async (
+  phone: string
+) => {
+  const response = await axiosClient.post(
+    "/login/otp",
+    {
+      phone,
+    }
+  );
 
-  if (!phone) {
-    throw new Error("Phone number is required");
-  }
-
-  return {
-    success: true,
-    message: "OTP sent successfully",
-    expiryTime: 300,
-    requestId: "REQ123456",
-  };
+  return response.data;
 };
+
+/* ---------------- LOGIN OTP VERIFY ---------------- */
 
 export const verifyOtp = async (
   phone: string,
   otp: string
 ) => {
-  await delay(1000);
-
-  if (otp !== "123456") {
-    throw new Error("Invalid OTP");
-  }
-
-  const response = {
-    token: "dummy-access-token",
-    refreshToken: "dummy-refresh-token",
-    roles: ["CUSTOMER"],
-  };
-
-  localStorage.setItem("token", response.token);
-  localStorage.setItem(
-    "refreshToken",
-    response.refreshToken
+  const response = await axiosClient.post(
+    "/login/verify-otp",
+    {
+      phone,
+      otp,
+    }
   );
 
-  return response;
+  const data = response.data;
+
+  localStorage.setItem("token", data.token);
+
+  localStorage.setItem(
+    "refreshToken",
+    data.refreshToken
+  );
+
+  localStorage.setItem(
+    "roles",
+    JSON.stringify(data.roles || [])
+  );
+
+  return data;
 };
 
-/* ---------------- REGISTER ---------------- */
+/* ---------------- CUSTOMER REGISTER ---------------- */
 
-export const registerUser = async (data: {
-  name?: string;
-  firstName?: string;
-  lastName?: string;
-  email?: string;
-  phone: string;
-  password: string;
-}) => {
-  await delay(1200);
+export const registerUser = async (
+  data: {
+    firstName: string;
+    lastName: string;
+    phone: string;
+    email?: string;
+    password: string;
+    confirmPassword: string;
+  }
+) => {
+  const response = await axiosClient.post(
+    "/users/register/customer",
+    data
+  );
 
-  return {
-    success: true,
-    newUser: true,
-    message: "Registration successful. OTP sent.",
-    expiryTime: 300,
-    requestId: "REG123456",
-  };
+  return response.data;
 };
 
 /* ---------------- VERIFY SIGNUP OTP ---------------- */
@@ -122,45 +105,44 @@ export const verifySignupOtp = async (
   phone: string,
   otp: string
 ) => {
-  await delay(1000);
-
-  if (otp !== "123456") {
-    throw new Error("Invalid OTP");
-  }
-
-  const response = {
-    token: "dummy-access-token",
-    refreshToken: "dummy-refresh-token",
-    roles: ["CUSTOMER"],
-  };
-
-  localStorage.setItem("token", response.token);
-  localStorage.setItem(
-    "refreshToken",
-    response.refreshToken
+  const response = await axiosClient.post(
+    "/users/verify-phone",
+    {
+      phone,
+      otp,
+    }
   );
 
-  return response;
+  const data = response.data;
+
+  localStorage.setItem("token", data.token);
+
+  localStorage.setItem(
+    "refreshToken",
+    data.refreshToken
+  );
+
+  localStorage.setItem(
+    "roles",
+    JSON.stringify(data.roles || [])
+  );
+
+  return data;
 };
 
 /* ---------------- FORGOT PASSWORD ---------------- */
 
-export const forgotPasswordRequest = async (
-  phone: string
-) => {
-  await delay(1000);
+export const forgotPasswordRequest =
+  async (phone: string) => {
+    const response = await axiosClient.post(
+      "/forgot-password/request",
+      {
+        phone,
+      }
+    );
 
-  if (!phone) {
-    throw new Error("Phone number is required");
-  }
-
-  return {
-    success: true,
-    message: "OTP sent successfully",
-    expiryTime: 300,
-    requestId: "FORGOT123",
+    return response.data;
   };
-};
 
 /* ---------------- RESET PASSWORD ---------------- */
 
@@ -175,43 +157,81 @@ export const resetPassword = async ({
   newPassword: string;
   confirmPassword: string;
 }) => {
-  await delay(1200);
+  const response = await axiosClient.post(
+    "/forgot-password/reset",
+    {
+      phone,
+      otp,
+      newPassword,
+      confirmPassword,
+    }
+  );
 
-  if (otp !== "123456") {
-    throw new Error("Invalid OTP");
-  }
-
-  if (newPassword !== confirmPassword) {
-    throw new Error("Passwords do not match");
-  }
-
-  return {
-    message:
-      "Password reset successfully. Please sign in again.",
-  };
+  return response.data;
 };
 
 /* ---------------- REFRESH TOKEN ---------------- */
 
-export const refreshToken = async () => {
-  await delay(500);
+export const refreshAuthToken =
+  async () => {
+    const refreshToken =
+      localStorage.getItem(
+        "refreshToken"
+      );
 
-  return {
-    token: "new-dummy-access-token",
-    refreshToken: "new-dummy-refresh-token",
-    roles: ["CUSTOMER"],
+    const response =
+      await axiosClient.post(
+        "/refresh",
+        {
+          refreshToken,
+        }
+      );
+
+    const data = response.data;
+
+    localStorage.setItem(
+      "token",
+      data.token
+    );
+
+    localStorage.setItem(
+      "refreshToken",
+      data.refreshToken
+    );
+
+    localStorage.setItem(
+      "roles",
+      JSON.stringify(data.roles || [])
+    );
+
+    return data;
   };
-};
 
 /* ---------------- LOGOUT ---------------- */
 
 export const logoutUser = async () => {
-  await delay(500);
+  const refreshToken =
+    localStorage.getItem(
+      "refreshToken"
+    );
+
+  await axiosClient.post(
+    "/logout",
+    {
+      refreshToken,
+    }
+  );
 
   localStorage.removeItem("token");
-  localStorage.removeItem("refreshToken");
+
+  localStorage.removeItem(
+    "refreshToken"
+  );
+
+  localStorage.removeItem("roles");
 
   return {
-    message: "Logged out successfully",
+    message:
+      "Logged out successfully",
   };
 };

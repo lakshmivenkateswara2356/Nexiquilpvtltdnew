@@ -63,12 +63,7 @@ function BusinessProfileCard({ profile }: { profile?: Profile }) {
       <BlurView intensity={60} tint="light" style={styles.card}>
         
         <View style={styles.avatarWrapper}>
-          <Image
-            source={{
-              uri: profile.image || "https://via.placeholder.com/200",
-            }}
-            style={styles.avatar}
-          />
+          
           <View
             style={[
               styles.statusDot,
@@ -76,19 +71,25 @@ function BusinessProfileCard({ profile }: { profile?: Profile }) {
             ]}
           />
         </View>
+ 
+ <View style={styles.alignments}>
+        <Image
+            source={{
+              uri: profile.image || "https://via.placeholder.com/200",
+            }}
+            style={styles.avatar}
+          />
 
         <Text style={styles.title}>
           {profile.businessName || "Business Name"}
         </Text>
-
-        <View style={styles.ownerRow}>
+         <View style={styles.ownerRow}>
           <Text style={styles.owner}>
             {profile.ownerName || "Owner"}
           </Text>
           <MaterialIcons name="verified" size={16} color="white" />
         </View>
-
-        <View style={styles.ratingRow}>
+         <View style={styles.ratingRow}>
           <Text style={styles.rating}>
             {profile.rating ?? 0}
           </Text>
@@ -97,6 +98,10 @@ function BusinessProfileCard({ profile }: { profile?: Profile }) {
           </Text>
         </View>
 
+</View>
+       
+
+       
         <View style={styles.servicesRow}>
           {services.phone && (
             <ServiceBox icon={<Feather name="phone" size={16} />} label="Phone" />
@@ -165,14 +170,20 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     backgroundColor: "rgba(52,152,219,0.4)",
   },
+
+  alignments :{
+ display:"flex",
+ flexDirection:"row",
+
+  },
   avatarWrapper: {
     position: "absolute",
-    top: -60,
+    top: -10,
     alignItems: "center",
   },
   avatar: {
-    width: 110,
-    height: 110,
+    width: 87,
+    height: 87,
     borderRadius: 55,
     borderWidth: 4,
     borderColor: "#fff",
@@ -189,7 +200,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: "#fff",
-    fontSize: 20,
+    fontSize: 15,
     fontWeight: "bold",
     marginTop: -20,
   },

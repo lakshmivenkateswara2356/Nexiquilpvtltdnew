@@ -1,7 +1,13 @@
 import React from "react";
-import { View, Image, StyleSheet } from "react-native";
+import {
+  View,
+  Image,
+  StyleSheet,
+} from "react-native";
 
-export default function Header({ cover }: any) {
+export default function Header({
+  cover,
+}: any) {
   return (
     <View style={styles.container}>
       <Image
@@ -9,6 +15,7 @@ export default function Header({ cover }: any) {
         style={styles.image}
         resizeMode="cover"
       />
+
       <View style={styles.overlay} />
     </View>
   );
@@ -16,16 +23,19 @@ export default function Header({ cover }: any) {
 
 const styles = StyleSheet.create({
   container: {
-    height: 380,
+    height: 220,
     width: "100%",
     position: "relative",
   },
+
   image: {
-    height: "100%",
     width: "100%",
+    height: "100%",
   },
+
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(0,0,0,0.4)",
+    backgroundColor:
+      "rgba(0,0,0,0.35)",
   },
 });

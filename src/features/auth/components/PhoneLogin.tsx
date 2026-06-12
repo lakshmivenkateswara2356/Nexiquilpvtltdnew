@@ -2,51 +2,77 @@ import { useState } from "react";
 import { requestOtp } from "../../../core/api/authapi";
 
 export default function PhoneLogin({ setScreen }: any) {
-  const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleOtp = async () => {
     try {
-      const response = await requestOtp(
-        name,
-        phone
-      );
+      if (!phone.trim()) {
+        alert("Please enter phone number");
+        return;
+      }
+
+      if (!/^\d{10}$/.test(phone)) {
+        alert(
+          "Please enter a valid 10 digit phone number"
+        );
+        return;
+      }
+
+      setLoading(true);
+
+      const response = await requestOtp(phone);
 
       console.log(response);
 
       localStorage.setItem("phone", phone);
 
+      // identify login otp flow
+      localStorage.setItem(
+        "otpType",
+        "login"
+      );
+
+      alert(
+        response?.message ||
+          "OTP sent successfully"
+      );
+
       setScreen("otp");
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
+
+      alert(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to send OTP"
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <div className="space-y-4">
-      <input
-        placeholder="Enter your name"
-        className="w-full p-2 text-[14px] rounded-lg bg-gray-100"
-        value={name}
-        onChange={(e) =>
-          setName(e.target.value)
-        }
-      />
-
+      {/* PHONE */}
       <input
         placeholder="Enter your phone number"
-        className="w-full p-2 text-[14px] rounded-lg bg-gray-100"
+        className="w-full p-2 text-[14px] rounded-lg bg-gray-100 outline-none"
         value={phone}
         onChange={(e) =>
           setPhone(e.target.value)
         }
       />
 
+      {/* GET OTP */}
       <button
         onClick={handleOtp}
-        className="w-full bg-[#2D9CDB] text-white py-2 rounded-lg text-[14px]"
+        disabled={loading}
+        className="w-full bg-[#2D9CDB] text-white py-2 rounded-lg text-[14px] disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        Get OTP
+        {loading
+          ? "Sending OTP..."
+          : "Get OTP"}
       </button>
 
       <p className="text-center text-sm text-gray-500">
@@ -54,10 +80,6 @@ export default function PhoneLogin({ setScreen }: any) {
       </p>
 
       <div className="flex gap-4">
-        {/* <button className="flex-1 border py-2 rounded-lg bg-white">
-          Google
-        </button> */}
-
         <button
           onClick={() => setScreen("email")}
           className="flex-1 border py-2 rounded-lg bg-white text-[14px]"
@@ -67,7 +89,7 @@ export default function PhoneLogin({ setScreen }: any) {
       </div>
 
       <p className="text-center text-sm">
-        Don’t have any account?
+        Don’t have an account?
         <span
           onClick={() =>
             setScreen("register")

@@ -1,22 +1,27 @@
 // api/customerApi.ts
 
-import mockHome from "../mock/home.mock";
-import mockService from "../mock/service.mock";
-import mockCalendar from "../mock/calendar.mock";
-import mockDay from "../mock/day.mock";
+import {homeApiResponse} from "../api/homeApi";
+import {mockServiceDetails }from "../api/serviceApi";
 
-// toggle switch
 const USE_MOCK = true;
 
+/* ================= HOME API ================= */
+
 export const getHome = async () => {
-  if (USE_MOCK) return mockHome;
+  if (USE_MOCK) {
+    return homeApiResponse;
+  }
 
   const res = await fetch("/api/home");
   return res.json();
 };
 
+/* ================= SERVICE DETAIL API ================= */
+
 export const getServiceDetail = async (id: string) => {
-  if (USE_MOCK) return mockService;
+  if (USE_MOCK) {
+    return mockServiceDetails;
+  }
 
   const res = await fetch(`/api/services/${id}`);
   return res.json();
