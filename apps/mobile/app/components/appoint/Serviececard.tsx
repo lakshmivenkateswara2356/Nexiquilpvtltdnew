@@ -243,13 +243,13 @@ const styles = StyleSheet.create({
     backgroundColor:
       "rgba(255,255,255,0.35)",
     paddingHorizontal: 12,
-    paddingVertical: 4,
+    paddingVertical: 2,
     borderRadius: 20,
   },
 
   categoryText: {
     color: "#fff",
-    fontSize: 9,
+    fontSize: 8,
     fontWeight: "600",
   },
 
@@ -257,8 +257,8 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 12,
     right: 12,
-    width: 40,
-    height: 40,
+    width: 30,
+    height: 30,
     borderRadius: 20,
     backgroundColor:
       "rgba(255,255,255,0.9)",

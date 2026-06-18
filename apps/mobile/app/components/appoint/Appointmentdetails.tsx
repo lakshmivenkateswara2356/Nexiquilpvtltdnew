@@ -181,7 +181,7 @@ export default function Appointmentdetails() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F4F7F9",
+    backgroundColor: "white",
     paddingTop: 10,
   },
 
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: "600",
   },
 
@@ -231,11 +231,11 @@ const styles = StyleSheet.create({
   },
 
   startText: {
-    fontSize: 10,
+    fontSize: 9,
   },
 
   price: {
-    fontSize: 22,
+    fontSize: 19,
     fontWeight: "bold",
   },
 
@@ -244,9 +244,9 @@ const styles = StyleSheet.create({
   },
 
   smallImage: {
-    width: 60,
-    height: 100,
-    borderRadius: 10,
+    width: 80,
+    height: 124,
+    borderRadius: 22,
     marginLeft: 5,
   },
 });

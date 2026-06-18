@@ -263,6 +263,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#F5F6F8",
+    marginTop:30,
   },
 
   heading: {

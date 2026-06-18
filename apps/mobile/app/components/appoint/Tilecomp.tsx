@@ -4,7 +4,6 @@ import {
   Text,
   Image,
   TouchableOpacity,
-  Dimensions,
   StyleSheet,
 } from "react-native";
 
@@ -15,20 +14,18 @@ import Animated, {
 
 import {
   MapPin,
-  Home,
   Heart,
   ArrowRight,
+  Home,
   Video,
   Laptop,
 } from "lucide-react-native";
 
+import { BlurView } from "expo-blur";
+
 import { homeApiResponse } from "../../api/Homeapi";
 
-const { width } = Dimensions.get("window");
-
-/* =========================
-   MAP API DATA
-========================= */
+/* ================= DATA ================= */
 
 const cards =
   homeApiResponse?.discoverySections?.eliteServices?.map(
@@ -36,417 +33,363 @@ const cards =
       id: item.serviceId || index,
       title: item.serviceName,
       image: item.primaryImageUrl,
-
-      profileImage:
-        "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=crop",
-
-      category: item.categoryName || "Elite",
-      name: item.businessName || "Unknown",
-
+      category: item.categoryName || "GENERAL",
+      name: item.businessName || "Provider",
       location: item.distanceInKm
         ? `${item.distanceInKm} km`
-        : item.subCategoryName || "N/A",
-
+        : item.subCategoryName || "Nearby",
       price: item.minPrice ?? 0,
-      rating: item.averageRating ?? 0,
-
-      meetingTypes: item.serviceModes || ["ONLINE"],
+      rating: item.averageRating ?? 4.5,
+      meetingTypes: item.serviceModes || ["Home Visit"],
     })
   ) || [];
 
-/* =========================
-   ICON HELPER
-========================= */
+/* ================= ICON ================= */
 
 const getIcon = (type: string) => {
   const t = type.toLowerCase();
 
-  if (t.includes("home")) return <Home size={10} color="black" />;
+  if (t.includes("home")) return <Home size={10} color="#000" />;
+  if (t.includes("video")) return <Video size={10} color="#000" />;
+  if (t.includes("virtual") || t.includes("online"))
+    return <Laptop size={10} color="#000" />;
 
-  if (t.includes("video"))
-    return <Video size={10} color="black" />;
-
-  return <Laptop size={10} color="black" />;
+  return <Home size={10} color="#000" />;
 };
 
-/* =========================
-   POSITIONS
-========================= */
+/* ================= POSITIONS ================= */
 
 const positions = {
-  left: {
-    translateX: -95,
-    scale: 0.82,
-    opacity: 0.55,
-    zIndex: 1,
-  },
-
-  center: {
-    translateX: 0,
-    scale: 1,
-    opacity: 1,
-    zIndex: 3,
-  },
-
-  right: {
-    translateX: 95,
-    scale: 0.82,
-    opacity: 0.55,
-    zIndex: 1,
-  },
+  left: { translateX: -100, scale: 0.85, opacity: 0.45, zIndex: 1 },
+  center: { translateX: 0, scale: 1, opacity: 1, zIndex: 3 },
+  right: { translateX: 100, scale: 0.85, opacity: 0.45, zIndex: 1 },
 };
 
-/* =========================
-   CARD
-========================= */
+/* ================= CARD ================= */
 
-const TileCard = memo(
-  ({
-    card,
-    position,
-    onNavigate,
-  }: {
-    card: any;
-    position: keyof typeof positions;
-    onNavigate?: (card: any) => void;
-  }) => {
-    const [fav, setFav] = useState(false);
+const TileCard = memo(({ card, position, onNavigate }: any) => {
+  const [fav, setFav] = useState(false);
 
-    const animatedStyle = useAnimatedStyle(() => {
-      return {
-        transform: [
-          {
-            translateX: withTiming(
-              positions[position].translateX,
-              {
-                duration: 600,
-              }
-            ),
-          },
-          {
-            scale: withTiming(
-              positions[position].scale,
-              {
-                duration: 600,
-              }
-            ),
-          },
-        ],
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateX: withTiming(positions[position].translateX, {
+          duration: 700,
+        }),
+      },
+      {
+        scale: withTiming(positions[position].scale, {
+          duration: 700,
+        }),
+      },
+    ],
+    opacity: withTiming(positions[position].opacity, {
+      duration: 700,
+    }),
+    zIndex: positions[position].zIndex,
+  }));
 
-        opacity: withTiming(
-          positions[position].opacity,
-          {
-            duration: 600,
-          }
-        ),
-
-        zIndex: positions[position].zIndex,
-      };
-    });
-
-    return (
-      <Animated.View
-        style={[
-          styles.cardContainer,
-          animatedStyle,
-        ]}
+  return (
+    <Animated.View style={[styles.card, animatedStyle]}>
+      <TouchableOpacity
+        activeOpacity={0.95}
+        style={styles.card}
+        onPress={() => onNavigate?.(card)}
       >
+        {/* IMAGE */}
+        <Image source={{ uri: card.image }} style={styles.image} />
+
+        {/* OVERLAY */}
+        <View style={styles.overlay} />
+
+        {/* CATEGORY */}
+        <View style={styles.categoryBadge}>
+          <Text style={styles.categoryText}>{card.category}</Text>
+        </View>
+
+        {/* HEART */}
         <TouchableOpacity
-          activeOpacity={0.9}
-          onPress={() => onNavigate?.(card)}
+          style={styles.heartBtn}
+          onPress={() => setFav(!fav)}
         >
-          <Image
-            source={{ uri: card.image }}
-            style={styles.cardImage}
+          <Heart
+            size={18}
+            color={fav ? "#ef4444" : "#000"}
+            fill={fav ? "#ef4444" : "transparent"}
           />
+        </TouchableOpacity>
 
-          <View style={styles.overlay} />
-
-          <View style={styles.categoryBadge}>
-            <Text style={styles.categoryText}>
-              {card.category}
-            </Text>
+        {/* PROFILE + RATING */}
+        <View style={styles.profileRow}>
+          <View>
+            <Image
+              source={{
+                uri: `https://randomuser.me/api/portraits/women/${
+                  (card.id + 10) % 50
+                }.jpg`,
+              }}
+              style={styles.profile}
+            />
+            <View style={styles.onlineDot} />
           </View>
 
-          <TouchableOpacity
-            style={styles.heartBtn}
-            onPress={() => setFav(!fav)}
-          >
-            <Heart
-              size={14}
-              color={fav ? "red" : "black"}
-              fill={
-                fav ? "red" : "transparent"
-              }
-            />
-          </TouchableOpacity>
+          <View style={styles.ratingBadge}>
+            <Text style={styles.ratingText}>⭐ {card.rating}</Text>
+          </View>
+        </View>
 
-          <Image
-            source={{
-              uri: card.profileImage,
-            }}
-            style={styles.profile}
-          />
-
-          <View style={styles.content}>
-            <Text style={styles.title}>
-              {card.title}
-            </Text>
-
-            <Text style={styles.business}>
-              {card.name}
-            </Text>
-
-            <View style={styles.locationRow}>
-              <MapPin
-                size={10}
-                color="#ff4d4f"
-              />
-
-              <Text style={styles.location}>
-                {card.location}
+        {/* GLASS CONTENT */}
+        <BlurView intensity={50} tint="dark" style={styles.glass}>
+          <View style={styles.contentRow}>
+            <View style={styles.left}>
+              <Text style={styles.title} numberOfLines={1}>
+                {card.title}
               </Text>
+
+              <Text style={styles.name}>{card.name}</Text>
+
+              <View style={styles.locationRow}>
+                <MapPin size={11} color="#7C0002" />
+                <Text style={styles.location}>{card.location}</Text>
+              </View>
+
+              <Text style={styles.priceLabel}>Price starts from</Text>
+
+              <Text style={styles.price}>₹{card.price}</Text>
             </View>
 
-            <Text style={styles.price}>
-              ₹{card.price}
-            </Text>
-
-            <View style={styles.tags}>
-              {card.meetingTypes.map(
-                (
-                  type: string,
-                  index: number
-                ) => (
-                  <View
-                    key={index}
-                    style={styles.tag}
-                  >
-                    {getIcon(type)}
-
-                    <Text
-                      style={styles.tagText}
-                    >
-                      {type}
-                    </Text>
-                  </View>
-                )
-              )}
+            <View style={styles.tagsContainer}>
+              {card.meetingTypes.map((type: string, idx: number) => (
+                <View key={idx} style={styles.tag}>
+                  {getIcon(type)}
+                  <Text style={styles.tagText}>{type}</Text>
+                </View>
+              ))}
             </View>
           </View>
 
           <View style={styles.arrowBtn}>
-            <ArrowRight
-              size={12}
-              color="white"
-            />
+            <ArrowRight size={12} color="#fff" />
           </View>
-        </TouchableOpacity>
-      </Animated.View>
-    );
-  }
-);
+        </BlurView>
+      </TouchableOpacity>
+    </Animated.View>
+  );
+});
 
-/* =========================
-   MAIN COMPONENT
-========================= */
+/* ================= MAIN ================= */
 
-export default function TileComp({
-  onNavigate,
-}: {
-  onNavigate?: (card: any) => void;
-}) {
-  const [index, setIndex] = useState(0);
+export default function TileComp({ onNavigate }: any) {
+  const [current, setCurrent] = useState(0);
 
- useEffect(() => {
-  if (!cards.length) return;
+  useEffect(() => {
+    if (!cards.length) return;
 
-  const interval = setInterval(() => {
-    setIndex(
-      (prev) =>
-        (prev + 1) % cards.length
-    );
-  }, 2500);
+    const timer = setInterval(() => {
+      setCurrent((p) => (p + 1) % cards.length);
+    }, 3000);
 
-  return () =>
-    clearInterval(interval);
-}, []);
-
-  if (!cards.length) {
-    return null;
-  }
+    return () => clearInterval(timer);
+  }, []);
 
   const getCard = (offset: number) =>
-    cards[
-      (index + offset + cards.length) %
-        cards.length
-    ];
-
-  const visibleCards = [
-  {
-    position: "left",
-    card: getCard(-1),
-  },
-
-  {
-    position: "center",
-    card: getCard(0),
-  },
-
-  {
-    position: "right",
-    card: getCard(1),
-  },
-];
+    cards[(current + offset + cards.length) % cards.length];
 
   return (
     <View style={styles.wrapper}>
-      {visibleCards.map(
-        ({ card, position }: any) => (
-          <TileCard
-            key={`${position}-${card.id}`}
-            card={card}
-            position={position}
-            onNavigate={onNavigate}
-          />
-        )
-      )}
+      <TileCard card={getCard(-1)} position="left" onNavigate={onNavigate} />
+      <TileCard card={getCard(0)} position="center" onNavigate={onNavigate} />
+      <TileCard card={getCard(1)} position="right" onNavigate={onNavigate} />
     </View>
   );
 }
 
-/* =========================
-   STYLES
-========================= */
+/* ================= STYLES ================= */
 
 const styles = StyleSheet.create({
   wrapper: {
-    height: 340,
+    height: 300,
     justifyContent: "center",
     alignItems: "center",
   },
 
-  cardContainer: {
+  card: {
+    width: 190,
+    height: 240,
+    borderRadius: 40,
+    overflow: "hidden",
     position: "absolute",
   },
 
-  cardImage: {
-    width: 260,
-    height: 320,
-    borderRadius: 28,
+  image: {
+    width: "100%",
+    height: "100%",
+    
+    position: "absolute",
   },
 
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    borderRadius: 28,
-    backgroundColor: "rgba(0,0,0,0.35)",
+    backgroundColor: "rgba(0,0,0,0.55)",
   },
 
   categoryBadge: {
     position: "absolute",
     top: 12,
     left: 12,
-    backgroundColor: "rgba(255,255,255,0.3)",
-    paddingHorizontal: 10,
+    backgroundColor: "rgba(255,255,255,0.35)",
+    paddingHorizontal: 12,
     paddingVertical: 4,
-    borderRadius: 50,
+    borderRadius: 20,
   },
 
   categoryText: {
-    color: "white",
-    fontSize: 10,
+    color: "#fff",
+    fontSize: 9,
+    fontWeight: "600",
   },
 
   heartBtn: {
     position: "absolute",
     top: 12,
     right: 12,
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: "white",
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "rgba(255,255,255,0.9)",
     justifyContent: "center",
     alignItems: "center",
   },
 
-  profile: {
+  profileRow: {
     position: "absolute",
-    bottom: 110,
-    left: 12,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: "white",
-  },
-
-  content: {
-    position: "absolute",
-    bottom: 15,
+    bottom: 109,
     left: 15,
     right: 15,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+
+  profile: {
+    width: 40,
+    height: 40,
+    borderRadius: 25,
+    borderWidth: 2,
+    borderColor: "#fff",
+  },
+
+  onlineDot: {
+    position: "absolute",
+    bottom: 2,
+    left: 2,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: "#22c55e",
+    borderWidth: 2,
+    borderColor: "#fff",
+  },
+
+  ratingBadge: {
+    backgroundColor: "#fff",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+
+  ratingText: {
+    color: "#000",
+    fontSize: 8,
+  },
+
+  glass: {
+    position: "absolute",
+    bottom: 0,
+    width: "100%",
+    height: 130,
+    padding: 15,
+  },
+
+  contentRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+
+  left: {
+    flex: 1,
+    paddingRight: 10,
   },
 
   title: {
-    color: "white",
+    color: "#fff",
+    fontSize: 10,
+     marginTop:13,
     fontWeight: "700",
-    fontSize: 14,
   },
 
-  business: {
-    color: "white",
-    fontSize: 11,
-    marginTop: 3,
+  name: {
+    color: "#ddd",
+    fontSize: 9,
+    marginTop: 2,
   },
 
   locationRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 4,
   },
 
   location: {
-    color: "white",
+    color: "#fff",
+    fontSize: 8,
     marginLeft: 4,
-    fontSize: 10,
+  },
+
+  priceLabel: {
+    color: "#ddd",
+    fontSize: 7,
+    marginTop: 2,
   },
 
   price: {
-    color: "white",
+    color: "#fff",
+    fontSize: 15,
+   
     fontWeight: "bold",
-    fontSize: 22,
-    marginTop: 4,
   },
 
-  tags: {
-    marginTop: 8,
-    gap: 4,
+  tagsContainer: {
+    alignItems: "flex-end",
+    marginTop:14,
   },
 
   tag: {
-    alignSelf: "flex-start",
-    backgroundColor: "white",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 20,
     flexDirection: "row",
     alignItems: "center",
+    backgroundColor: "#fff",
+    borderRadius: 20,
+    paddingHorizontal: 5,
+    paddingVertical: 4,
+    marginBottom: 4,
+     
   },
 
   tagText: {
+    fontSize: 6,
     marginLeft: 4,
-    fontSize: 8,
+    
+    color: "#000",
   },
 
   arrowBtn: {
     position: "absolute",
-    right: 12,
-    bottom: 12,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    right: 15,
+    bottom: 15,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: "white",
+    borderColor: "rgba(255,255,255,0.4)",
     justifyContent: "center",
     alignItems: "center",
   },

@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 10,
   },
-  headerTitle: { fontSize: 24, fontWeight: "700", color: "#333" },
+  headerTitle: { fontSize: 18, fontWeight: "700", color: "#333" },
   headerYear: { color: "#999", fontWeight: "400" },
   headerControls: { flexDirection: "row", alignItems: "center", gap: 10 },
   arrows: { flexDirection: "row", gap: 10 },
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
   toggle: { flexDirection: "row", backgroundColor: "#ddd", borderRadius: 20 },
   toggleButton: { paddingVertical: 5, paddingHorizontal: 12, borderRadius: 20 },
   toggleActive: { backgroundColor: "#999" },
-  toggleText: { fontSize: 12, color: "#555" },
+  toggleText: { fontSize: 11, color: "#555" },
   toggleTextActive: { color: "#fff", fontWeight: "700" },
   daysRow: {
     flexDirection: "row",
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   dayText: {
-    fontSize: 10,
+    fontSize: 9,
     color: "#888",
     width: width / 7,
     textAlign: "center",

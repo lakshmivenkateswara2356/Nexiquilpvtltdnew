@@ -164,17 +164,19 @@ const styles = StyleSheet.create({
     backgroundColor: "#F6F8FB",
     alignItems: "center",
     flexGrow: 1,
+    
   },
 
   center: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+
   },
 
   successCircle: {
-    width: 70,
-    height: 70,
+    width: 50,
+    height: 50,
     borderRadius: 35,
     backgroundColor: "#2F7FB5",
     justifyContent: "center",
@@ -184,30 +186,31 @@ const styles = StyleSheet.create({
 
   tick: {
     color: "#fff",
-    fontSize: 32,
+    fontSize: 17,
     fontWeight: "700",
   },
 
   congrats: {
-    marginTop: 20,
+    marginTop: 9,
     color: "#777",
   },
 
   title: {
-    fontSize: 28,
+    fontSize: 19,
     fontWeight: "700",
-    marginTop: 8,
+    marginTop: 5,
     textAlign: "center",
   },
 
   subtitle: {
-    marginTop: 10,
+    marginTop: 6,
+    fontSize:11,
     color: "#666",
     textAlign: "center",
   },
 
   card: {
-    marginTop: 30,
+    marginTop: 15,
     width: "100%",
     backgroundColor: "#fff",
     borderRadius: 24,
@@ -218,26 +221,27 @@ const styles = StyleSheet.create({
     backgroundColor: "#2F7FB5",
     alignItems: "center",
     padding: 25,
+    height:"30%",
   },
 
   avatar: {
-    width: 80,
-    height: 80,
+    width: 70,
+    height: 70,
     borderRadius: 40,
   },
 
   avatarPlaceholder: {
-    width: 80,
-    height: 80,
+    width: 70,
+    height: 70,
     borderRadius: 40,
     backgroundColor: "#fff",
   },
 
   name: {
     color: "#fff",
-    fontSize: 18,
+    fontSize: 15,
     fontWeight: "700",
-    marginTop: 12,
+    marginTop: 6,
   },
 
   business: {
@@ -256,17 +260,17 @@ const styles = StyleSheet.create({
 
   sectionTitle: {
     color: "#777",
-    fontSize: 12,
-    marginBottom: 4,
+    fontSize: 11,
+    marginBottom: 2,
   },
 
   value: {
-    fontSize: 16,
+    fontSize: 13,
     fontWeight: "600",
   },
 
   reference: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: "700",
     color: "#2F7FB5",
   },
@@ -278,10 +282,10 @@ const styles = StyleSheet.create({
   },
 
   blackButton: {
-    marginTop: 24,
+    marginTop: 15,
     width: "100%",
     backgroundColor: "#000",
-    paddingVertical: 16,
+    paddingVertical: 11,
     borderRadius: 14,
     alignItems: "center",
   },
@@ -295,7 +299,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     width: "100%",
     backgroundColor: "#E5E5E5",
-    paddingVertical: 16,
+    paddingVertical: 11,
     borderRadius: 14,
     alignItems: "center",
   },
@@ -306,9 +310,9 @@ const styles = StyleSheet.create({
   },
 
   footer: {
-    marginTop: 24,
+    marginTop: 14,
     textAlign: "center",
     color: "#999",
-    fontSize: 12,
+    fontSize: 10,
   },
 });

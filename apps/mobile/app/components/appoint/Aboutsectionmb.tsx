@@ -6,42 +6,24 @@ import {
   TouchableOpacity,
   Image,
   StyleSheet,
-  Dimensions,
   Linking,
 } from "react-native";
-import ServicesSection from "./Servicessection";
 
-const { width } = Dimensions.get("window");
-
-export default function AboutSection({ selectedService, setSelectedService }: any) {
-  const [activeTab, setActiveTab] = useState("about");
+export default function AboutSection({
+  businessName,
+}: {
+  businessName?: string;
+}) {
+  const [activeTab, setActiveTab] =
+    useState("about");
 
   const data = {
-    services: [
-      {
-        title: "Corporate Law",
-        short: "Mergers, compliance & governance",
-        full: "We provide end-to-end corporate legal solutions including mergers & acquisitions, regulatory compliance, corporate structuring, and governance frameworks tailored to businesses of all sizes.",
-        price: 150,
-        images: [
-          "https://images.unsplash.com/photo-1589829545856-d10d557cf95f",
-        ],
-      },
-      {
-        title: "Family Law",
-        short: "Divorce, custody & settlements",
-        full: "Handling sensitive family matters including divorce, alimony, child custody, and dispute resolution with a client-first empathetic approach.",
-        price: 120,
-        images: [
-          "https://images.unsplash.com/photo-1528747045269-390fe33c19a3",
-        ],
-      },
-    ],
     photos: [
       "https://images.unsplash.com/photo-1589829545856-d10d557cf95f",
       "https://images.unsplash.com/photo-1521791136064-7986c2920216",
       "https://images.unsplash.com/photo-1528747045269-390fe33c19a3",
     ],
+
     location: {
       address: "Banjara Hills, Hyderabad",
       lat: 17.4126,
@@ -50,69 +32,180 @@ export default function AboutSection({ selectedService, setSelectedService }: an
   };
 
   const tabs = [
-    { key: "about", label: "ABOUT US" },
-    { key: "services", label: "CORE SERVICES" },
-    { key: "location", label: "PHOTOS & LOCATION" },
+    {
+      key: "about",
+      label: "ABOUT",
+    },
+    {
+      key: "gallery",
+      label: "GALLERY",
+    },
+    {
+      key: "location",
+      label: "LOCATION",
+    },
   ];
 
   return (
     <View style={styles.container}>
-      {/* Tabs */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabBar}>
+      {/* ================= TABS ================= */}
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={
+          false
+        }
+        style={styles.tabBar}
+      >
         {tabs.map((tab) => (
-          <TouchableOpacity key={tab.key} onPress={() => setActiveTab(tab.key)} style={styles.tabButton}>
-            <Text style={[styles.tabText, activeTab === tab.key && styles.tabTextActive]}>
+          <TouchableOpacity
+            key={tab.key}
+            onPress={() =>
+              setActiveTab(tab.key)
+            }
+            style={styles.tabButton}
+          >
+            <Text
+              style={[
+                styles.tabText,
+                activeTab === tab.key &&
+                  styles.tabTextActive,
+              ]}
+            >
               {tab.label}
             </Text>
-            {activeTab === tab.key && <View style={styles.tabIndicator} />}
+
+            {activeTab === tab.key && (
+              <View
+                style={styles.tabIndicator}
+              />
+            )}
           </TouchableOpacity>
         ))}
       </ScrollView>
 
-      {/* About */}
+      {/* ================= ABOUT ================= */}
+
       {activeTab === "about" && (
-        <View style={{ paddingVertical: 10 }}>
-          <Text style={styles.heading}>The Luminous Beta</Text>
-          <Text style={styles.paragraph}>
-            Sia’s work centers on the philosophy that digital spaces should breathe.
-          </Text>
-          <Text style={styles.paragraph}>
-            At Chronos, she leads the visual trajectory of our Digital Atmosphere.
+        <View style={styles.content}>
+          <Text style={styles.heading}>
+            {businessName ||
+              "Business Profile"}
           </Text>
 
-          <TouchableOpacity style={styles.button}>
-            <Text style={styles.buttonText}>View Portfolio</Text>
-          </TouchableOpacity>
+          <Text style={styles.paragraph}>
+            This professional service
+            provider offers expert
+            consultation and personalized
+            guidance tailored to client
+            requirements.
+          </Text>
+
+          <Text style={styles.paragraph}>
+            Schedule appointments,
+            choose suitable pricing
+            packages, select your
+            preferred meeting type, and
+            book available time slots
+            seamlessly.
+          </Text>
+
+          <View style={styles.infoCard}>
+            <Text style={styles.infoTitle}>
+              Why Choose Us?
+            </Text>
+
+            <Text style={styles.infoText}>
+              • Professional Expertise
+            </Text>
+
+            <Text style={styles.infoText}>
+              • Flexible Scheduling
+            </Text>
+
+            <Text style={styles.infoText}>
+              • Transparent Pricing
+            </Text>
+
+            <Text style={styles.infoText}>
+              • Quick Response Times
+            </Text>
+          </View>
         </View>
       )}
 
-      {/* Services */}
-      {activeTab === "services" && (
-        <ServicesSection
-          services={data.services}
-          selectedService={selectedService}
-          setSelectedService={setSelectedService}
-        />
+      {/* ================= GALLERY ================= */}
+
+      {activeTab === "gallery" && (
+        <View style={styles.content}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={
+              false
+            }
+          >
+            {data.photos.map(
+              (image, index) => (
+                <Image
+                  key={index}
+                  source={{ uri: image }}
+                  style={styles.photo}
+                />
+              )
+            )}
+          </ScrollView>
+        </View>
       )}
 
-      {/* Photos & Location */}
-      {activeTab === "location" && (
-        <View style={{ paddingVertical: 10 }}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.photoScroll}>
-            {data.photos.map((img, i) => (
-              <Image key={i} source={{ uri: img }} style={styles.photo} />
-            ))}
-          </ScrollView>
+      {/* ================= LOCATION ================= */}
 
-          <View style={styles.locationContainer}>
-            <Text style={styles.locationText}>{data.location.address}</Text>
+      {activeTab === "location" && (
+        <View style={styles.content}>
+          <View
+            style={
+              styles.locationContainer
+            }
+          >
+            <View
+              style={{ flex: 1 }}
+            >
+              <Text
+                style={
+                  styles.locationTitle
+                }
+              >
+                Business Location
+              </Text>
+
+              <Text
+                style={
+                  styles.locationText
+                }
+              >
+                {
+                  data.location
+                    .address
+                }
+              </Text>
+            </View>
+
             <TouchableOpacity
-              style={styles.directionButton}
+              style={
+                styles.directionButton
+              }
               onPress={() =>
-                Linking.openURL(`https://www.google.com/maps?q=${data.location.lat},${data.location.lng}`)
+                Linking.openURL(
+                  `https://www.google.com/maps?q=${data.location.lat},${data.location.lng}`
+                )
               }
             >
-              <Text style={styles.directionText}>Directions</Text>
+              <Text
+                style={
+                  styles.directionText
+                }
+              >
+                Directions
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -122,20 +215,116 @@ export default function AboutSection({ selectedService, setSelectedService }: an
 }
 
 const styles = StyleSheet.create({
-  container: { backgroundColor: "#fff", borderRadius: 20, padding: 15, marginVertical: 10 },
-  tabBar: { marginBottom: 10 },
-  tabButton: { marginRight: 20, alignItems: "center" },
-  tabText: { fontSize: 12, color: "#999" },
-  tabTextActive: { color: "#006397", fontWeight: "bold" },
-  tabIndicator: { height: 3, backgroundColor: "#006397", width: "100%", marginTop: 3, borderRadius: 2 },
-  heading: { fontSize: 18, fontWeight: "700", marginBottom: 5 },
-  paragraph: { fontSize: 12, color: "#555", marginBottom: 5 },
-  button: { backgroundColor: "#000", paddingVertical: 6, paddingHorizontal: 12, borderRadius: 20, marginTop: 5 },
-  buttonText: { color: "#fff", fontSize: 12 },
-  photoScroll: { marginVertical: 10 },
-  photo: { width: 100, height: 80, borderRadius: 10, marginRight: 10 },
-  locationContainer: { marginTop: 10, backgroundColor: "#f0f0f0", padding: 10, borderRadius: 15, flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  locationText: { fontSize: 12, color: "#333", flex: 1 },
-  directionButton: { backgroundColor: "#2f80ed", paddingVertical: 5, paddingHorizontal: 8, borderRadius: 10 },
-  directionText: { color: "#fff", fontSize: 12 },
+  container: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 20,
+    padding: 15,
+    marginVertical: 10,
+  },
+
+  tabBar: {
+    marginBottom: 10,
+  },
+
+  tabButton: {
+    marginRight: 24,
+    alignItems: "center",
+  },
+
+  tabText: {
+    fontSize: 12,
+    color: "#8A8A8A",
+    fontWeight: "500",
+  },
+
+  tabTextActive: {
+    color: "#006397",
+    fontWeight: "700",
+  },
+
+  tabIndicator: {
+    height: 3,
+    width: "100%",
+    backgroundColor: "#006397",
+    borderRadius: 20,
+    marginTop: 4,
+  },
+
+  content: {
+    paddingVertical: 10,
+  },
+
+  heading: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#111827",
+    marginBottom: 5,
+  },
+
+  paragraph: {
+    fontSize: 11,
+    lineHeight: 18,
+    color: "#6B7280",
+    marginBottom: 6,
+  },
+
+  infoCard: {
+    marginTop: 0,
+    
+    padding: 1,
+    borderRadius: 14,
+  },
+
+  infoTitle: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#111827",
+    marginBottom: 6,
+  },
+
+  infoText: {
+    fontSize: 11,
+    color: "#4B5563",
+    marginBottom: 3,
+  },
+
+  photo: {
+    width: 140,
+    height: 110,
+    borderRadius: 14,
+    marginRight: 10,
+  },
+
+  locationContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#F7F9FC",
+    padding: 15,
+    borderRadius: 16,
+  },
+
+  locationTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#111827",
+    marginBottom: 4,
+  },
+
+  locationText: {
+    fontSize: 13,
+    color: "#6B7280",
+  },
+
+  directionButton: {
+    backgroundColor: "#006397",
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 10,
+  },
+
+  directionText: {
+    color: "#FFFFFF",
+    fontWeight: "600",
+    fontSize: 12,
+  },
 });

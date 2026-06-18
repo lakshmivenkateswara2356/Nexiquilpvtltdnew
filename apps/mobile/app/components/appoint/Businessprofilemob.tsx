@@ -6,13 +6,24 @@ import {
   StyleSheet,
 } from "react-native";
 import { BlurView } from "expo-blur";
-import { Ionicons, MaterialIcons, Feather } from "@expo/vector-icons";
+import {
+  Ionicons,
+  MaterialIcons,
+  Feather,
+} from "@expo/vector-icons";
 
 /* ================= MAIN SCREEN ================= */
 
 export default function TestScreen() {
   return (
-    <View style={{ flex: 1, backgroundColor: "#000", justifyContent: "center" }}>
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: "#000",
+        justifyContent: "center",
+        paddingHorizontal: 12,
+      }}
+    >
       <BusinessProfileCard
         profile={{
           businessName: "Apollo Clinic",
@@ -34,7 +45,7 @@ export default function TestScreen() {
   );
 }
 
-/* ================= CARD COMPONENT ================= */
+/* ================= TYPES ================= */
 
 type Profile = {
   businessName?: string;
@@ -53,229 +64,373 @@ type Profile = {
   };
 };
 
-function BusinessProfileCard({ profile }: { profile?: Profile }) {
+/* ================= CARD ================= */
+
+function BusinessProfileCard({
+  profile,
+}: {
+  profile?: Profile;
+}) {
   if (!profile) return null;
 
   const services = profile.services || {};
 
   return (
-    <View style={styles.wrapper}>
-      <BlurView intensity={60} tint="light" style={styles.card}>
-        
-        <View style={styles.avatarWrapper}>
-          
-          <View
-            style={[
-              styles.statusDot,
-              { backgroundColor: profile.active ? "green" : "red" },
-            ]}
-          />
-        </View>
- 
- <View style={styles.alignments}>
-        <Image
-            source={{
-              uri: profile.image || "https://via.placeholder.com/200",
-            }}
-            style={styles.avatar}
-          />
+    <View style={styles.wrappere}>
+      <BlurView
+        intensity={60}
+        tint="light"
+        style={styles.card}
+      >
+        {/* ================= PROFILE ROW ================= */}
 
-        <Text style={styles.title}>
-          {profile.businessName || "Business Name"}
-        </Text>
-         <View style={styles.ownerRow}>
-          <Text style={styles.owner}>
-            {profile.ownerName || "Owner"}
-          </Text>
-          <MaterialIcons name="verified" size={16} color="white" />
-        </View>
-         <View style={styles.ratingRow}>
-          <Text style={styles.rating}>
-            {profile.rating ?? 0}
-          </Text>
-          <Text style={styles.reviews}>
-            ({profile.reviews ?? 0} Reviews)
-          </Text>
+        <View style={styles.profileRow}>
+          <View style={styles.avatarContainer}>
+            <Image
+              source={{
+                uri:
+                  profile.image ||
+                  "https://via.placeholder.com/200",
+              }}
+              style={styles.avatar}
+            />
+
+            <View
+              style={[
+                styles.statusDot,
+                {
+                  backgroundColor:
+                    profile.active
+                      ? "#00D26A"
+                      : "#FF4D4F",
+                },
+              ]}
+            />
+          </View>
+
+          <View style={styles.infoContainer}>
+            <Text style={styles.title}>
+              {profile.businessName ||
+                "Business Name"}
+            </Text>
+
+            <View style={styles.ownerRow}>
+              <Text style={styles.owner}>
+                {profile.ownerName ||
+                  "Owner"}
+              </Text>
+
+              <MaterialIcons
+                name="verified"
+                size={16}
+                color="#fff"
+              />
+            </View>
+
+            <View style={styles.ratingRow}>
+              <Text style={styles.rating}>
+                ⭐ {profile.rating ?? 0}
+              </Text>
+
+              <Text style={styles.reviews}>
+                ({profile.reviews ?? 0} Reviews)
+              </Text>
+            </View>
+          </View>
         </View>
 
-</View>
-       
+        {/* ================= SERVICES ================= */}
 
-       
         <View style={styles.servicesRow}>
           {services.phone && (
-            <ServiceBox icon={<Feather name="phone" size={16} />} label="Phone" />
+            <ServiceBox
+              icon={
+                <Feather
+                  name="phone"
+                  size={20}
+                />
+              }
+              label="Phone"
+            />
           )}
+
           {services.virtual && (
-            <ServiceBox icon={<Ionicons name="videocam-outline" size={16} />} label="Virtual" />
+            <ServiceBox
+              icon={
+                <Ionicons
+                  name="videocam-outline"
+                  size={22}
+                />
+              }
+              label="Virtual"
+            />
           )}
+
           {services.inPerson && (
-            <ServiceBox icon={<Feather name="user" size={16} />} label="In-person" />
+            <ServiceBox
+              icon={
+                <Feather
+                  name="user"
+                  size={22}
+                />
+              }
+              label="In-Person"
+            />
           )}
         </View>
 
+        {/* ================= STATS ================= */}
+
         <View style={styles.stats}>
-          <Stat icon={<Feather name="calendar" size={16} />} value={profile.bookings ?? 0} label="Bookings" />
-          <Stat icon={<Feather name="clock" size={16} />} value={profile.experience || "-"} label="Experience" />
-          <Stat icon={<Feather name="zap" size={16} />} value={profile.response || "-"} label="Response" />
+          <Stat
+            icon={
+              <Feather
+                name="calendar"
+                size={16}
+              />
+            }
+            value={
+              profile.bookings ?? 0
+            }
+            label="Bookings"
+          />
+
+          <Stat
+            icon={
+              <Feather
+                name="clock"
+                size={16}
+              />
+            }
+            value={
+              profile.experience ||
+              "-"
+            }
+            label="Experience"
+          />
+
+          <Stat
+            icon={
+              <Feather
+                name="zap"
+                size={16}
+              />
+            }
+            value={
+              profile.response || "-"
+            }
+            label="Response"
+          />
         </View>
+
+        {/* ================= ACTIVE ================= */}
 
         <View style={styles.activeRow}>
           <View
             style={[
               styles.smallDot,
-              { backgroundColor: profile.active ? "green" : "red" },
+              {
+                backgroundColor:
+                  profile.active
+                    ? "#00D26A"
+                    : "#FF4D4F",
+              },
             ]}
           />
+
           <Text style={styles.activeText}>
-            {profile.active ? "Active Now" : "Offline"}
+            {profile.active
+              ? "Active Now"
+              : "Offline"}
           </Text>
         </View>
-
       </BlurView>
     </View>
   );
 }
 
-/* ================= SUB COMPONENTS ================= */
+/* ================= SERVICE BOX ================= */
 
-const ServiceBox = memo(({ icon, label }: any) => (
-  <View style={styles.serviceBox}>
-    {icon}
-    <Text style={styles.serviceText}>{label}</Text>
-  </View>
-));
+const ServiceBox = memo(
+  ({ icon, label }: any) => (
+    <View style={styles.serviceBox}>
+      {icon}
+      
+    </View>
+  )
+);
 
-const Stat = memo(({ icon, value, label }: any) => (
-  <View style={styles.statBox}>
-    {icon}
-    <Text style={styles.statValue}>{value}</Text>
-    <Text style={styles.statLabel}>{label}</Text>
-  </View>
-));
+/* ================= STATS ================= */
+
+const Stat = memo(
+  ({ icon, value, label }: any) => (
+    <View style={styles.statBox}>
+      <Text style={styles.statLabel}>
+        {label}
+      </Text>
+
+      <Text style={styles.statValue}>
+        {value}
+      </Text>
+
+     
+    </View>
+  )
+);
 
 /* ================= STYLES ================= */
 
 const styles = StyleSheet.create({
-  wrapper: {
+  wrappere: {
     alignItems: "center",
+   width:"100%",
+  backgroundColor:"white",
+    
   },
+
   card: {
     width: "100%",
     borderRadius: 28,
-    paddingTop: 70,
-    paddingBottom: 20,
-    paddingHorizontal: 15,
-    alignItems: "center",
+    padding: 14,
+    marginTop:-90,
     overflow: "hidden",
-    backgroundColor: "rgba(52,152,219,0.4)",
+    backgroundColor:
+      "rgba(52,152,219,0.4)",
+      marginBottom:70,
   },
 
-  alignments :{
- display:"flex",
- flexDirection:"row",
-
-  },
-  avatarWrapper: {
-    position: "absolute",
-    top: -10,
+  profileRow: {
+    flexDirection: "row",
     alignItems: "center",
   },
+
+  avatarContainer: {
+    position: "relative",
+  },
+
   avatar: {
-    width: 87,
-    height: 87,
-    borderRadius: 55,
+    width: 80,
+    height: 80,
+    borderRadius: 45,
     borderWidth: 4,
     borderColor: "#fff",
   },
+
   statusDot: {
     position: "absolute",
-    bottom: 5,
-    right: 5,
+    right: 4,
+    bottom: 4,
     width: 14,
     height: 14,
     borderRadius: 7,
     borderWidth: 2,
     borderColor: "#fff",
   },
+
+  infoContainer: {
+    flex: 1,
+    marginLeft: 15,
+  },
+
   title: {
     color: "#fff",
     fontSize: 15,
-    fontWeight: "bold",
-    marginTop: -20,
+    fontWeight: "700",
   },
+
   ownerRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
-    marginTop: 5,
+    marginTop: 2,
   },
+
   owner: {
     color: "#fff",
+    fontSize: 11,
+    marginRight: 5,
   },
+
   ratingRow: {
     flexDirection: "row",
-    alignItems: "flex-end",
-    gap: 5,
-    marginTop: 5,
+    alignItems: "center",
+    marginTop: 3,
   },
+
   rating: {
-    fontSize: 28,
     color: "#fff",
-    fontWeight: "bold",
+    fontSize: 12,
+    fontWeight: "700",
   },
+
   reviews: {
     color: "#fff",
     fontSize: 12,
+    marginLeft: 6,
   },
+
   servicesRow: {
     flexDirection: "row",
-    gap: 10,
-    marginTop: 10,
+    justifyContent: "space-between",
+    marginTop: 7,
   },
+
   serviceBox: {
+    flex: 1,
     backgroundColor: "#fff",
-    width: 60,
-    height: 60,
     borderRadius: 12,
+   
+    paddingVertical: 3,
+    marginHorizontal: 7,
     alignItems: "center",
-    justifyContent: "center",
   },
+
   serviceText: {
+    marginTop: 3,
     fontSize: 10,
   },
+
   stats: {
     flexDirection: "row",
     justifyContent: "space-around",
-    width: "100%",
-    marginTop: 15,
-    backgroundColor: "rgba(255,255,255,0.6)",
+    marginTop: 8,
+    backgroundColor:
+      "rgba(255,255,255,0.6)",
     borderRadius: 16,
-    paddingVertical: 10,
+    paddingVertical: 7,
   },
+
   statBox: {
     alignItems: "center",
   },
+
   statValue: {
-    fontWeight: "bold",
-    fontSize: 12,
+    fontWeight: "700",
+    marginTop: 4,
+    fontSize:12,
   },
+
   statLabel: {
     fontSize: 10,
+    marginTop: 2,
   },
+
   activeRow: {
     flexDirection: "row",
+    justifyContent: "center",
     alignItems: "center",
-    marginTop: 10,
-    gap: 5,
+    marginTop: 5,
   },
+
   smallDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
+    marginRight: 6,
   },
+
   activeText: {
     color: "#fff",
-    fontSize: 12,
+    fontSize: 10,
+    fontWeight: "600",
   },
 });

@@ -18,11 +18,9 @@ export default function BookingPanel({
   selectedSlot,
   setSelectedSlot,
   meetingType,
-  service,
+  pricingPlan,
   profile,
 }: any) {
-  
-
   const slots = [
     "09:00 AM",
     "10:30 AM",
@@ -33,85 +31,127 @@ export default function BookingPanel({
   ];
 
   const meetingDetails: any = {
-    phone: "Direct Call",
-    virtual: "Zoom / Meet",
-    inPerson: "Banjara Hills Office",
+    Phone: "Direct Call",
+    Virtual: "Zoom / Meet",
+    "In-person": "Office Visit",
   };
 
   const formatDate = (date: Date | null) => {
     if (!date) return "--";
 
-    return date.toLocaleDateString("en-US", {
-      weekday: "long",
-      month: "short",
-      day: "numeric",
+    return date.toLocaleDateString(
+      "en-US",
+      {
+        weekday: "long",
+        month: "short",
+        day: "numeric",
+      }
+    );
+  };
+
+  const handleConfirm = () => {
+    if (!pricingPlan) {
+      Alert.alert(
+        "Error",
+        "Please select a pricing plan"
+      );
+      return;
+    }
+
+    if (!selectedDate) {
+      Alert.alert(
+        "Error",
+        "Please select a date"
+      );
+      return;
+    }
+
+    if (!selectedSlot) {
+      Alert.alert(
+        "Error",
+        "Please select a time slot"
+      );
+      return;
+    }
+
+    if (!meetingType) {
+      Alert.alert(
+        "Error",
+        "Please select a meeting type"
+      );
+      return;
+    }
+
+    const payload = {
+      businessId: profile?.id,
+
+      pricingOptionId:
+        pricingPlan?.pricingOptionId,
+
+      pricingPlanName:
+        pricingPlan?.displayName,
+
+      amount: pricingPlan?.price,
+
+      booking: {
+        date:
+          selectedDate.toISOString(),
+        slot: selectedSlot,
+        meetingType,
+      },
+
+      profile,
+    };
+
+    console.log(
+      "BOOKING DATA:",
+      payload
+    );
+
+    router.push({
+      pathname: "/payment-details",
+      params: {
+        bookingData:
+          JSON.stringify(payload),
+      },
     });
   };
-
- const handleConfirm = () => {
-  if (!service) {
-    Alert.alert("Error", "Please select a service");
-    return;
-  }
-
-  if (!selectedDate) {
-    Alert.alert("Error", "Please select a date");
-    return;
-  }
-
-  if (!selectedSlot) {
-    Alert.alert("Error", "Please select a time slot");
-    return;
-  }
-
-  if (!meetingType) {
-    Alert.alert("Error", "Please select meeting type");
-    return;
-  }
-
-  const payload = {
-    service,
-    profile,
-    booking: {
-      date: selectedDate.toISOString(),
-      slot: selectedSlot,
-      meetingType,
-    },
-  };
-
-  console.log("BOOKING DATA:", payload);
-
-  router.push({
-    pathname: "/payment-details",
-    params: {
-      bookingData: JSON.stringify(payload),
-    },
-  });
-};
 
   const isReady =
     !!selectedDate &&
     !!selectedSlot &&
-    !!service &&
+    !!pricingPlan &&
     !!meetingType;
 
   return (
     <ScrollView
       style={styles.container}
-      showsVerticalScrollIndicator={false}
+      showsVerticalScrollIndicator={
+        false
+      }
     >
-      <Text style={styles.title}>AVAILABLE SLOTS</Text>
+      {/* ================= TITLE ================= */}
 
-      {/* Slots */}
-      <View style={styles.slotsContainer}>
+      <Text style={styles.title}>
+        AVAILABLE SLOTS
+      </Text>
+
+      {/* ================= SLOTS ================= */}
+
+      <View
+        style={styles.slotsContainer}
+      >
         {slots.map((slot) => (
           <TouchableOpacity
             key={slot}
             activeOpacity={0.8}
-            onPress={() => setSelectedSlot(slot)}
+            onPress={() =>
+              setSelectedSlot(slot)
+            }
             style={[
               styles.slotButton,
-              selectedSlot === slot && styles.slotSelected,
+              selectedSlot === slot &&
+                styles.slotSelected,
             ]}
           >
             <Text
@@ -129,23 +169,62 @@ export default function BookingPanel({
 
       <View style={styles.divider} />
 
-      {/* Summary */}
-      <View style={styles.summaryContainer}>
-        <Text style={styles.summaryTitle}>SUMMARY</Text>
+      {/* ================= SUMMARY ================= */}
 
-        {/* Service */}
-        <Text style={styles.label}>SERVICE</Text>
-        <Text style={styles.value}>
-          {service?.title || "Select a service"}
+      <View
+        style={styles.summaryContainer}
+      >
+        <Text
+          style={styles.summaryTitle}
+        >
+          SUMMARY
         </Text>
 
+        {/* Pricing Plan */}
+
+        <Text style={styles.label}>
+          PRICING PLAN
+        </Text>
+
+        <Text style={styles.value}>
+          {pricingPlan?.displayName ||
+            "Select a pricing plan"}
+        </Text>
+
+        {!!pricingPlan && (
+          <>
+            <Text
+              style={
+                styles.priceValue
+              }
+            >
+              ₹{pricingPlan.price}
+            </Text>
+
+            <Text
+              style={
+                styles.durationText
+              }
+            >
+              {
+                pricingPlan.durationMinutes
+              }{" "}
+              Minutes Session
+            </Text>
+          </>
+        )}
+
         {/* Date */}
+
         <View style={styles.row}>
           <Image
             source={CalendarIcon}
             style={styles.icon}
           />
-          <Text style={styles.label}>DATE & TIME</Text>
+
+          <Text style={styles.label}>
+            DATE & TIME
+          </Text>
         </View>
 
         <Text style={styles.value}>
@@ -153,22 +232,35 @@ export default function BookingPanel({
           {selectedSlot || "--"}
         </Text>
 
-        {/* Meeting */}
+        {/* Meeting Type */}
+
         <View style={styles.row}>
           <Image
             source={LocationIcon}
             style={styles.icon}
           />
-          <Text style={styles.label}>MEETING</Text>
+
+          <Text style={styles.label}>
+            MEETING TYPE
+          </Text>
         </View>
 
         <Text style={styles.value}>
           {meetingType || "--"}
+
           {meetingType &&
-            ` • ${meetingDetails[meetingType]}`}
+            meetingDetails[
+              meetingType
+            ] &&
+            ` • ${
+              meetingDetails[
+                meetingType
+              ]
+            }`}
         </Text>
 
         {/* Confirm Button */}
+
         <TouchableOpacity
           disabled={!isReady}
           onPress={handleConfirm}
@@ -191,8 +283,13 @@ export default function BookingPanel({
           </Text>
         </TouchableOpacity>
 
-        <Text style={styles.encryptionText}>
-          Your data is encrypted and secure.
+        <Text
+          style={
+            styles.encryptionText
+          }
+        >
+          Your data is encrypted and
+          secure.
         </Text>
       </View>
     </ScrollView>
@@ -227,7 +324,8 @@ const styles = StyleSheet.create({
   slotsContainer: {
     flexDirection: "row",
     flexWrap: "wrap",
-    justifyContent: "space-between",
+    justifyContent:
+      "space-between",
   },
 
   slotButton: {
@@ -235,7 +333,8 @@ const styles = StyleSheet.create({
     height: 42,
     marginBottom: 10,
 
-    backgroundColor: "#FFFFFF",
+    backgroundColor:
+      "#FFFFFF",
 
     borderWidth: 1,
     borderColor: "#E8E8E8",
@@ -300,6 +399,19 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: "#222",
     marginBottom: 10,
+  },
+
+  priceValue: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#2F8CC8",
+    marginBottom: 4,
+  },
+
+  durationText: {
+    fontSize: 12,
+    color: "#666",
+    marginBottom: 12,
   },
 
   row: {

@@ -1,23 +1,39 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://localhost:5000/api", // change later
+  baseURL: import.meta.env.VITE_API_BASE_URL,
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
 
+console.log("API Base URL:", import.meta.env.VITE_API_BASE_URL);
+
 export const sendOtp = (phone: string) => {
-  return API.post("/auth/send-otp", { phone });
+  return API.post("/login/otp", { phone });
 };
 
 export const verifyOtp = (phone: string, otp: string) => {
-  return API.post("/auth/verify-otp", { phone, otp });
+  return API.post("/login/verify-otp", { phone, otp });
 };
 
 export const loginEmail = (email: string, password: string) => {
-  return API.post("/auth/login", { email, password });
+  return API.post("/login", { email, password });
 };
 
-export const registerUser = (data: any) => {
-  return API.post("/auth/register", data);
+export const registerCustomer = (data: any) => {
+  return API.post("/users/register/customer", data);
+};
+
+export const registerBusiness = (data: any) => {
+  return API.post("/users/register/business", data);
+};
+
+export const verifyPhone = (phone: string, otp: string) => {
+  return API.post("/users/verify-phone", {
+    phone,
+    otp,
+  });
 };
 
 export default API;

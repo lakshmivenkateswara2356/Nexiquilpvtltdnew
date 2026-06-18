@@ -9,72 +9,109 @@ import MeetingTypeSection from "@/components/appoint/Meetingtype";
 import BookingSection from "@/components/appoint/Bookingsection";
 import Headder from "@/components/appoint/Header";
 import RatingsSection from "@/components/appoint/Ratings";
+import PricingPlans from "@/components/appoint/Pricingplan";
+
+import { mockServiceDetails } from "@/api/servieceApi";
 
 export default function HomeScreen() {
-  const [selectedService, setSelectedService] = useState(null);
-  const [selectedDate, setSelectedDate] = useState(null);
-  const [meetingType, setMeetingType] = useState(null);
-  const [selectedSlot, setSelectedSlot] = useState(null);
+  const [selectedService, setSelectedService] =
+    useState(null);
 
-  // ✅ Dummy services (you can replace with API later)
+  const [selectedDate, setSelectedDate] =
+    useState(null);
+
+  const [meetingType, setMeetingType] =
+    useState(null);
+
+  const [selectedSlot, setSelectedSlot] =
+    useState(null);
+
+  const [
+    selectedPricingPlan,
+    setSelectedPricingPlan,
+  ] = useState(null);
+
+  /* ================= SERVICES ================= */
+
   const services = [
     {
       title: "Haircut",
       short: "Quick stylish cut",
-      full: "Professional haircut with styling and finishing.",
+      full:
+        "Professional haircut with styling and finishing.",
       price: 200,
-      images: ["https://via.placeholder.com/150"],
+      images: [
+        "https://via.placeholder.com/150",
+      ],
     },
     {
       title: "Facial",
       short: "Glow treatment",
-      full: "Deep cleansing facial for glowing skin.",
+      full:
+        "Deep cleansing facial for glowing skin.",
       price: 500,
-      images: ["https://via.placeholder.com/150"],
+      images: [
+        "https://via.placeholder.com/150",
+      ],
     },
   ];
 
   return (
-    <ScrollView>
+    <ScrollView
+      showsVerticalScrollIndicator={false}
+    >
+      {/* HEADER */}
+      <Headder />
 
-      <Headder/>
+      {/* BUSINESS PROFILE */}
+      <BusinessProfile  />
 
-      {/* ✅ Business Profile */}
-      <BusinessProfile />
-
-      {/* ✅ About */}
-      <AboutSection  
-       services={services}
+      {/* ABOUT */}
+      <AboutSection
+        services={services}
         selectedService={selectedService}
-        setSelectedService={setSelectedService}/>
+        setSelectedService={
+          setSelectedService
+        }
+      />
 
-      {/* ✅ Services */}
-    
-
-      {/* ✅ Calendar */}
+      {/* CALENDAR */}
       <CalendarSection
         selectedDate={selectedDate}
         setSelectedDate={setSelectedDate}
       />
 
-      {/* ✅ Meeting Type */}
+      {/* ================= PRICING PLANS ================= */}
+
+      <PricingPlans
+        plans={
+          mockServiceDetails?.pricingOptions ||
+          []
+        }
+        selected={selectedPricingPlan}
+        setSelected={
+          setSelectedPricingPlan
+        }
+      />
+
+      {/* MEETING TYPE */}
       <MeetingTypeSection
         meetingType={meetingType}
         setMeetingType={setMeetingType}
       />
 
-      {/* ✅ Booking Slots */}
-     <BookingSection
-  selectedDate={selectedDate}
-  selectedSlot={selectedSlot}
-  setSelectedSlot={setSelectedSlot}
-  meetingType={meetingType}
-  service={selectedService}
-/>
+      {/* BOOKING */}
+      <BookingSection
+        selectedDate={selectedDate}
+        selectedSlot={selectedSlot}
+        setSelectedSlot={setSelectedSlot}
+        meetingType={meetingType}
+        service={selectedService}
+        pricingPlan={selectedPricingPlan}
+      />
 
-      {/* ✅ Ratings */}
+      {/* RATINGS */}
       <RatingsSection />
-
     </ScrollView>
   );
 }

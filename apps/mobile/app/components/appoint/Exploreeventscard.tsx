@@ -41,13 +41,17 @@ export default function ExploreServices() {
 
     if (search) {
       data = data.filter((item) =>
-        item?.title?.toLowerCase().includes(search.toLowerCase())
+        item?.title
+          ?.toLowerCase()
+          .includes(search.toLowerCase())
       );
     }
 
     if (type !== "All") {
       data = data.filter((item) =>
-        item?.category?.toLowerCase().includes(type.toLowerCase())
+        item?.category
+          ?.toLowerCase()
+          .includes(type.toLowerCase())
       );
     }
 
@@ -106,48 +110,51 @@ export default function ExploreServices() {
         showsHorizontalScrollIndicator={false}
         style={styles.filterContainer}
       >
-        {["All", "Beauty", "Fitness", "IT", "Medical"].map(
-          (item) => (
-            <Text
-              key={item}
-              style={[
-                styles.filter,
-                type === item &&
-                  styles.activeFilter,
-              ]}
-              onPress={() => setType(item)}
-            >
-              {item}
-            </Text>
-          )
-        )}
+        {[
+          "All",
+          "Beauty",
+          "Fitness",
+          "IT",
+          "Medical",
+        ].map((item) => (
+          <Text
+            key={item}
+            style={[
+              styles.filter,
+              type === item &&
+                styles.activeFilter,
+            ]}
+            onPress={() => setType(item)}
+          >
+            {item}
+          </Text>
+        ))}
       </ScrollView>
 
-      {/* SERVICES GRID */}
+      {/* SERVICES HORIZONTAL SCROLL */}
       <Text style={styles.sectionTitle}>
         Services Near You To Try Now
       </Text>
 
       <FlatList
         data={filtered}
+        horizontal
+        showsHorizontalScrollIndicator={false}
         keyExtractor={(item, index) =>
           `${item?.id || index}`
         }
-        numColumns={2}
-        scrollEnabled={false}
-        showsVerticalScrollIndicator={false}
-        columnWrapperStyle={
-          filtered.length > 1
-            ? styles.row
-            : undefined
+        contentContainerStyle={
+          styles.horizontalList
         }
         renderItem={({ item }) => (
-          <ServiceCard
-            data={item}
-            onPress={() =>
-              handlePress(item)
-            }
-          />
+          <View style={styles.cardWrapper}>
+            <ServiceCard
+              data={item}
+              onPress={() =>
+                handlePress(item)
+              }
+            />
+          </View>
         )}
       />
 
@@ -185,9 +192,10 @@ export default function ExploreServices() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F4F7F9",
+    backgroundColor: "white",
     paddingHorizontal: 12,
     paddingTop: 10,
+    marginTop:-60,
   },
 
   center: {
@@ -248,6 +256,15 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     marginBottom: 12,
     marginTop: 10,
+  },
+
+  horizontalList: {
+    paddingBottom: 10,
+    paddingRight: 12,
+  },
+
+  cardWrapper: {
+    marginRight: 12,
   },
 
   row: {
