@@ -29,72 +29,147 @@ export default function ResetPassword({
     setShowConfirmPassword,
   ] = useState(false);
 
+  const [otpError, setOtpError] =
+    useState("");
+
+  const [newPasswordError, setNewPasswordError] =
+    useState("");
+
+  const [
+    confirmPasswordError,
+    setConfirmPasswordError,
+  ] = useState("");
+
+  const [serverError, setServerError] =
+    useState("");
+
   const handleResetPassword = async () => {
     try {
+      setOtpError("");
+      setNewPasswordError("");
+      setConfirmPasswordError("");
+      setServerError("");
+
       if (!phone) {
-        alert(
+        setServerError(
           "Phone number not found. Please restart forgot password flow."
         );
         return;
       }
 
       if (!otp.trim()) {
-        alert("Please enter OTP");
+        setOtpError("Please enter OTP");
         return;
       }
 
-      if (otp.length < 4) {
-        alert("Please enter valid OTP");
+      if (!/^\d{4,6}$/.test(otp)) {
+        setOtpError(
+          "Please enter a valid OTP"
+        );
         return;
       }
 
       if (!newPassword.trim()) {
-        alert("Please enter new password");
+        setNewPasswordError(
+          "Please enter new password"
+        );
         return;
       }
 
-      if (newPassword.length < 6) {
-        alert(
-          "Password must contain at least 6 characters"
+      if (newPassword.length < 8) {
+        setNewPasswordError(
+          "Password must contain at least 8 characters"
         );
         return;
       }
 
       if (!confirmPassword.trim()) {
-        alert("Please confirm password");
+        setConfirmPasswordError(
+          "Please confirm password"
+        );
         return;
       }
 
       if (newPassword !== confirmPassword) {
-        alert("Passwords do not match");
+        setConfirmPasswordError(
+          "Passwords do not match"
+        );
         return;
       }
 
       setLoading(true);
 
-      const response = await resetPassword({
-        phone,
-        otp,
-        newPassword,
-        confirmPassword,
-      });
+      const response: any =
+        await resetPassword({
+          phone,
+          otp,
+          newPassword,
+          confirmPassword,
+        });
 
-      localStorage.removeItem("resetPhone");
-
-      alert(
-        response?.message ||
-          "Password reset successful"
+      localStorage.removeItem(
+        "resetPhone"
       );
 
       setScreen("email");
     } catch (error: any) {
-      console.error(error);
-
-      alert(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Password reset failed"
+      console.error(
+        "Reset Password Error:",
+        error
       );
+
+      const status =
+        error?.response?.status;
+
+      const message =
+        error?.response?.data?.message;
+
+      switch (status) {
+        case 400:
+          setServerError(
+            message ||
+              "Please check the entered details."
+          );
+          break;
+
+        case 401:
+          setServerError(
+            message ||
+              "Invalid or expired OTP."
+          );
+          break;
+
+        case 404:
+          setServerError(
+            message ||
+              "User or reset session not found."
+          );
+          break;
+
+        case 429:
+          setServerError(
+            "Too many attempts. Please try again later."
+          );
+          break;
+
+        case 500:
+          setServerError(
+            "Server error. Please try again later."
+          );
+          break;
+
+        default:
+          if (!navigator.onLine) {
+            setServerError(
+              "No internet connection."
+            );
+          } else {
+            setServerError(
+              message ||
+                "Password reset failed."
+            );
+          }
+      }
     } finally {
       setLoading(false);
     }
@@ -110,6 +185,13 @@ export default function ResetPassword({
 
   return (
     <div className="space-y-4">
+      {/* SERVER ERROR */}
+      {serverError && (
+        <div className="bg-red-50 border border-red-200 text-red-600 text-sm p-3 rounded-lg">
+          {serverError}
+        </div>
+      )}
+
       {/* PHONE */}
       <input
         type="text"
@@ -119,88 +201,135 @@ export default function ResetPassword({
       />
 
       {/* OTP */}
-      <input
-        type="text"
-        placeholder="Enter OTP"
-        value={otp}
-        maxLength={6}
-        onChange={(e) =>
-          setOtp(
-            e.target.value.replace(/\D/g, "")
-          )
-        }
-        onKeyDown={handleKeyDown}
-        className="w-full p-2 text-[14px] rounded-lg bg-gray-100 outline-none"
-      />
-
-      {/* NEW PASSWORD */}
-      <div className="relative">
+      <div>
         <input
-          type={
-            showNewPassword
-              ? "text"
-              : "password"
-          }
-          placeholder="New Password"
-          value={newPassword}
-          onChange={(e) =>
-            setNewPassword(e.target.value)
-          }
+          type="text"
+          placeholder="Enter OTP"
+          value={otp}
+          maxLength={6}
+          onChange={(e) => {
+            setOtp(
+              e.target.value.replace(
+                /\D/g,
+                ""
+              )
+            );
+            setOtpError("");
+            setServerError("");
+          }}
           onKeyDown={handleKeyDown}
-          className="w-full p-2 pr-10 text-[14px] rounded-lg bg-gray-100 outline-none"
+          className={`w-full p-2 text-[14px] rounded-lg outline-none ${
+            otpError
+              ? "bg-red-50 border border-red-500"
+              : "bg-gray-100"
+          }`}
         />
 
-        <button
-          type="button"
-          onClick={() =>
-            setShowNewPassword(
-              !showNewPassword
-            )
-          }
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
-        >
-          {showNewPassword ? (
-            <EyeOff size={18} />
-          ) : (
-            <Eye size={18} />
-          )}
-        </button>
+        {otpError && (
+          <p className="text-red-500 text-xs mt-1">
+            {otpError}
+          </p>
+        )}
+      </div>
+
+      {/* NEW PASSWORD */}
+      <div>
+        <div className="relative">
+          <input
+            type={
+              showNewPassword
+                ? "text"
+                : "password"
+            }
+            placeholder="New Password"
+            value={newPassword}
+            onChange={(e) => {
+              setNewPassword(
+                e.target.value
+              );
+              setNewPasswordError("");
+              setServerError("");
+            }}
+            onKeyDown={handleKeyDown}
+            className={`w-full p-2 pr-10 text-[14px] rounded-lg outline-none ${
+              newPasswordError
+                ? "bg-red-50 border border-red-500"
+                : "bg-gray-100"
+            }`}
+          />
+
+          <button
+            type="button"
+            onClick={() =>
+              setShowNewPassword(
+                !showNewPassword
+              )
+            }
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+          >
+            {showNewPassword ? (
+              <EyeOff size={18} />
+            ) : (
+              <Eye size={18} />
+            )}
+          </button>
+        </div>
+
+        {newPasswordError && (
+          <p className="text-red-500 text-xs mt-1">
+            {newPasswordError}
+          </p>
+        )}
       </div>
 
       {/* CONFIRM PASSWORD */}
-      <div className="relative">
-        <input
-          type={
-            showConfirmPassword
-              ? "text"
-              : "password"
-          }
-          placeholder="Confirm Password"
-          value={confirmPassword}
-          onChange={(e) =>
-            setConfirmPassword(
-              e.target.value
-            )
-          }
-          onKeyDown={handleKeyDown}
-          className="w-full p-2 pr-10 text-[14px] rounded-lg bg-gray-100 outline-none"
-        />
+      <div>
+        <div className="relative">
+          <input
+            type={
+              showConfirmPassword
+                ? "text"
+                : "password"
+            }
+            placeholder="Confirm Password"
+            value={confirmPassword}
+            onChange={(e) => {
+              setConfirmPassword(
+                e.target.value
+              );
+              setConfirmPasswordError("");
+              setServerError("");
+            }}
+            onKeyDown={handleKeyDown}
+            className={`w-full p-2 pr-10 text-[14px] rounded-lg outline-none ${
+              confirmPasswordError
+                ? "bg-red-50 border border-red-500"
+                : "bg-gray-100"
+            }`}
+          />
 
-        <button
-          type="button"
-          onClick={() =>
-            setShowConfirmPassword(
-              !showConfirmPassword
-            )
-          }
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
-        >
-          {showConfirmPassword ? (
-            <EyeOff size={18} />
-          ) : (
-            <Eye size={18} />
-          )}
-        </button>
+          <button
+            type="button"
+            onClick={() =>
+              setShowConfirmPassword(
+                !showConfirmPassword
+              )
+            }
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+          >
+            {showConfirmPassword ? (
+              <EyeOff size={18} />
+            ) : (
+              <Eye size={18} />
+            )}
+          </button>
+        </div>
+
+        {confirmPasswordError && (
+          <p className="text-red-500 text-xs mt-1">
+            {confirmPasswordError}
+          </p>
+        )}
       </div>
 
       {/* RESET BUTTON */}

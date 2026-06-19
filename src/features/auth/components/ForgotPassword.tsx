@@ -9,15 +9,26 @@ export default function ForgotPassword({
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const [phoneError, setPhoneError] =
+    useState("");
+
+  const [serverError, setServerError] =
+    useState("");
+
   const sendOtp = async () => {
     try {
+      setPhoneError("");
+      setServerError("");
+
       if (!phone.trim()) {
-        alert("Please enter phone number");
+        setPhoneError(
+          "Please enter phone number"
+        );
         return;
       }
 
       if (!/^\d{10}$/.test(phone)) {
-        alert(
+        setPhoneError(
           "Please enter a valid 10 digit phone number"
         );
         return;
@@ -25,8 +36,10 @@ export default function ForgotPassword({
 
       setLoading(true);
 
-      const response =
-        await forgotPasswordRequest(phone);
+      const response: any =
+        await forgotPasswordRequest(
+          phone.trim()
+        );
 
       localStorage.setItem(
         "resetPhone",
@@ -38,20 +51,58 @@ export default function ForgotPassword({
         response?.requestId || ""
       );
 
-      alert(
-        response?.message ||
-          "OTP sent successfully"
-      );
-
       setScreen("resetPassword");
     } catch (error: any) {
-      console.error(error);
-
-      alert(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to send OTP"
+      console.error(
+        "Forgot Password Error:",
+        error
       );
+
+      const status =
+        error?.response?.status;
+
+      const message =
+        error?.response?.data?.message;
+
+      switch (status) {
+        case 400:
+          setServerError(
+            message ||
+              "Please enter a valid phone number."
+          );
+          break;
+
+        case 404:
+          setServerError(
+            message ||
+              "No account found with this phone number."
+          );
+          break;
+
+        case 429:
+          setServerError(
+            "Too many OTP requests. Please try again later."
+          );
+          break;
+
+        case 500:
+          setServerError(
+            "Server error. Please try again later."
+          );
+          break;
+
+        default:
+          if (!navigator.onLine) {
+            setServerError(
+              "No internet connection."
+            );
+          } else {
+            setServerError(
+              message ||
+                "Failed to send OTP."
+            );
+          }
+      }
     } finally {
       setLoading(false);
     }
@@ -67,21 +118,48 @@ export default function ForgotPassword({
 
   return (
     <div className="space-y-4">
+      {serverError && (
+        <div className="bg-red-50 border border-red-200 text-red-600 text-sm p-3 rounded-lg">
+          {serverError}
+        </div>
+      )}
+
       <p className="text-sm text-gray-600">
         Enter your registered phone number
         to receive a password reset OTP.
       </p>
 
-      <input
-        type="tel"
-        placeholder="Enter phone number"
-        value={phone}
-        onChange={(e) =>
-          setPhone(e.target.value)
-        }
-        onKeyDown={handleKeyDown}
-        className="w-full p-3 rounded-lg bg-gray-100 outline-none"
-      />
+      <div>
+        <input
+          type="tel"
+          placeholder="Enter phone number"
+          value={phone}
+          maxLength={10}
+          onChange={(e) => {
+            const value =
+              e.target.value.replace(
+                /\D/g,
+                ""
+              );
+
+            setPhone(value);
+            setPhoneError("");
+            setServerError("");
+          }}
+          onKeyDown={handleKeyDown}
+          className={`w-full p-3 rounded-lg outline-none ${
+            phoneError
+              ? "bg-red-50 border border-red-500"
+              : "bg-gray-100"
+          }`}
+        />
+
+        {phoneError && (
+          <p className="text-red-500 text-xs mt-1">
+            {phoneError}
+          </p>
+        )}
+      </div>
 
       <button
         onClick={sendOtp}

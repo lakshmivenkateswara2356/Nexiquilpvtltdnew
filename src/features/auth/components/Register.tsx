@@ -24,47 +24,105 @@ export default function Register({
   const [showConfirmPassword, setShowConfirmPassword] =
     useState(false);
 
+  // Validation Errors
+  const [firstNameError, setFirstNameError] =
+    useState("");
+
+  const [lastNameError, setLastNameError] =
+    useState("");
+
+  const [phoneError, setPhoneError] =
+    useState("");
+
+  const [emailError, setEmailError] =
+    useState("");
+
+  const [passwordError, setPasswordError] =
+    useState("");
+
+  const [
+    confirmPasswordError,
+    setConfirmPasswordError,
+  ] = useState("");
+
+  const [serverError, setServerError] =
+    useState("");
+
   const register = async () => {
     try {
-      if (
-        !firstName.trim() ||
-        !lastName.trim() ||
-        !phone.trim() ||
-        !password.trim() ||
-        !confirmPassword.trim()
-      ) {
-        alert("Please fill all required fields");
-        return;
+      setFirstNameError("");
+      setLastNameError("");
+      setPhoneError("");
+      setEmailError("");
+      setPasswordError("");
+      setConfirmPasswordError("");
+      setServerError("");
+
+      let isValid = true;
+
+      if (!firstName.trim()) {
+        setFirstNameError(
+          "Please enter first name"
+        );
+        isValid = false;
       }
 
-      if (!/^\d{10}$/.test(phone)) {
-        alert(
+      if (!lastName.trim()) {
+        setLastNameError(
+          "Please enter last name"
+        );
+        isValid = false;
+      }
+
+      if (!phone.trim()) {
+        setPhoneError(
+          "Please enter phone number"
+        );
+        isValid = false;
+      } else if (!/^\d{10}$/.test(phone)) {
+        setPhoneError(
           "Please enter a valid 10 digit phone number"
         );
-        return;
+        isValid = false;
       }
 
       if (
         email &&
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
       ) {
-        alert("Please enter a valid email");
-        return;
+        setEmailError(
+          "Please enter a valid email address"
+        );
+        isValid = false;
       }
 
-      if (password.length < 6) {
-        alert(
+      if (!password.trim()) {
+        setPasswordError(
+          "Please enter password"
+        );
+        isValid = false;
+      } else if (password.length < 6) {
+        setPasswordError(
           "Password must contain at least 6 characters"
         );
-        return;
+        isValid = false;
       }
 
-      if (password !== confirmPassword) {
-        alert(
-          "Password and Confirm Password do not match"
+      if (!confirmPassword.trim()) {
+        setConfirmPasswordError(
+          "Please confirm your password"
         );
-        return;
+        isValid = false;
+      } else if (
+        password !== confirmPassword
+      ) {
+        setConfirmPasswordError(
+          "Passwords do not match"
+        );
+        isValid = false;
       }
+
+      if (!isValid) return;
 
       setLoading(true);
 
@@ -107,23 +165,77 @@ export default function Register({
         );
       }
 
-      alert(
-        response?.message ||
-          "OTP sent successfully"
-      );
-
       setScreen("signupOtp");
-    } catch (error: any) {
-      console.error(error);
+   } catch (error: any) {
+  console.error("Registration Error:", error);
 
-      alert(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Registration failed"
+  const status = error?.response?.status;
+  const message =
+    error?.response?.data?.message;
+
+  switch (status) {
+    case 400:
+      setServerError(
+        message ||
+          "Please check the entered details."
       );
-    } finally {
-      setLoading(false);
-    }
+      break;
+
+    case 401:
+      setServerError(
+        message ||
+          "Unauthorized request."
+      );
+      break;
+
+    case 409:
+      if (
+        message?.toLowerCase().includes("email")
+      ) {
+        setEmailError(
+          "An account already exists with this email."
+        );
+      } else if (
+        message?.toLowerCase().includes("phone")
+      ) {
+        setPhoneError(
+          "An account already exists with this phone number."
+        );
+      } else {
+        setServerError(
+          message ||
+            "Account already exists."
+        );
+      }
+      break;
+
+    case 429:
+      setServerError(
+        "Too many registration attempts. Please try again later."
+      );
+      break;
+
+    case 500:
+      setServerError(
+        "Server error. Please try again later."
+      );
+      break;
+
+    default:
+      if (!navigator.onLine) {
+        setServerError(
+          "No internet connection."
+        );
+      } else {
+        setServerError(
+          message ||
+            "Registration failed."
+        );
+      }
+  }
+} finally {
+  setLoading(false);
+}
   };
 
   const handleKeyDown = (
@@ -135,124 +247,210 @@ export default function Register({
   };
 
   return (
-    <div className="space-y-2">
+    
+    <div className="space-y-3 ">
+      {/* SERVER ERROR */}
+      {serverError && (
+        <div className="bg-red-50 border border-red-200 text-red-600 text-sm p-3 rounded-lg ">
+          {serverError}
+        </div>
+      )}
+
       {/* FIRST NAME */}
-      <input
-        placeholder="First Name"
-        className="w-full p-2 rounded-lg bg-gray-100 text-[14px] outline-none"
-        value={firstName}
-        onChange={(e) =>
-          setFirstName(e.target.value)
-        }
-        onKeyDown={handleKeyDown}
-      />
-
-      {/* LAST NAME */}
-      <input
-        placeholder="Last Name"
-        className="w-full p-2 rounded-lg bg-gray-100 text-[14px] outline-none"
-        value={lastName}
-        onChange={(e) =>
-          setLastName(e.target.value)
-        }
-        onKeyDown={handleKeyDown}
-      />
-
-      {/* PHONE */}
-      <input
-        type="tel"
-        placeholder="Phone Number"
-        className="w-full p-2 rounded-lg bg-gray-100 text-[14px] outline-none"
-        value={phone}
-        maxLength={10}
-        onChange={(e) =>
-          setPhone(
-            e.target.value.replace(/\D/g, "")
-          )
-        }
-        onKeyDown={handleKeyDown}
-      />
-
-      {/* EMAIL */}
-      <input
-        type="email"
-        placeholder="Email (Optional)"
-        className="w-full p-2 rounded-lg bg-gray-100 text-[14px] outline-none"
-        value={email}
-        onChange={(e) =>
-          setEmail(e.target.value)
-        }
-        onKeyDown={handleKeyDown}
-      />
-
-      {/* PASSWORD */}
-      <div className="relative">
+      <div >
         <input
-          type={
-            showPassword
-              ? "text"
-              : "password"
-          }
-          placeholder="Password"
-          className="w-full p-2 pr-10 rounded-lg bg-gray-100 text-[14px] outline-none"
-          value={password}
-          onChange={(e) =>
-            setPassword(e.target.value)
-          }
+          placeholder="First Name"
+          className={`w-full p-2 rounded-lg text-[14px] outline-none ${
+            firstNameError
+              ? "bg-red-50 border border-red-500"
+              : "bg-gray-100"
+          }`}
+          value={firstName}
+          onChange={(e) => {
+            setFirstName(e.target.value);
+            setFirstNameError("");
+          }}
           onKeyDown={handleKeyDown}
         />
 
-        <button
-          type="button"
-          onClick={() =>
-            setShowPassword(
-              !showPassword
-            )
-          }
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
-        >
-          {showPassword ? (
-            <EyeOff size={18} />
-          ) : (
-            <Eye size={18} />
-          )}
-        </button>
+        {firstNameError && (
+          <p className="text-red-500 text-xs mt-1">
+            {firstNameError}
+          </p>
+        )}
+      </div>
+
+      {/* LAST NAME */}
+      <div>
+        <input
+          placeholder="Last Name"
+          className={`w-full p-2 rounded-lg text-[14px] outline-none ${
+            lastNameError
+              ? "bg-red-50 border border-red-500"
+              : "bg-gray-100"
+          }`}
+          value={lastName}
+          onChange={(e) => {
+            setLastName(e.target.value);
+            setLastNameError("");
+          }}
+          onKeyDown={handleKeyDown}
+        />
+
+        {lastNameError && (
+          <p className="text-red-500 text-xs mt-1">
+            {lastNameError}
+          </p>
+        )}
+      </div>
+
+      {/* PHONE */}
+      <div>
+        <input
+          type="tel"
+          placeholder="Phone Number"
+          maxLength={10}
+          className={`w-full p-2 rounded-lg text-[14px] outline-none ${
+            phoneError
+              ? "bg-red-50 border border-red-500"
+              : "bg-gray-100"
+          }`}
+          value={phone}
+          onChange={(e) => {
+            setPhone(
+              e.target.value.replace(/\D/g, "")
+            );
+            setPhoneError("");
+          }}
+          onKeyDown={handleKeyDown}
+        />
+
+        {phoneError && (
+          <p className="text-red-500 text-xs mt-1">
+            {phoneError}
+          </p>
+        )}
+      </div>
+
+      {/* EMAIL */}
+      <div>
+        <input
+          type="email"
+          placeholder="Email (Optional)"
+          className={`w-full p-2 rounded-lg text-[14px] outline-none ${
+            emailError
+              ? "bg-red-50 border border-red-500"
+              : "bg-gray-100"
+          }`}
+          value={email}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            setEmailError("");
+          }}
+          onKeyDown={handleKeyDown}
+        />
+
+        {emailError && (
+          <p className="text-red-500 text-xs mt-1">
+            {emailError}
+          </p>
+        )}
+      </div>
+
+      {/* PASSWORD */}
+      <div>
+        <div className="relative">
+          <input
+            type={
+              showPassword
+                ? "text"
+                : "password"
+            }
+            placeholder="Password"
+            className={`w-full p-2 pr-10 rounded-lg text-[14px] outline-none ${
+              passwordError
+                ? "bg-red-50 border border-red-500"
+                : "bg-gray-100"
+            }`}
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setPasswordError("");
+            }}
+            onKeyDown={handleKeyDown}
+          />
+
+          <button
+            type="button"
+            onClick={() =>
+              setShowPassword(
+                !showPassword
+              )
+            }
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+          >
+            {showPassword ? (
+              <EyeOff size={18} />
+            ) : (
+              <Eye size={18} />
+            )}
+          </button>
+        </div>
+
+        {passwordError && (
+          <p className="text-red-500 text-xs mt-1">
+            {passwordError}
+          </p>
+        )}
       </div>
 
       {/* CONFIRM PASSWORD */}
-      <div className="relative">
-        <input
-          type={
-            showConfirmPassword
-              ? "text"
-              : "password"
-          }
-          placeholder="Confirm Password"
-          className="w-full p-2 pr-10 rounded-lg bg-gray-100 text-[14px] outline-none"
-          value={confirmPassword}
-          onChange={(e) =>
-            setConfirmPassword(
-              e.target.value
-            )
-          }
-          onKeyDown={handleKeyDown}
-        />
+      <div>
+        <div className="relative">
+          <input
+            type={
+              showConfirmPassword
+                ? "text"
+                : "password"
+            }
+            placeholder="Confirm Password"
+            className={`w-full p-2 pr-10 rounded-lg text-[14px] outline-none ${
+              confirmPasswordError
+                ? "bg-red-50 border border-red-500"
+                : "bg-gray-100"
+            }`}
+            value={confirmPassword}
+            onChange={(e) => {
+              setConfirmPassword(
+                e.target.value
+              );
+              setConfirmPasswordError("");
+            }}
+            onKeyDown={handleKeyDown}
+          />
 
-        <button
-          type="button"
-          onClick={() =>
-            setShowConfirmPassword(
-              !showConfirmPassword
-            )
-          }
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
-        >
-          {showConfirmPassword ? (
-            <EyeOff size={18} />
-          ) : (
-            <Eye size={18} />
-          )}
-        </button>
+          <button
+            type="button"
+            onClick={() =>
+              setShowConfirmPassword(
+                !showConfirmPassword
+              )
+            }
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+          >
+            {showConfirmPassword ? (
+              <EyeOff size={18} />
+            ) : (
+              <Eye size={18} />
+            )}
+          </button>
+        </div>
+
+        {confirmPasswordError && (
+          <p className="text-red-500 text-xs mt-1">
+            {confirmPasswordError}
+          </p>
+        )}
       </div>
 
       {/* SIGN UP BUTTON */}

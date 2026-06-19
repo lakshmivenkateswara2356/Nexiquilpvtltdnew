@@ -8,22 +8,40 @@ export default function OtpVerify() {
   const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const [otpError, setOtpError] =
+    useState("");
+
+  const [serverError, setServerError] =
+    useState("");
+
   const navigate = useNavigate();
 
   const { login } = useAuth();
 
   const handleVerifyOtp = async () => {
     try {
+      setOtpError("");
+      setServerError("");
+
       const phone =
         localStorage.getItem("phone") || "";
 
       if (!phone) {
-        alert("Phone number not found");
+        setServerError(
+          "Phone number not found. Please login again."
+        );
         return;
       }
 
       if (!otp.trim()) {
-        alert("Please enter OTP");
+        setOtpError("Please enter OTP");
+        return;
+      }
+
+      if (!/^\d{4,6}$/.test(otp)) {
+        setOtpError(
+          "Please enter a valid OTP"
+        );
         return;
       }
 
@@ -41,17 +59,72 @@ export default function OtpVerify() {
 
       localStorage.removeItem("phone");
 
-      alert("Login Successful");
-
-      navigate("/dashboard");
+      navigate("/appointments");
     } catch (error: any) {
-      console.error(error);
-
-      alert(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Invalid or Expired OTP"
+      console.error(
+        "OTP Verification Error:",
+        error
       );
+
+      const status =
+        error?.response?.status;
+
+      const message =
+        error?.response?.data?.message;
+
+      switch (status) {
+        case 400:
+          setServerError(
+            message ||
+              "Please enter a valid OTP."
+          );
+          break;
+
+        case 401:
+          setServerError(
+            message ||
+              "Invalid or expired OTP."
+          );
+          break;
+
+        case 403:
+          setServerError(
+            message ||
+              "Maximum OTP attempts exceeded."
+          );
+          break;
+
+        case 404:
+          setServerError(
+            message ||
+              "OTP session not found."
+          );
+          break;
+
+        case 429:
+          setServerError(
+            "Too many OTP verification attempts. Please try again later."
+          );
+          break;
+
+        case 500:
+          setServerError(
+            "Server error. Please try again later."
+          );
+          break;
+
+        default:
+          if (!navigator.onLine) {
+            setServerError(
+              "No internet connection."
+            );
+          } else {
+            setServerError(
+              message ||
+                "OTP verification failed."
+            );
+          }
+      }
     } finally {
       setLoading(false);
     }
@@ -67,26 +140,55 @@ export default function OtpVerify() {
 
   return (
     <div className="space-y-4">
+      {/* SERVER ERROR */}
+      {serverError && (
+        <div className="bg-red-50 border border-red-200 text-red-600 text-sm p-3 rounded-lg">
+          {serverError}
+        </div>
+      )}
+
       <p className="text-gray-600">
         Enter the OTP sent to your phone
       </p>
 
-      <input
-        type="text"
-        value={otp}
-        maxLength={6}
-        onChange={(e) =>
-          setOtp(e.target.value)
-        }
-        onKeyDown={handleKeyDown}
-        placeholder="Enter OTP"
-        className="w-full p-3 rounded-lg bg-gray-100 outline-none"
-      />
+      {/* OTP INPUT */}
+      <div>
+        <input
+          type="text"
+          value={otp}
+          maxLength={6}
+          onChange={(e) => {
+            const value =
+              e.target.value.replace(
+                /\D/g,
+                ""
+              );
 
+            setOtp(value);
+            setOtpError("");
+            setServerError("");
+          }}
+          onKeyDown={handleKeyDown}
+          placeholder="Enter OTP"
+          className={`w-full p-3 rounded-lg outline-none ${
+            otpError
+              ? "bg-red-50 border border-red-500"
+              : "bg-gray-100"
+          }`}
+        />
+
+        {otpError && (
+          <p className="text-red-500 text-xs mt-1">
+            {otpError}
+          </p>
+        )}
+      </div>
+
+      {/* VERIFY BUTTON */}
       <button
         onClick={handleVerifyOtp}
         disabled={loading}
-        className="w-full bg-[#2D9CDB] text-white py-3 rounded-lg disabled:opacity-50"
+        className="w-full bg-[#2D9CDB] text-white py-3 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {loading
           ? "Verifying..."

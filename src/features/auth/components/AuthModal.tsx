@@ -54,7 +54,7 @@ export default function AuthModal({
         <div className="w-1/2"></div>
 
         {/* RIGHT PANEL */}
-        <div className="w-1/2 flex items-center h-full justify-center">
+        <div className="w-1/2 flex items-center h-full justify-center ">
           <div className="relative h-full rounded-3xl backdrop-blur-3xl border border-white/30 shadow-xl p-[59px] w-full">
             {/* CLOSE */}
             <button
@@ -79,7 +79,7 @@ export default function AuthModal({
             </h2>
 
             {/* SCREENS */}
-            <div>
+            <div className="">
               {screen === "phone" && (
                 <PhoneLogin
                   setScreen={setScreen}
