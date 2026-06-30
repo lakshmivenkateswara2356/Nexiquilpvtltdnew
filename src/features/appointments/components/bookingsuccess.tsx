@@ -35,6 +35,19 @@ export default function BookingPanel({
     });
   };
 
+  const formatTime = (dateString: string) => {
+  if (!dateString) return "";
+
+  return new Date(dateString).toLocaleTimeString(
+    "en-IN",
+    {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    }
+  );
+};
+
   /* ================= CONFIRM ================= */
 
   const handleConfirm = () => {
@@ -59,17 +72,24 @@ export default function BookingPanel({
       },
     };
 
+    console.log("Checkout Payload", payload);
+
     navigate("/Payment-details", {
       state: payload,
     });
   };
 
   /* ================= ENABLE BUTTON ================= */
+  console.log("selectedDate =", selectedDate);
+console.log("selectedSlot =", selectedSlot);
+console.log("selectedPlan =", selectedPlan);
 
   const isReady =
     selectedDate &&
     selectedSlot &&
     selectedPlan; // ✅ FIX: service removed
+
+    
 
   return (
     <div
@@ -188,12 +208,21 @@ export default function BookingPanel({
               Initial Strategy Call
             </p>
 
-            <p className="text-[15px] font-bold text-[#111827] mt-2 leading-none">
-              {selectedSlot?.startTime && selectedSlot?.endTime
-                ? `${selectedSlot.startTime} - ${selectedSlot.endTime}`
-                : "Select Time Slot"}{" "}
-              (60 min)
-            </p>
+           <p className="text-[15px] font-bold text-[#111827] mt-2">
+  {selectedSlot?.startTime && selectedSlot?.endTime
+    ? `${formatTime(
+        selectedSlot.startTime
+      )} - ${formatTime(
+        selectedSlot.endTime
+      )}`
+    : "Select Time Slot"}
+
+  {selectedPlan?.durationMinutes && (
+    <span className="ml-2 text-gray-500">
+      ({selectedPlan.durationMinutes} min)
+    </span>
+  )}
+</p>
           </div>
         </div>
 

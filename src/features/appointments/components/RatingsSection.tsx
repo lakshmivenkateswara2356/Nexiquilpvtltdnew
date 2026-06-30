@@ -142,7 +142,7 @@ export default function RatingsSection() {
   }
 
   return (
-    <div className="bg-white px-0 sm:px-6 py-1 sm:py-16">
+    <div className="bg-white px-9 sm:px-6 py-1 sm:py-16">
       <div className="w-full sm:w-[90%] lg:w-[90%] mx-auto">
          <h2 className="text-[30px] sm:text-2xl font-semibold text-gray-800">
             Rating & Reviews

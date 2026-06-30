@@ -275,7 +275,7 @@ export default function YouMayAlsoLike({
   data = services,
 }) {
   return (
-    <section className="px-[50px] py-16 bg-white">
+    <section className="px-[8px] py-16 bg-white">
       {/* Header */}
 
       <div className="text-center max-w-xl mx-auto mb-10">

@@ -14,15 +14,28 @@ import {
 } from "react";
 
 /* ================= BACKEND DATA ================= */
+import {
+  getCalendarAvailability,
+  getDayAvailability,
+} from "../../../core/api/availabilityApi";
 
-import { calendarApiResponse } from "../../../core/api/calendarApi";
 
 export default function Calendar({
+  serviceId,
+  pricingOptionId,
   selectedDate,
   setSelectedDate,
   selectedSlot,
   setSelectedSlot,
 }: any) {
+
+  useEffect(() => {
+  console.log("SERVICE ID =", serviceId);
+  console.log(
+    "PRICING OPTION ID =",
+    pricingOptionId
+  );
+}, [serviceId, pricingOptionId]);
 
   /* ================= DATE HELPERS ================= */
 
@@ -36,7 +49,53 @@ export default function Calendar({
   const today =
     getLocalDate(new Date());
 
+
+    const formatDateKey = (
+  date: Date
+) => {
+
+  
+  const yyyy =
+    date.getFullYear();
+
+  const mm = String(
+    date.getMonth() + 1
+  ).padStart(2, "0");
+
+  const dd = String(
+    date.getDate()
+  ).padStart(2, "0");
+
+  return `${yyyy}-${mm}-${dd}`;
+};
+
+
+const formatTime = (
+  dateString: string
+) => {
+  return new Date(
+    dateString
+  ).toLocaleTimeString(
+    "en-IN",
+    {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    }
+  );
+};
   /* ================= STATES ================= */
+
+
+  const [calendarData, setCalendarData] = useState<any[]>([]);
+
+const [dayAvailability, setDayAvailability] =
+  useState<any>(null);
+
+  
+
+const [loading, setLoading] =
+  useState(false);
 
   const [viewMode, setViewMode] =
     useState<"month" | "week">("month");
@@ -57,44 +116,153 @@ export default function Calendar({
 
   /* ================= BACKEND DATA ================= */
 
-  const availabilityData =
-    calendarApiResponse?.availability || [];
+
+  
 
   /* ================= FORMAT DATE ================= */
 
-  const formatDateKey = (date: Date) => {
 
-    const d = getLocalDate(date);
+ const fetchCalendar = async () => {
+  try {
+    setLoading(true);
 
-    const yyyy = d.getFullYear();
+    const fromDate = formatDateKey(
+      new Date(
+        currentMonth.getFullYear(),
+        currentMonth.getMonth(),
+        1
+      )
+    );
 
-    const mm = String(
-      d.getMonth() + 1
-    ).padStart(2, "0");
+    const [todayAvailability, setTodayAvailability] =
+  useState<any>(null);
 
-    const dd = String(
-      d.getDate()
-    ).padStart(2, "0");
+  const fetchTodaySlots = async () => {
+  const response =
+    await getDayAvailability(
+      serviceId,
+      pricingOptionId,
+      formatDateKey(today)
+    );
 
-    return `${yyyy}-${mm}-${dd}`;
+  setTodayAvailability(response);
+};
 
-  };
+useEffect(() => {
+  if (
+    !serviceId ||
+    !pricingOptionId
+  )
+    return;
+
+  fetchTodaySlots();
+}, [
+  serviceId,
+  pricingOptionId
+]);
+
+    const toDate = formatDateKey(
+      new Date(
+        currentMonth.getFullYear(),
+        currentMonth.getMonth() + 1,
+        0
+      )
+    );
+
+    const response =
+      await getCalendarAvailability(
+        serviceId,
+        pricingOptionId,
+        fromDate,
+        toDate
+      );
+
+      console.log(
+  "CALENDAR RESPONSE =",
+  response
+);
+
+    setCalendarData(
+      response.dates || []
+    );
+  } catch (error) {
+    console.error(
+      "Calendar Error",
+      error
+    );
+  } finally {
+    setLoading(false);
+  }
+};
+
+const fetchSlots = async (
+  date: Date
+) => {
+  try {
+    const response =
+      await getDayAvailability(
+        serviceId,
+        pricingOptionId,
+        formatDateKey(date)
+      );
+
+      console.log(
+  "SLOTS RESPONSE =",
+  response
+);
+
+    setDayAvailability(response);
+  } catch (error) {
+    console.error(
+      "Slot Error",
+      error
+    );
+  }
+};
+
+useEffect(() => {
+  if (
+    !serviceId ||
+    !pricingOptionId
+  )
+    return;
+
+  fetchCalendar();
+}, [
+  currentMonth,
+  serviceId,
+  pricingOptionId,
+]);
 
   /* ================= FIND DATE DATA ================= */
 
-  const getDateData = (
-    date: Date
-  ) => {
+ const getDateData = (
+  date: Date
+) => {
+  const key =
+    formatDateKey(date);
 
-    const key =
-      formatDateKey(date);
+  return calendarData.find(
+    (item: any) =>
+      item.date === key
+  );
+};
 
-    return availabilityData.find(
-      (item: any) =>
-        item.date === key
-    );
 
-  };
+useEffect(() => {
+  if (
+    !selectedDate ||
+    !serviceId ||
+    !pricingOptionId
+  )
+    return;
+
+  fetchSlots(selectedDate);
+}, [
+  selectedDate,
+  serviceId,
+  pricingOptionId,
+]);
 
   /* ================= TODAY DATA ================= */
 
@@ -102,9 +270,22 @@ export default function Calendar({
     getDateData(today);
 
   const todayAvailableSlots =
-    todayData?.slots?.filter(
-      (slot: any) => !slot.isBooked
-    ) || [];
+  dayAvailability?.slots?.filter(
+    (slot: any) => !slot.isBooked
+  ) || [];
+
+  useEffect(() => {
+  if (
+    !serviceId ||
+    !pricingOptionId
+  )
+    return;
+
+  fetchSlots(today);
+}, [
+  serviceId,
+  pricingOptionId
+]);
 
   /* ================= MONTH HELPERS ================= */
 
@@ -205,7 +386,7 @@ export default function Calendar({
       : null;
 
   const availableSlots =
-    selectedDateData?.slots || [];
+  dayAvailability?.slots || [];
 
   /* ================= RESET SLOT ================= */
 
@@ -218,53 +399,32 @@ export default function Calendar({
   /* ================= DATE STATUS ================= */
 
   const getDateStatus = (
-    date: Date
-  ) => {
+  date: Date
+) => {
 
-    const data =
-      getDateData(date);
+  const data =
+    getDateData(date);
 
-    /* NO DATA = AVAILABLE */
-
-    if (!data) {
-
-      return "available";
-
-    }
-
-    /* DOCTOR UNAVAILABLE */
-
-    if (!data.isAvailable) {
-
-      return "unavailable";
-
-    }
-
-    /* FULLY BOOKED */
-
-    const totalSlots =
-      data.slots.length;
-
-    const bookedSlots =
-      data.slots.filter(
-        (slot: any) =>
-          slot.isBooked
-      ).length;
-
-    if (
-      totalSlots > 0 &&
-      bookedSlots === totalSlots
-    ) {
-
-      return "fully-booked";
-
-    }
-
-    /* AVAILABLE */
-
+  if (!data) {
     return "available";
+  }
 
-  };
+  if (
+    data.status ===
+    "UNAVAILABLE"
+  ) {
+    return "unavailable";
+  }
+
+  if (
+    data.status ===
+    "FULLY_BOOKED"
+  ) {
+    return "fully-booked";
+  }
+
+  return "available";
+};
 
   /* ================= DATE STYLES ================= */
 
@@ -538,19 +698,19 @@ export default function Calendar({
 
             const isSelected =
               selectedSlot?.slotId ===
-              slot.slotId;
+              slot.slotIdentifier;
 
             return (
 
               <button
                 type="button"
-                key={slot.slotId}
+                key={slot.slotIdentifier}
                 onClick={() => {
 
                   setSelectedDate(today);
 
                   const safeSlot = {
-                    slotId: slot.slotId,
+                    slotId: slot.slotIdentifier,
                     startTime: slot.startTime,
                     endTime: slot.endTime,
                     meetingType: slot.meetingType,
@@ -606,7 +766,9 @@ export default function Calendar({
                   `}
                 >
 
-                   {slot.startTime} - {slot.endTime}
+                    {formatTime(slot.startTime)}
+  {" - "}
+  {formatTime(slot.endTime)}
 
                 </span>
 
@@ -975,9 +1137,12 @@ export default function Calendar({
 
               <div
                 className="
-                  flex
-                  flex-col
-                  gap-3
+                     flex
+    flex-col
+    gap-3
+    h-[220px]
+    overflow-y-auto
+    pr-2
                 "
               >
 
@@ -1010,13 +1175,13 @@ export default function Calendar({
 
                     const isSelected =
                       selectedSlot?.slotId ===
-                      slot.slotId;
+                      slot.slotIdentifier;
 
                     return (
-
+                      
                       <button
                         type="button"
-                        key={slot.slotId}
+                        key={slot.slotIdentifier}
                         disabled={
                           slot.isBooked
                         }
@@ -1026,8 +1191,10 @@ export default function Calendar({
 
                           if (!slot || slot.isBooked) return;
 
+                          console.log("SLOT =", slot);
+
                           const safeSlot = {
-                            slotId: slot.slotId,
+                            slotId: slot.slotIdentifier,
                             startTime: slot.startTime,
                             endTime: slot.endTime,
                             meetingType: slot.meetingType,
@@ -1059,18 +1226,22 @@ export default function Calendar({
                         `}
                       >
 
-                        <div className="flex flex-col">
+                        <div className="flex flex-col mt-4">
 
                           <span>
 
-                            {slot.startTime} - {slot.endTime}
+                            <span>
+  {formatTime(slot.startTime)}
+  {" - "}
+  {formatTime(slot.endTime)}
+</span>
 
                           </span>
 
                           <span
                             className={`
                               text-[10px]
-                              mt-1
+                              mt-4
                               font-medium
                               ${
                                 slot.meetingType ===

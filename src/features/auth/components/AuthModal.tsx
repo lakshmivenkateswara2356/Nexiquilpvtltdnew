@@ -45,7 +45,7 @@ export default function AuthModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
       <div
-        className="relative w-[900px] h-[520px] flex rounded-3xl overflow-hidden shadow-2xl bg-cover bg-center"
+        className="relative w-[1160px] h-[700px] flex rounded-3xl overflow-hidden shadow-2xl bg-cover bg-center"
         style={{
           backgroundImage: `url(${food})`,
         }}

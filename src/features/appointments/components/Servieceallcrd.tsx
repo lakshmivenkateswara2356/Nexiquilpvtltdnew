@@ -13,6 +13,7 @@ import {
 } from "react";
 
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../../core/Context/AuthContext";
 
 /* ================= TYPES ================= */
 
@@ -62,6 +63,7 @@ export default function ServiceCard({
     useState<boolean>(false);
 
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
 
   if (!data) return null;
 
@@ -212,26 +214,32 @@ export default function ServiceCard({
      HANDLE NAVIGATION
   ========================= */
 
-  const handleNavigate =
-    (): void => {
-      console.log(
-        "CARD CLICKED"
-      );
+  const handleNavigate = (): void => {
+  console.log("CARD CLICKED");
 
-      console.log(
-        "NAVIGATING TO:",
-        serviceId
-      );
+  if (!isAuthenticated) {
+    console.log(
+      "USER NOT LOGGED IN - REDIRECTING TO LOGIN"
+    );
 
-      navigate(
-        `/Business/${serviceId}`,
-        {
-          state: {
-            card: data,
-          },
-        }
-      );
-    };
+    navigate("/auth");
+
+    return;
+  }
+
+  console.log(
+    "USER LOGGED IN - OPENING BUSINESS PROFILE"
+  );
+
+  navigate(
+    `/Business/${serviceId}`,
+    {
+      state: {
+        card: data,
+      },
+    }
+  );
+};
 
   return (
     <div

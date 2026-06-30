@@ -9,36 +9,16 @@ import { MapPin, HomeIcon, Heart, ArrowRight, Video, Laptop } from "lucide-react
 ========================= */
 
 // adjust path based on your project
-import { homeApiResponse } from "../../../core/api/homeApi";
+import {
+  getEliteServices,
+  EliteService,
+} from "../services/eliteServicesApi";
 
 /* =========================
    MAP BACKEND → UI FORMAT
 ========================= */
 
-const cards =
-  homeApiResponse?.discoverySections?.eliteServices?.map((item, index) => ({
-    id: item.serviceId || index,
 
-    title: item.serviceName,
-    image: item.primaryImageUrl,
-
-    profileImage:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=crop",
-
-    category: item.categoryName || "Elite",
-    name: item.businessName || "Unknown",
-
-    location: item.distanceInKm
-      ? `${item.distanceInKm} km`
-      : item.subCategoryName || "N/A",
-
-    price: item.minPrice ?? 0,
-    rating: item.averageRating ?? 0,
-
-    isActive: item.isInstant ?? true,
-
-    meetingTypes: item.serviceModes || ["ONLINE"],
-  })) || [];
 
 /* =========================
    ICON HELPER (FIXED)
@@ -81,8 +61,15 @@ const getPositionStyles = (sidebarOpen) => {
    CARD COMPONENT (UNCHANGED UI)
 ========================= */
 
-const TileCard = memo(({ card, position, onNavigate, sidebarOpen }) => {
+const TileCard = memo(
+  ({
+    card,
+    position,
+    onNavigate,
+    sidebarOpen,
+  }: TileCardProps) => {
   const [fav, setFav] = useState(false);
+
 
   if (!card) return null;
 
@@ -195,51 +182,112 @@ const TileCard = memo(({ card, position, onNavigate, sidebarOpen }) => {
    MAIN COMPONENT
 ========================= */
 
-export default function Tilecomp({ onNavigate, sidebarOpen = true }) {
+export default function Tilecomp({
+  onNavigate,
+  sidebarOpen = true,
+}: {
+  onNavigate?: (card: EliteService) => void;
+  sidebarOpen?: boolean;
+}) {
+  const [cards, setCards] = useState<EliteService[]>([]);
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
+    const loadServices = async () => {
+      try {
+        const data = await getEliteServices();
+        setCards(data);
+      } catch (error) {
+        console.error(
+          "Failed to load elite services:",
+          error
+        );
+      }
+    };
+
+    loadServices();
+  }, []);
+
+  useEffect(() => {
+    if (!cards.length) return;
+
     const interval = setInterval(() => {
-      setIndex((prev) => (prev + 1) % cards.length);
+      setIndex(
+        (prev) => (prev + 1) % cards.length
+      );
     }, 3500);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [cards]);
 
-  const getCard = (offset) =>
-    cards[(index + offset + cards.length) % cards.length];
+  if (!cards.length) {
+    return (
+      <div className="h-[320px] flex items-center justify-center text-gray-500">
+        Loading...
+      </div>
+    );
+  }
+
+  const getCard = (offset: number) =>
+    cards[
+      (index + offset + cards.length) %
+        cards.length
+    ];
 
   const visibleCards = [
-    { position: "farLeft", card: getCard(-2) },
-    { position: "left", card: getCard(-1) },
-    { position: "center", card: getCard(0) },
-    { position: "right", card: getCard(1) },
-    { position: "farRight", card: getCard(2) },
+    {
+      position: "farLeft",
+      card: getCard(-2),
+    },
+    {
+      position: "left",
+      card: getCard(-1),
+    },
+    {
+      position: "center",
+      card: getCard(0),
+    },
+    {
+      position: "right",
+      card: getCard(1),
+    },
+    {
+      position: "farRight",
+      card: getCard(2),
+    },
   ];
 
   return (
     <div
       className={`w-full flex items-center justify-center overflow-hidden px-2 transition-all duration-700 ${
-        sidebarOpen ? "h-[320px]" : "h-[380px]"
+        sidebarOpen
+          ? "h-[320px]"
+          : "h-[380px]"
       }`}
       style={{ perspective: "2200px" }}
     >
       <div
         className={`relative h-[320px] flex items-center justify-center ${
-          sidebarOpen ? "max-w-[900px]" : "max-w-[1400px]"
+          sidebarOpen
+            ? "max-w-[900px]"
+            : "max-w-[1400px]"
         }`}
-        style={{ transformStyle: "preserve-3d" }}
+        style={{
+          transformStyle: "preserve-3d",
+        }}
       >
         <AnimatePresence>
-          {visibleCards.map(({ card, position }) => (
-            <TileCard
-              key={card.id}
-              card={card}
-              position={position}
-              onNavigate={onNavigate}
-              sidebarOpen={sidebarOpen}
-            />
-          ))}
+          {visibleCards.map(
+            ({ card, position }) => (
+              <TileCard
+                key={card.id}
+                card={card}
+                position={position}
+                onNavigate={onNavigate}
+                sidebarOpen={sidebarOpen}
+              />
+            )
+          )}
         </AnimatePresence>
       </div>
     </div>

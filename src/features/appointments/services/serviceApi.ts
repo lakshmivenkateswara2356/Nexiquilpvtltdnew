@@ -1,45 +1,51 @@
 import { Service } from "../services/service";
-
-import { homeApiResponse } from "../../../core/api/homeApi";
+import { getHomeData } from "../../../core/api/homeApi";
 
 export const getServices = async (): Promise<Service[]> => {
-  const serviceArray =
-    homeApiResponse?.discoverySections?.topPicks || [];
+  try {
+    const homeData = await getHomeData();
 
-  const services: Service[] = serviceArray.map(
-    (item: any) => ({
-      id: item.serviceId || "",
+    const serviceArray =
+      homeData?.discoverySections?.topPicks || [];
 
-      businessId: item.businessId || "",
+    const services: Service[] = serviceArray.map(
+      (item: any) => ({
+        id: item.serviceId || "",
 
-      category: item.categoryName || "",
+        businessId: item.businessId || "",
 
-      title: item.serviceName || "",
+        category: item.categoryName || "",
 
-      name: item.businessName || "",
+        title: item.serviceName || "",
 
-      location: item.distanceInKm
-        ? `${item.distanceInKm} km away`
-        : "Nearby",
+        name: item.businessName || "",
 
-      price: item.minPrice || 0,
+        location: item.distanceInKm
+          ? `${item.distanceInKm} km away`
+          : "Nearby",
 
-      rating: item.averageRating || 0,
+        price: item.minPrice || 0,
 
-      meetingTypes:
-        item.serviceModes?.map((mode: string) =>
-          mode.replaceAll("_", " ")
-        ) || [],
+        rating: item.averageRating || 0,
 
-      image:
-        item.primaryImageUrl ||
-        "https://via.placeholder.com/400x400?text=Service",
+        meetingTypes:
+          item.serviceModes?.map((mode: string) =>
+            mode.replaceAll("_", " ")
+          ) || [],
 
-      isActive: item.isInstant ?? true,
-    })
-  );
+        image:
+          item.primaryImageUrl ||
+          "https://via.placeholder.com/400x400?text=Service",
 
-  console.log("TOP PICKS:", services);
+        isActive: item.isInstant ?? true,
+      })
+    );
 
-  return services;
+    console.log("TOP PICKS:", services);
+
+    return services;
+  } catch (error) {
+    console.error("Failed to load services:", error);
+    return [];
+  }
 };

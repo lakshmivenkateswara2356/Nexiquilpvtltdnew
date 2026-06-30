@@ -12,6 +12,32 @@ import Serviceallcard from "../components/Servieceallcrd";
 import { getServices } from "../services/serviceApi";
 import { getServicesAll } from "../services/allservicesapi";
 
+const SkeletonCard = () => {
+  return (
+    <div className="w-[220px] h-[270px] rounded-[40px] bg-gray-200 animate-pulse relative overflow-hidden">
+
+      {/* CATEGORY */}
+      <div className="absolute top-3 left-3 w-16 h-5 bg-gray-300 rounded-full" />
+
+      {/* FAVORITE */}
+      <div className="absolute top-3 right-3 w-10 h-10 bg-gray-300 rounded-full" />
+
+      {/* PROFILE */}
+      <div className="absolute bottom-[115px] left-4 flex items-center gap-3">
+        <div className="w-10 h-10 rounded-full bg-gray-300" />
+        <div className="w-12 h-4 bg-gray-300 rounded" />
+      </div>
+
+      {/* TEXT */}
+      <div className="absolute bottom-10 left-4 space-y-2">
+        <div className="w-28 h-3 bg-gray-300 rounded" />
+        <div className="w-20 h-3 bg-gray-300 rounded" />
+        <div className="w-24 h-3 bg-gray-300 rounded" />
+      </div>
+    </div>
+  );
+};
+
 /* ================= TYPES ================= */
 
 interface Service {
@@ -209,15 +235,44 @@ export default function ExploreServices({
 
   /* ================= LOADING ================= */
 
-  if (loading) {
-    return (
-      <div className="w-full py-24 flex justify-center items-center">
-        <div className="text-gray-500 text-sm">
-          Loading services...
+ if (loading) {
+  return (
+    <div className="w-full px-2 md:px-4 py-8">
+
+      {/* HEADER SKELETON */}
+      <div className="mb-8 space-y-3">
+        <div className="h-8 w-80 bg-gray-200 animate-pulse rounded" />
+        <div className="h-4 w-[500px] bg-gray-200 animate-pulse rounded" />
+      </div>
+
+      {/* FILTER SKELETON */}
+      <div className="h-12 w-full bg-gray-200 animate-pulse rounded-lg mb-10" />
+
+      {/* TOP PICKS SKELETON */}
+      <div className="mb-10">
+        <div className="h-6 w-40 bg-gray-200 animate-pulse rounded mb-5" />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-6">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <SkeletonCard key={i} />
+          ))}
         </div>
       </div>
-    );
-  }
+
+      {/* ALL SERVICES SKELETON */}
+      <div className="space-y-5">
+        <div className="h-6 w-48 bg-gray-200 animate-pulse rounded" />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-6">
+          {Array.from({ length: 10 }).map((_, i) => (
+            <SkeletonCard key={i} />
+          ))}
+        </div>
+      </div>
+
+    </div>
+  );
+}
 
   /* ================= TOP PICKS ================= */
 
@@ -296,7 +351,7 @@ export default function ExploreServices({
       {/* ================= TOP PICKS ================= */}
 
       <div className="mt-10 ">
-        <div className="flex items-center justify-between mb-5">
+        <div className="flex  items-center justify-between mb-5">
           <h2
             className="
               text-[24px]
@@ -320,35 +375,21 @@ export default function ExploreServices({
         </div>
 
         <div
-          className={`
-            grid
-            transition-all
-            duration-300
-            gap-6
-
-            ${
-              isSidebarOpen
-                ? `
-                  grid-cols-1
-                  sm:grid-cols-2
-                  xl:grid-cols-3
-                `
-                : `
-                  grid-cols-1
-                  sm:grid-cols-2
-                  lg:grid-cols-3
-                  2xl:grid-cols-5
-                `
-            }
-          `}
-        >
+  className="
+    flex
+    gap-6
+    overflow-x-auto
+    scrollbar-hide
+    pb-2
+  "
+>
           {topPicks.map((item) => (
             <div
               key={item.id}
               className="
-                min-w-[290px]
-                max-w-[290px]
+               
                 flex-shrink-0
+               
               "
             >
               <ServiceCard

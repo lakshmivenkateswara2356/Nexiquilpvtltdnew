@@ -3,9 +3,28 @@ import { useState } from "react";
 import AuthModal from "../../auth/components/AuthModal";
 import CompLogo from "../../../Assets/companylogo/caloryhivlogo.png";
 import Accountimg from "../../../Assets/accountprofile.png";
+import { useAuth } from "../../../core/Context/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 export default function Navbar() {
   const [openAuth, setOpenAuth] = useState(false);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  // ✅ FIX: use token as source of truth
+  const token = localStorage.getItem("token");
+  const isLoggedIn = !!token;
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      localStorage.removeItem("token"); // important
+      localStorage.removeItem("refreshToken");
+      navigate("/");
+    } catch (err) {
+      console.log("Logout error", err);
+    }
+  };
 
   return (
     <>
@@ -37,94 +56,69 @@ export default function Navbar() {
           <div
             className="
               hidden md:flex
-              absolute
-              left-1/2
-              -translate-x-1/2
+              absolute left-1/2 -translate-x-1/2
               items-center
-              bg-white/80
-              backdrop-blur-md
-              rounded-full
-              h-[44px]
-              px-4
-              w-[420px]
-              border border-gray-200
-              shadow-sm
+              bg-white/80 backdrop-blur-md
+              rounded-full h-[44px]
+              px-4 w-[420px]
+              border border-gray-200 shadow-sm
             "
           >
             <input
               type="text"
               placeholder="Search here..."
-              className="
-                flex-1
-                text-sm
-                outline-none
-                bg-transparent
-                text-gray-700
-                placeholder:text-gray-500
-              "
+              className="flex-1 text-sm outline-none bg-transparent text-gray-700 placeholder:text-gray-500"
             />
-
             <Search size={18} className="text-gray-600" />
           </div>
 
           {/* RIGHT SIDE */}
           <div className="flex items-center gap-3 ml-auto">
+
             {/* MOBILE SEARCH */}
-            <button
-              className="
-                md:hidden
-                w-11 h-11
-                flex items-center justify-center
-                rounded-full
-                bg-white/80
-                backdrop-blur-md
-                border border-gray-200
-                shadow-sm
-              "
-            >
+            <button className="md:hidden w-11 h-11 flex items-center justify-center rounded-full bg-white/80 backdrop-blur-md border border-gray-200 shadow-sm">
               <Search size={18} className="text-gray-700" />
             </button>
 
-            {/* PROFILE */}
-            <button
-              className="
-                w-11 h-11
-                rounded-full
-                bg-white/80
-                backdrop-blur-md
-                border border-gray-200
-                overflow-hidden
-                shadow-sm
-                flex items-center justify-center
-              "
-            >
-              <img
-                src={Accountimg}
-                alt="Profile"
-                className="w-7 h-7 object-cover rounded-full"
-              />
-            </button>
+            {/* AUTH UI */}
+            {isLoggedIn ? (
+              <div className="flex items-center gap-3">
+                {/* PROFILE */}
+                <button
+                  className="w-11 h-11 rounded-full bg-white/80 backdrop-blur-md border border-gray-200 overflow-hidden shadow-sm flex items-center justify-center"
+                >
+                  <img
+                    src={Accountimg}
+                    alt="Profile"
+                    className="w-7 h-7 object-cover rounded-full"
+                  />
+                </button>
 
-            {/* LOGIN */}
-            <button
-              onClick={() => setOpenAuth(true)}
-              className="
-                hidden sm:flex
-                items-center justify-center
-                h-11
-                px-6
-                rounded-full
-                bg-[#2D9CDB]
-                hover:bg-[#2387c2]
-                text-white
-                text-sm
-                font-medium
-                shadow-md
-                transition-all duration-300
-              "
-            >
-              Log In
-            </button>
+                {/* LOGOUT */}
+                <button
+                  onClick={handleLogout}
+                  className="hidden sm:flex items-center justify-center h-11 px-5 rounded-full bg-red-500 hover:bg-red-600 text-white text-sm font-medium shadow-md transition-all"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setOpenAuth(true)}
+                className="
+                  hidden sm:flex
+                  items-center justify-center
+                  h-11 px-6
+                  rounded-full
+                  bg-[#2D9CDB]
+                  hover:bg-[#2387c2]
+                  text-white text-sm font-medium
+                  shadow-md transition-all duration-300
+                "
+              >
+                Log In
+              </button>
+            )}
           </div>
         </div>
       </nav>

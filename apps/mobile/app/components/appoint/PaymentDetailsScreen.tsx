@@ -32,6 +32,17 @@ export default function PaymentDetailsScreen() {
 
   const price = service?.price || 1500;
 
+  const formatTime = (dateString: string) => {
+  return new Date(dateString).toLocaleTimeString(
+    "en-IN",
+    {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    }
+  );
+};
+
   const discount = useMemo(() => {
     if (coupon.toUpperCase() === "SAVE20")
       return 20;
@@ -184,8 +195,15 @@ export default function PaymentDetailsScreen() {
         </Text>
 
         <Text style={styles.value}>
-          {booking.slot}
-        </Text>
+  {booking?.slot?.startTime &&
+  booking?.slot?.endTime
+    ? `${formatTime(
+        booking.slot.startTime
+      )} - ${formatTime(
+        booking.slot.endTime
+      )}`
+    : "No Slot Selected"}
+</Text>
 
         <Text style={styles.label}>
           Meeting Type

@@ -13,9 +13,24 @@ axiosClient.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
 
-    if (token) {
-      config.headers.Authorization =
-        `Bearer ${token}`;
+    // Public endpoints that should NOT receive Authorization header
+    const publicRoutes = [
+      "/login",
+      "/login/otp",
+      "/login/verify-otp",
+      "/users/register/customer",
+      "/users/verify-phone",
+      "/forgot-password/request",
+      "/forgot-password/reset",
+      "/refresh",
+    ];
+
+    const isPublicRoute = publicRoutes.some((route) =>
+      config.url?.includes(route)
+    );
+
+    if (token && !isPublicRoute) {
+      config.headers.Authorization = `Bearer ${token}`;
     }
 
     return config;

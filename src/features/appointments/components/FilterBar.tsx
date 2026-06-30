@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ChevronDown, Check } from "lucide-react";
 
 // ✅ IMPORT BACKEND DATA
-import { homeApiResponse } from "../../../core/api/homeApi";
+import {
+  getAvailableFilters,
+  AvailableFilters,
+} from "../services/filtersApi";
 
 interface Props {
   onFilterChange: (filters: any) => void;
@@ -13,14 +16,39 @@ interface Props {
 export default function FilterBar({ onFilterChange }: Props) {
   /* ================= BACKEND FILTER DATA ================= */
 
-  const availableFilters = homeApiResponse.availableFilters;
+  const [availableFilters, setAvailableFilters] =
+  useState<AvailableFilters>({
+    categories: [],
+    subCategories: [],
+    serviceModes: [],
+    pricingStrategies: [],
+    cities: [],
+  });
+
+  
+
+const [loading, setLoading] = useState(true);
+
+useEffect(() => {
+  loadFilters();
+}, []);
+
+const loadFilters = async () => {
+  try {
+    const data = await getAvailableFilters();
+
+    console.log("Filters API Response:", data);
+
+    setAvailableFilters(data);
+  } catch (error) {
+    console.error("Failed to load filters:", error);
+  } finally {
+    setLoading(false);
+  }
+};
 
   // ✅ Tabs from backend
-  const tabs = [
-    "All",
-    ...availableFilters.pricingStrategies,
-    ...availableFilters.serviceModes,
-  ];
+ 
 
   const toptabs =[
     "All",
@@ -171,6 +199,17 @@ export default function FilterBar({ onFilterChange }: Props) {
     emitFilters(updatedFilters);
   };
 
+
+  if (loading) {
+  return (
+    <div className="p-4 text-center">
+      Loading filters...
+    </div>
+  );
+}
+
+
+console.log("availableFilters state:", availableFilters);
   return (
     <div className="w-full flex flex-col gap-4 mb-6">
       {/* ================= TOP TABS ================= */}

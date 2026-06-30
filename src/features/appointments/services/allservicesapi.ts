@@ -1,20 +1,14 @@
 import { Service } from "../services/service";
-
-import { homeApiResponse } from "../../../core/api/homeApi";
+import { getHomeData } from "../../../core/api/homeApi";
 
 /* ================= TYPES ================= */
 
 export interface ServicesResponse {
   content: Service[];
-
   page: number;
-
   size: number;
-
   totalElements: number;
-
   totalPages: number;
-
   hasMore: boolean;
 }
 
@@ -24,97 +18,95 @@ export const getServicesAll = async (
   page: number = 0,
   size: number = 20
 ): Promise<ServicesResponse> => {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      /* ================= ALL SERVICES ================= */
+  try {
+    const homeData = await getHomeData();
 
-      const allServices = [
-        ...(homeApiResponse?.discoverySections?.topPicks || []),
+    const allServices = [
+      ...(homeData?.discoverySections?.topPicks || []),
 
-        ...(homeApiResponse?.discoverySections?.eliteServices || []),
+      ...(homeData?.discoverySections?.eliteServices || []),
 
-        ...(homeApiResponse?.discoverySections?.newRegistrations || []),
+      ...(homeData?.discoverySections?.newRegistrations || []),
 
-        ...(homeApiResponse?.discoverySections?.servicesNearYou || []),
+      ...(homeData?.discoverySections?.servicesNearYou || []),
 
-        ...(homeApiResponse?.serviceFeed || []),
-      ];
+      ...(homeData?.serviceFeed || []),
+    ];
 
-      /* ================= PAGINATION ================= */
+    const start = page * size;
 
-      const start = page * size;
+    const end = start + size;
 
-      const end = start + size;
+    const paginatedData = allServices.slice(start, end);
 
-      const paginatedData = allServices.slice(
-        start,
-        end
-      );
+    const services: Service[] = paginatedData.map(
+      (item: any, index: number) => ({
+        id: item.serviceId
+          ? `${item.serviceId}-${start}-${index}`
+          : `${start}-${index}`,
 
-      /* ================= MAP DATA ================= */
+        businessId: item.businessId || "",
 
-      const services: Service[] =
-        paginatedData.map(
-          (item: any, index: number) => ({
-            id: `${item.serviceId}-${start}-${index}`,
+        category: item.categoryName || "",
 
-            businessId:
-              item.businessId || "",
+        title: item.serviceName || "",
 
-            category:
-              item.categoryName || "",
+        name: item.businessName || "",
 
-            title:
-              item.serviceName || "",
+        location: item.distanceInKm
+          ? `${item.distanceInKm} km away`
+          : "Nearby",
 
-            name:
-              item.businessName || "",
+        price: item.minPrice || 0,
 
-            location:
-              item.distanceInKm
-                ? `${item.distanceInKm} km away`
-                : "Nearby",
+        rating: item.averageRating || 0,
 
-            price:
-              item.minPrice || 0,
+        meetingTypes:
+          item.serviceModes?.map((mode: string) =>
+            mode.replaceAll("_", " ")
+          ) || [],
 
-            rating:
-              item.averageRating || 0,
+        image:
+          item.primaryImageUrl ||
+          "https://via.placeholder.com/400x400?text=Service",
 
-            meetingTypes:
-              item.serviceModes?.map(
-                (mode: string) =>
-                  mode.replaceAll("_", " ")
-              ) || [],
+        isActive: item.isInstant ?? true,
+      })
+    );
 
-            image:
-              item.primaryImageUrl ||
-              "https://via.placeholder.com/400x400?text=Service",
+    return {
+      content: services,
 
-            isActive:
-              item.isInstant ?? true,
-          })
-        );
+      page,
 
-      /* ================= RESPONSE ================= */
+      size,
 
-      resolve({
-        content: services,
+      totalElements:
+        homeData?.totalElements ||
+        allServices.length,
 
-        page,
+      totalPages:
+        homeData?.totalPages ||
+        Math.ceil(allServices.length / size),
 
-        size,
+      hasMore:
+        end <
+        (homeData?.totalElements ||
+          allServices.length),
+    };
+  } catch (error) {
+    console.error(
+      "Failed to load services:",
+      error
+    );
 
-        totalElements:
-          allServices.length,
-
-        totalPages: Math.ceil(
-          allServices.length / size
-        ),
-
-        hasMore:
-          end < allServices.length,
-      });
-    }, 400);
-  });
+    return {
+      content: [],
+      page,
+      size,
+      totalElements: 0,
+      totalPages: 0,
+      hasMore: false,
+    };
+  }
 };

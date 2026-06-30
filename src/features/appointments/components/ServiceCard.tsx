@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { useState, useEffect } from "react";
+import { useAuth } from "../../../core/Context/AuthContext";
 
 import { useNavigate } from "react-router-dom";
 
@@ -23,6 +24,7 @@ export default function ServiceCard({
   const [fav, setFav] = useState(false);
 
   const navigate = useNavigate();
+const { isAuthenticated } = useAuth();
 
   if (!data) return null;
 
@@ -89,17 +91,27 @@ export default function ServiceCard({
   ========================= */
 
   const handleNavigate = () => {
-    console.log("CARD CLICKED");
+  console.log("CARD CLICKED");
 
-    console.log("NAVIGATING TO:", data.id);
+  if (!isAuthenticated) {
+    console.log(
+      "USER NOT LOGGED IN - REDIRECTING TO LOGIN"
+    );
 
-    navigate(`/Business/${data.id}`, {
-      state: {
-        card: data,
-      },
-    });
-  };
+    navigate("/auth");
+    return;
+  }
 
+  console.log(
+    "USER LOGGED IN - OPENING BUSINESS PROFILE"
+  );
+
+  navigate(`/Business/${data.id}`, {
+    state: {
+      card: data,
+    },
+  });
+};
   return (
     <div
       onClick={handleNavigate}

@@ -34,13 +34,24 @@ export default function BookingDetailsPage({
     booking,
   } = location.state || {};
 
+  console.log("LOCATION STATE =", location.state);
+console.log("SERVICE =", service);
+console.log("PROFILE =", profile);
+console.log("BOOKING =", booking);
+console.log("LOCATION STATE =", location.state);
+console.log("PROFILE =", profile);
+
+useEffect(() => {
+  console.log("PROFILE DATA", profile);
+}, [profile]);
+
   const selectedDate = booking?.date || null;
 const selectedSlot = booking?.slot || null;
 const meetingType = booking?.meetingType || "Virtual";
 const selectedPlan = booking?.selectedPlan || null;
 
-  const BASE_PRICE =
-    service?.price || 150;
+ const BASE_PRICE =
+  selectedPlan?.price || 0;
 
   /* ================= STATES ================= */
 
@@ -183,6 +194,8 @@ useEffect(() => {
         e.target.value,
     });
 
+    
+
   const formatDate = (
     date: any
   ) =>
@@ -198,6 +211,20 @@ useEffect(() => {
           }
         )
       : "--";
+
+
+      const formatTime = (dateString: string) => {
+  if (!dateString) return "--";
+
+  return new Date(dateString).toLocaleTimeString(
+    "en-IN",
+    {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    }
+  );
+};
 
   /* ================= VALIDATION ================= */
 
@@ -964,13 +991,13 @@ useEffect(() => {
                 >
 
                    {formatDate(selectedDate)} at{" "}
-  {selectedSlot
-    ? `${typeof selectedSlot === "object" && selectedSlot?.startTime && selectedSlot?.endTime
-  ? `${selectedSlot.startTime} - ${selectedSlot.endTime}`
-  : typeof selectedSlot === "string"
-    ? selectedSlot
-    : "--"}`
-    : "--"}
+  {selectedSlot?.startTime && selectedSlot?.endTime
+  ? `${formatTime(
+      selectedSlot.startTime
+    )} - ${formatTime(
+      selectedSlot.endTime
+    )}`
+  : "--"}
 
                 </div>
 

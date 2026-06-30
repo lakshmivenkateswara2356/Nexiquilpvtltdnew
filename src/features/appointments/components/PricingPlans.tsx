@@ -4,16 +4,16 @@ import { CheckCircle2 } from "lucide-react";
 
 /* ================= BACKEND DATA ================= */
 
-import { mockServiceDetails } from "../../../core/api/serviceApi";
+
 
 export default function PricingPlans({
+  plans,
   selected,
   setSelected,
 }: any) {
   /* ================= PRICING OPTIONS ================= */
 
-  const pricingPlans =
-    mockServiceDetails?.pricingOptions || [];
+ 
 
   return (
     <div
@@ -54,7 +54,7 @@ export default function PricingPlans({
           mx-auto
         "
       >
-        {pricingPlans.map(
+        {plans?.map(
           (plan: any, index: number) => {
             /* ================= SELECTED ================= */
 
@@ -115,21 +115,7 @@ export default function PricingPlans({
 
                 {/* ================= DESCRIPTION ================= */}
 
-                <p
-                  className={`
-                    mt-2
-                    text-[12px]
-                    leading-relaxed
-
-                    ${
-                      isSelected
-                        ? "text-white/80"
-                        : "text-gray-600"
-                    }
-                  `}
-                >
-                  {plan.description}
-                </p>
+               
 
                 {/* ================= PRICE ================= */}
 

@@ -49,89 +49,107 @@ export default function EmailLogin({ setScreen }: any) {
     return isValid;
   };
 
-  const login = async () => {
-    if (!validate()) return;
+ const login = async () => {
+  if (!validate()) return;
 
-    try {
-      setLoading(true);
-      setServerError("");
+  try {
+    setLoading(true);
+    setServerError("");
 
-      const response: any = await loginEmail(
-        email.trim(),
-        password
-      );
+    const response: any = await loginEmail(
+      email.trim(),
+      password
+    );
 
-      await authLogin({
-        token: response.token,
-        refreshToken: response.refreshToken,
-        roles: response.roles,
-      });
+    console.log(
+      "========== LOGIN RESPONSE =========="
+    );
+    console.log(response);
+    console.log("Token:", response?.token);
+    console.log(
+      "Refresh Token:",
+      response?.refreshToken
+    );
+    console.log("Roles:", response?.roles);
 
-      navigate("/appointments");
-    } catch (error: any) {
-      console.error("Login Error:", error);
+    await authLogin({
+      token: response.token,
+      refreshToken: response.refreshToken,
+      roles: response.roles || [],
+    });
 
-      const status = error?.response?.status;
-      const message =
-        error?.response?.data?.message;
+    console.log(
+      "========== AUTH SAVED =========="
+    );
 
-      switch (status) {
-        case 400:
+    console.log(
+      "Navigating to /Appointments"
+    );
+
+    navigate("/Appointments");
+  } catch (error: any) {
+    console.error("Login Error:", error);
+
+    const status = error?.response?.status;
+    const message =
+      error?.response?.data?.message;
+
+    switch (status) {
+      case 400:
+        setServerError(
+          message ||
+            "Please check your email and password."
+        );
+        break;
+
+      case 401:
+        setServerError(
+          message ||
+            "Invalid email or password."
+        );
+        break;
+
+      case 403:
+        setServerError(
+          message ||
+            "Your account does not have access."
+        );
+        break;
+
+      case 404:
+        setServerError(
+          message || "Account not found."
+        );
+        break;
+
+      case 429:
+        setServerError(
+          "Too many login attempts. Please try again in a few minutes."
+        );
+        break;
+
+      case 500:
+        setServerError(
+          "Server error. Please try again later."
+        );
+        break;
+
+      default:
+        if (!navigator.onLine) {
+          setServerError(
+            "No internet connection."
+          );
+        } else {
           setServerError(
             message ||
-              "Please check your email and password."
+              "Unable to sign in. Please try again."
           );
-          break;
-
-        case 401:
-          setServerError(
-            message ||
-              "Invalid email or password."
-          );
-          break;
-
-        case 403:
-          setServerError(
-            message ||
-              "Your account does not have access."
-          );
-          break;
-
-        case 404:
-          setServerError(
-            message ||
-              "Account not found."
-          );
-          break;
-
-        case 429:
-          setServerError(
-            "Too many login attempts. Please try again in a few minutes."
-          );
-          break;
-
-        case 500:
-          setServerError(
-            "Server error. Please try again later."
-          );
-          break;
-
-        default:
-          if (!navigator.onLine) {
-            setServerError(
-              "No internet connection."
-            );
-          } else {
-            setServerError(
-              message ||
-                "Unable to sign in. Please try again."
-            );
-          }
-      }
-    } finally {
-      setLoading(false);
+        }
     }
-  };
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleKeyDown = (
     e: React.KeyboardEvent<HTMLInputElement>
