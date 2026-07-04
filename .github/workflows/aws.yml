@@ -1,4 +1,4 @@
-name: Deploy Web Service
+name: Deploy Web-Service
 
 on:
   push:
