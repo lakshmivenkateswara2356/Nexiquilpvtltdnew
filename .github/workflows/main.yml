@@ -3,7 +3,7 @@ name: Deploy Web-Service
 on:
   push:
     branches:
-      - calory-hive-devopss
+      - calory-hive-devops
 
 jobs:
   deploy:
