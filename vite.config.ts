@@ -7,7 +7,15 @@ export default defineConfig({
 
   server: {
     host: "0.0.0.0",
-    allowedHosts: true
+    allowedHosts: true,
+    proxy: {
+      // Proxy all /api/v1 calls to the API Gateway — avoids CORS in local dev
+      "/api": {
+        target: "http://localhost:8000",
+        changeOrigin: true,
+        secure: false,
+      },
+    },
   },
 
   resolve: {

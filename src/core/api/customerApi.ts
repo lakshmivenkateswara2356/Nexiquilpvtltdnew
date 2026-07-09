@@ -1,28 +1,17 @@
 // api/customerApi.ts
+// Thin re-export layer — use the real API functions directly where possible.
 
-import {homeApiResponse} from "../api/homeApi";
-import {mockServiceDetails }from "../api/serviceApi";
-
-const USE_MOCK = true;
+import { getHomeData } from "./homeApi";
+import { getServiceDetails } from "./serviceApi";
 
 /* ================= HOME API ================= */
 
 export const getHome = async () => {
-  if (USE_MOCK) {
-    return homeApiResponse;
-  }
-
-  const res = await fetch("/api/home");
-  return res.json();
+  return getHomeData();
 };
 
 /* ================= SERVICE DETAIL API ================= */
 
 export const getServiceDetail = async (id: string) => {
-  if (USE_MOCK) {
-    return mockServiceDetails;
-  }
-
-  const res = await fetch(`/api/services/${id}`);
-  return res.json();
+  return getServiceDetails(id);
 };

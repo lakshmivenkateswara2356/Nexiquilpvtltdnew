@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 
 import ServiceCard from "./ServiceCard";
-
 import Serviececarde from "./Servieceallcrd";
+import axiosClient from "../../../core/api/axiosClient";
+import { APPOINTMENTS } from "../../../core/api/apiConstants";
 
 export default function ServiceSections() {
   const [nearYou, setNearYou] =
@@ -23,22 +24,12 @@ export default function ServiceSections() {
           nearResponse,
           topResponse,
         ] = await Promise.all([
-          fetch("/api/services/nearby"),
-
-          fetch(
-            "/api/services/top-rated"
-          ),
+          axiosClient.get(APPOINTMENTS.SERVICES_LIST, { params: { type: "nearby" } }),
+          axiosClient.get(APPOINTMENTS.SERVICES_LIST, { params: { type: "top-rated" } }),
         ]);
 
-        const nearData =
-          await nearResponse.json();
-
-        const topData =
-          await topResponse.json();
-
-        setNearYou(nearData || []);
-
-        setTopRated(topData || []);
+        setNearYou(nearResponse.data || []);
+        setTopRated(topResponse.data || []);
       } catch (error) {
         console.error(
           "Failed to load services",

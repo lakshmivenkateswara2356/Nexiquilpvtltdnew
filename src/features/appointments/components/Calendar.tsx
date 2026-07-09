@@ -112,17 +112,30 @@ const [loading, setLoading] =
       )
     );
 
+  const [todayAvailability, setTodayAvailability] =
+    useState<any>(null);
+
   const days = ["Su","Mo","Tu","We","Th","Fr","Sa"];
-
-  /* ================= BACKEND DATA ================= */
-
-
-  
 
   /* ================= FORMAT DATE ================= */
 
+  const fetchTodaySlots = async () => {
+    const response = await getDayAvailability(
+      serviceId,
+      pricingOptionId,
+      formatDateKey(today)
+    );
+    setTodayAvailability(response);
+  };
 
- const fetchCalendar = async () => {
+  useEffect(() => {
+    if (!serviceId || !pricingOptionId) return;
+    fetchTodaySlots();
+  }, [serviceId, pricingOptionId]);
+
+  /* ================= FETCH CALENDAR ================= */
+
+  const fetchCalendar = async () => {
   try {
     setLoading(true);
 
@@ -133,33 +146,6 @@ const [loading, setLoading] =
         1
       )
     );
-
-    const [todayAvailability, setTodayAvailability] =
-  useState<any>(null);
-
-  const fetchTodaySlots = async () => {
-  const response =
-    await getDayAvailability(
-      serviceId,
-      pricingOptionId,
-      formatDateKey(today)
-    );
-
-  setTodayAvailability(response);
-};
-
-useEffect(() => {
-  if (
-    !serviceId ||
-    !pricingOptionId
-  )
-    return;
-
-  fetchTodaySlots();
-}, [
-  serviceId,
-  pricingOptionId
-]);
 
     const toDate = formatDateKey(
       new Date(

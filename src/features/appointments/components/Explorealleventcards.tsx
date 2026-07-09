@@ -9,7 +9,7 @@ import Serviceallcard from "../components/Servieceallcrd";
 
 /* ================= APIs ================= */
 
-import { getServices } from "../services/serviceApi";
+import { getHomeData } from "../../../core/api/homeApi";
 import { getServicesAll } from "../services/allservicesapi";
 
 const SkeletonCard = () => {
@@ -106,24 +106,37 @@ export default function ExploreServices({
     try {
       setLoading(true);
 
-      /* ================= TOP PICKS API ================= */
+      // Fetch home data ONCE and derive both top-picks and all-services from it.
+      const homeData = await getHomeData();
 
-      const topPicksData =
-        await getServices();
+      /* ================= TOP PICKS ================= */
+
+      const topPicksRaw: any[] =
+        homeData?.discoverySections?.topPicks || [];
+
+      const topPicksData: Service[] = topPicksRaw.map((item: any) => ({
+        id: item.serviceId || "",
+        businessId: item.businessId || "",
+        category: item.categoryName || "",
+        title: item.serviceName || "",
+        name: item.businessName || "",
+        location: item.distanceInKm ? `${item.distanceInKm} km away` : "Nearby",
+        price: item.minPrice || 0,
+        rating: item.averageRating || 0,
+        meetingTypes: item.serviceModes?.map((m: string) => m.replaceAll("_", " ")) || [],
+        image: item.primaryImageUrl || "https://placehold.co/400x400?text=Service",
+        isActive: item.isInstant ?? true,
+      }));
 
       setServices(topPicksData);
 
-      /* ================= ALL SERVICES API ================= */
+      /* ================= ALL SERVICES (page 0) ================= */
 
-      const response =
-        await getServicesAll(0, 20);
+      const response = await getServicesAll(0, 20);
 
       setAllServices(response.content);
-
       setFiltered(response.content);
-
       setHasMore(response.hasMore);
-
       setPage(0);
     } catch (error) {
       console.log(

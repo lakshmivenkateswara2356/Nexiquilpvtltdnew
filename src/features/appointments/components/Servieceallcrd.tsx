@@ -83,7 +83,7 @@ export default function ServiceCard({
   const image =
     data?.primaryImageUrl ||
     data?.image ||
-    "https://via.placeholder.com/400x400?text=Service";
+    "https://placehold.co/400x400?text=Service";
 
   const category =
     data?.categoryName ||

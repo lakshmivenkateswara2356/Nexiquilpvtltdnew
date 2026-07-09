@@ -163,7 +163,6 @@ export default function Register({
       setLoading(true);
 
       const response = await registerUser({
-        role: "CUSTOMER",
         firstName,
         lastName,
         phone,
