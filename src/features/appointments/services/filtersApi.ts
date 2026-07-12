@@ -1,10 +1,7 @@
-// src/features/home/services/filtersApi.ts
+// src/features/appointments/services/filtersApi.ts
 
-import axios from "../../../core/api/apiClient";
-
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
-});
+import axiosClient from "../../../core/api/axiosClient";
+import { APPOINTMENTS } from "../../../core/api/apiConstants";
 
 export interface AvailableFilters {
   categories: string[];
@@ -16,7 +13,7 @@ export interface AvailableFilters {
 
 export async function getAvailableFilters(): Promise<AvailableFilters> {
   try {
-    const response = await api.get("/customer/appointments/home");
+    const response = await axiosClient.get(APPOINTMENTS.HOME);
 
 console.log("FULL RESPONSE JSON");
 console.log(JSON.stringify(response.data, null, 2));

@@ -162,7 +162,6 @@ const [showConfirmPassword, setShowConfirmPassword] =
       setLoading(true);
 
       const response = await registerUser({
-        
         firstName,
         lastName,
         phone,

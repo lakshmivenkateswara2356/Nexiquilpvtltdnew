@@ -66,7 +66,7 @@ export const getServicesAll = async (
 
         image:
           item.primaryImageUrl ||
-          "https://via.placeholder.com/400x400?text=Service",
+          "https://placehold.co/400x400?text=Service",
 
         isActive: item.isInstant ?? true,
       })

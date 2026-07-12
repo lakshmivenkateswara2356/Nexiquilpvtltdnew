@@ -8,15 +8,5 @@ export interface Event {
   images: string[];
 }
 
-export interface Service {
-  id: string;
-  category: string;
-  title: string;
-  provider: string;
-  rating: number;
-  reviews: number;
-  price: number;
-  type: "In-person" | "Home-visit";
-  location: string;
-  image: string;
-}
+// Service interface is the canonical definition in ../services/service.ts
+// Import from there: import { Service } from "../services/service";

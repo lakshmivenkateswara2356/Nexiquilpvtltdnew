@@ -35,7 +35,7 @@ export const getServices = async (): Promise<Service[]> => {
 
         image:
           item.primaryImageUrl ||
-          "https://via.placeholder.com/400x400?text=Service",
+          "https://placehold.co/400x400?text=Service",
 
         isActive: item.isInstant ?? true,
       })

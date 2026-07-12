@@ -228,8 +228,9 @@ const loadServiceDetails = async (
     cardData || fallbackData;
 
 
-     const serviceId =
-  businessData?.id || null;
+  // serviceId must be the real service UUID from the API response.
+  // ServiceDetailResponse uses field name "serviceId", not "id".
+  const serviceId = serviceDetails?.serviceId || null;
 
   console.log(
   "FINAL SERVICE ID =",
@@ -731,6 +732,7 @@ reviews:
             meetingType={meetingType}
             profile={profile}
             service={selectedService}
+            serviceId={serviceId}
             availability={{}}
             selectedPlan={selectedPlan}
           />

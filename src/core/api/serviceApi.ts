@@ -1,12 +1,9 @@
-import axios from "axios";
+import axiosClient from "./axiosClient";
+import { APPOINTMENTS } from "./apiConstants";
 
-const servicesClient = axios.create({
-  baseURL: import.meta.env.VITE_BASE_URL,
-});
-
-export const getServiceDetails = async (serviceId: string | number) => {
-  const response = await servicesClient.get(
-    `/customer/appointments/services/${serviceId}`
+export const getServiceDetails = async (serviceId: string) => {
+  const response = await axiosClient.get(
+    APPOINTMENTS.SERVICE_DETAIL(serviceId)
   );
   return response.data;
 };

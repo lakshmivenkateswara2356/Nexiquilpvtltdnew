@@ -16,6 +16,7 @@ export default function BookingPanel({
   service,
   profile,
   selectedPlan,
+  serviceId,       // real UUID from serviceDetails.serviceId
 }: any) {
   const navigate = useNavigate();
 
@@ -62,6 +63,9 @@ export default function BookingPanel({
 
     const payload = {
       service,
+      // Pass the real service UUID separately so Paymment.tsx can use it
+      // for the checkout preview API regardless of what shape `service` has.
+      serviceId: serviceId || service?.serviceId || service?.id,
       profile,
 
       booking: {

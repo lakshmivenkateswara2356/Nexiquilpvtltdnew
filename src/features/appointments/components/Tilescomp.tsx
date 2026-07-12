@@ -32,10 +32,15 @@ interface TileCardProps {
 }
 
 /* =========================
-   MAP BACKEND → UI FORMAT
+   TYPES
 ========================= */
 
-
+interface TileCardProps {
+  card: EliteService;
+  position: "farLeft" | "left" | "center" | "right" | "farRight";
+  onNavigate?: (card: EliteService) => void;
+  sidebarOpen: boolean;
+}
 
 /* =========================
    ICON HELPER (FIXED)

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { verifyOtp } from "../../auth/services/authApi";
+import { verifyOtp } from "../../../core/api/authapi";
 import { useAuth } from "../../../core/Context/AuthContext";
 
 interface Props {

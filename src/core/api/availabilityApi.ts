@@ -1,4 +1,5 @@
-import api from "./apiClient";
+import axiosClient from "./axiosClient";
+import { APPOINTMENTS } from "./apiConstants";
 
 export const getCalendarAvailability = async (
   serviceId: string,
@@ -6,36 +7,21 @@ export const getCalendarAvailability = async (
   fromDate: string,
   toDate: string
 ) => {
-  const response = await api.get(
-    `/customer/appointments/services/${serviceId}/availability/calendar`,
-    {
-      params: {
-        pricingOptionId,
-        fromDate,
-        toDate,
-        view: "MONTH",
-      },
-    }
+  const response = await axiosClient.get(
+    APPOINTMENTS.AVAILABILITY_CAL(serviceId),
+    { params: { pricingOptionId, fromDate, toDate, view: "MONTH" } }
   );
-
   return response.data;
 };
-
 
 export const getDayAvailability = async (
   serviceId: string,
   pricingOptionId: string,
   date: string
 ) => {
-  const response = await api.get(
-    `/customer/appointments/services/${serviceId}/availability`,
-    {
-      params: {
-        pricingOptionId,
-        date,
-      },
-    }
+  const response = await axiosClient.get(
+    APPOINTMENTS.AVAILABILITY_DAY(serviceId),
+    { params: { pricingOptionId, date } }
   );
-
   return response.data;
 };

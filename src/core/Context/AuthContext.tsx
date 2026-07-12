@@ -52,10 +52,9 @@ export const AuthProvider = ({
 
   const clearAuth = () => {
     localStorage.removeItem("token");
-    localStorage.removeItem(
-      "refreshToken"
-    );
+    localStorage.removeItem("refreshToken");
     localStorage.removeItem("roles");
+    localStorage.removeItem("userId");
 
     setAuthState({
       isAuthenticated: false,
@@ -102,6 +101,20 @@ export const AuthProvider = ({
     }
   };
 
+  /**
+   * Decode the JWT payload (base64url middle segment) and return the `sub` claim as userId.
+   * Does NOT verify the signature — that is the server's job.
+   */
+  const extractUserIdFromToken = (token: string): string | null => {
+    try {
+      const payload = token.split(".")[1];
+      const decoded = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
+      return decoded.sub || null;
+    } catch {
+      return null;
+    }
+  };
+
   const login = async ({
     token,
     refreshToken,
@@ -111,20 +124,14 @@ export const AuthProvider = ({
     refreshToken: string;
     roles: string[];
   }) => {
-    localStorage.setItem(
-      "token",
-      token
-    );
+    localStorage.setItem("token", token);
+    localStorage.setItem("refreshToken", refreshToken);
+    localStorage.setItem("roles", JSON.stringify(roles));
 
-    localStorage.setItem(
-      "refreshToken",
-      refreshToken
-    );
-
-    localStorage.setItem(
-      "roles",
-      JSON.stringify(roles)
-    );
+    const userId = extractUserIdFromToken(token);
+    if (userId) {
+      localStorage.setItem("userId", userId);
+    }
 
     setAuthState({
       isAuthenticated: true,

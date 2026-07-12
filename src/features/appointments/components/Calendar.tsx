@@ -101,8 +101,7 @@ const [dayAvailability, setDayAvailability] =
 
   
 
-  const [, setTodayAvailability] =
-  useState<any>(null);
+ 
   
 
 const [, setLoading] = useState(false);
@@ -122,17 +121,22 @@ const [, setLoading] = useState(false);
       )
     );
 
+  const [, setTodayAvailability] =
+    useState<any>(null);
+
   const days = ["Su","Mo","Tu","We","Th","Fr","Sa"];
-
-  /* ================= BACKEND DATA ================= */
-
-
-  
 
   /* ================= FORMAT DATE ================= */
 
+  
+  useEffect(() => {
+    if (!serviceId || !pricingOptionId) return;
+    fetchTodaySlots();
+  }, [serviceId, pricingOptionId]);
 
- const fetchCalendar = async () => {
+  /* ================= FETCH CALENDAR ================= */
+
+  const fetchCalendar = async () => {
   try {
     setLoading(true);
 
@@ -144,7 +148,6 @@ const [, setLoading] = useState(false);
       )
     );
 
-  
 
     const toDate = formatDateKey(
       new Date(

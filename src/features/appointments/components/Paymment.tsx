@@ -17,7 +17,7 @@ import {
 } from "react-router-dom";
 
 import HammerImg from "../../../Assets/Appointment/hammer.png";
-import { checkoutPreviewMock } from "../../../core/api/detailsapi";
+import { getCheckoutPreview } from "../../../core/api/detailsapi";
 
 
 export default function BookingDetailsPage({
@@ -30,6 +30,7 @@ export default function BookingDetailsPage({
 
   const {
     service,
+    serviceId: stateServiceId, // real UUID passed from bookingsuccess.tsx
     profile,
     booking,
   } = location.state || {};
@@ -92,29 +93,41 @@ const [, setLoading] = useState(true);
 
 useEffect(() => {
   async function loadBackend() {
+    // Prefer the explicitly passed serviceId UUID (from serviceDetails.serviceId).
+    // Fall back to service object fields for backwards compatibility.
+    const serviceId = stateServiceId || service?.serviceId || service?.id;
+    const pricingOptionId = booking?.selectedPlan?.pricingOptionId || booking?.selectedPlan?.id;
+    const customerId = localStorage.getItem("userId");
+    const slotIdentifier = booking?.slot?.slotIdentifier || booking?.slot?.startTime;
+
+    if (!serviceId || !pricingOptionId || !customerId || !slotIdentifier) {
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
 
-      const data = await checkoutPreviewMock();
+      const data = await getCheckoutPreview({
+        serviceId,
+        pricingOptionId,
+        customerId,
+        slotIdentifier,
+      });
 
       setBackendData(data);
 
-      // prefill form from backend
-      const p = data.customerPrefill;
+      const p = data.customerPrefill || {};
 
-      setForm({
-        firstName: p.firstName || "",
-        lastName: p.lastName || "",
-        email: p.email || "",
-        phone: p.phone || "",
-        country: "",
-        state: "",
-        city: "",
-        zip: "",
-      });
-
+      setForm((prev) => ({
+        ...prev,
+        firstName: p.firstName || prev.firstName,
+        lastName: p.lastName || prev.lastName,
+        email: p.email || prev.email,
+        phone: p.phone || prev.phone,
+      }));
     } catch (err) {
-      console.error("Backend load failed", err);
+      console.error("Checkout preview load failed", err);
     } finally {
       setLoading(false);
     }
