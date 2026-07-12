@@ -115,7 +115,7 @@ export default function ExploreServices({
         location: item.distanceInKm ? `${item.distanceInKm} km away` : "Nearby",
         price: item.minPrice || 0,
         rating: item.averageRating || 0,
-        meetingTypes: item.serviceModes?.map((m: string) => m.replaceAll("_", " ")) || [],
+        meetingTypes: item.serviceModes?.map((m: string) => m.replace(/_/g, " ")) || [],
         image: item.primaryImageUrl || "https://placehold.co/400x400?text=Service",
         isActive: item.isInstant ?? true,
       }));
