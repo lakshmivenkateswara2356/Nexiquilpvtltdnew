@@ -326,13 +326,7 @@ export default function ExploreEvents() {
     [cards]
   );
 
-  const featuredCards = useMemo(
-    () =>
-      cards.filter(
-        (c) => c.type === "featured"
-      ),
-    [cards]
-  );
+ 
 
   const sidebarItems = [
     {
@@ -515,7 +509,7 @@ export default function ExploreEvents() {
             {/* RIGHT TILE COMPONENT */}
 
             <Tilecomp
-              cards={featuredCards}
+             
               onNavigate={
                 handleNavigate
               }

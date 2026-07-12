@@ -12,10 +12,12 @@ import OrderSummary from "../OrderSummary";
 import OrderTimeline from "../OrderTimeline";
 
 interface Props {
+  onBack: () => void;
   onDelivered: () => void;
 }
 
 export default function LiveTrackingStep({
+ 
   onDelivered,
 }: Props) {
   return (

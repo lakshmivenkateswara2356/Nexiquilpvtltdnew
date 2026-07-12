@@ -10,7 +10,7 @@ import {
 import {
   useState,
   useEffect,
-  useMemo,
+  
 } from "react";
 
 /* ================= BACKEND DATA ================= */
@@ -35,6 +35,13 @@ export default function Calendar({
     "PRICING OPTION ID =",
     pricingOptionId
   );
+}, [serviceId, pricingOptionId]);
+
+
+useEffect(() => {
+  if (!serviceId || !pricingOptionId) return;
+
+  fetchTodaySlots();
 }, [serviceId, pricingOptionId]);
 
   /* ================= DATE HELPERS ================= */
@@ -94,8 +101,11 @@ const [dayAvailability, setDayAvailability] =
 
   
 
-const [loading, setLoading] =
-  useState(false);
+  const [, setTodayAvailability] =
+  useState<any>(null);
+  
+
+const [, setLoading] = useState(false);
 
   const [viewMode, setViewMode] =
     useState<"month" | "week">("month");
@@ -134,32 +144,7 @@ const [loading, setLoading] =
       )
     );
 
-    const [todayAvailability, setTodayAvailability] =
-  useState<any>(null);
-
-  const fetchTodaySlots = async () => {
-  const response =
-    await getDayAvailability(
-      serviceId,
-      pricingOptionId,
-      formatDateKey(today)
-    );
-
-  setTodayAvailability(response);
-};
-
-useEffect(() => {
-  if (
-    !serviceId ||
-    !pricingOptionId
-  )
-    return;
-
-  fetchTodaySlots();
-}, [
-  serviceId,
-  pricingOptionId
-]);
+  
 
     const toDate = formatDateKey(
       new Date(
@@ -220,6 +205,22 @@ const fetchSlots = async (
   }
 };
 
+
+const fetchTodaySlots = async () => {
+  try {
+    const response =
+      await getDayAvailability(
+        serviceId,
+        pricingOptionId,
+        formatDateKey(today)
+      );
+
+    setTodayAvailability(response);
+  } catch (error) {
+    console.error(error);
+  }
+};
+
 useEffect(() => {
   if (
     !serviceId ||
@@ -266,8 +267,7 @@ useEffect(() => {
 
   /* ================= TODAY DATA ================= */
 
-  const todayData =
-    getDateData(today);
+  
 
   const todayAvailableSlots =
   dayAvailability?.slots?.filter(
@@ -350,40 +350,40 @@ useEffect(() => {
 
   /* ================= WEEK DATES ================= */
 
-  const weekDates = useMemo(() => {
+  // const weekDates = useMemo(() => {
 
-    const start =
-      selectedDate || today;
+  //   const start =
+  //     selectedDate || today;
 
-    const first =
-      new Date(start);
+  //   const first =
+  //     new Date(start);
 
-    first.setDate(
-      start.getDate() -
-        start.getDay()
-    );
+  //   first.setDate(
+  //     start.getDate() -
+  //       start.getDay()
+  //   );
 
-    return Array.from(
-      { length: 7 },
-      (_, i) => {
+  //   return Array.from(
+  //     { length: 7 },
+  //     (_, i) => {
 
-        const d = new Date(first);
+  //       const d = new Date(first);
 
-        d.setDate(first.getDate() + i);
+  //       d.setDate(first.getDate() + i);
 
-        return d;
+  //       return d;
 
-      }
-    );
+  //     }
+  //   );
 
-  }, [selectedDate]);
+  // }, [selectedDate]);
 
   /* ================= SELECTED DATE DATA ================= */
 
-  const selectedDateData =
-    selectedDate
-      ? getDateData(selectedDate)
-      : null;
+  // const selectedDateData =
+  //   selectedDate
+  //     ? getDateData(selectedDate)
+  //     : null;
 
   const availableSlots =
   dayAvailability?.slots || [];

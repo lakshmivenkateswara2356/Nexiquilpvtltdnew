@@ -10,10 +10,12 @@ import OrderSummary from "../OrderSummary";
 import OrderTimeline from "../OrderTimeline";
 
 interface Props {
+  onBack: () => void;
   onNext: () => void;
 }
 
 export default function OrderConfirmedStep({
+ 
   onNext,
 }: Props) {
   return (

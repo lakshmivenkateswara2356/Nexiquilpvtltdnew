@@ -74,8 +74,8 @@ const selectedPlan = booking?.selectedPlan || null;
     useState(false);
 
 
-    const [backendData, setBackendData] = useState<any>(null);
-const [loading, setLoading] = useState(true);
+    const [, setBackendData] = useState<any>(null);
+const [, setLoading] = useState(true);
 
     const prefill = location.state?.customerPrefill || {};
 

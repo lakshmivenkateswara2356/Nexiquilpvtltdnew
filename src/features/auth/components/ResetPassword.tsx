@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 
-import { resetPassword } from "../../../core/api/authapi";
+// import { resetPassword } from "../../../core/api/authapi";
 
 export default function ResetPassword({
   setScreen,
@@ -99,13 +99,13 @@ export default function ResetPassword({
 
       setLoading(true);
 
-      const response: any =
-        await resetPassword({
-          phone,
-          otp,
-          newPassword,
-          confirmPassword,
-        });
+      // const response: any =
+      //   await resetPassword({
+      //     phone,
+      //     otp,
+      //     newPassword,
+      //     confirmPassword,
+      //   });
 
       localStorage.removeItem(
         "resetPhone"

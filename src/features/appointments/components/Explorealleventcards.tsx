@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import FilterBar from "../components/FilterBar";
 import ServiceCard from "../components/ServiceCard";
 import Serviceallcard from "../components/Servieceallcrd";
+import { Service } from "../services/service";
 
 /* ================= APIs ================= */
 
@@ -40,18 +41,7 @@ const SkeletonCard = () => {
 
 /* ================= TYPES ================= */
 
-interface Service {
-  id: string;
-  category: string;
-  title: string;
-  name: string;
-  location: string;
-  price: number;
-  rating: number;
-  meetingTypes: string[];
-  image: string;
-  isActive: boolean;
-}
+
 
 export default function ExploreServices({
   isSidebarOpen = false,
@@ -63,6 +53,8 @@ export default function ExploreServices({
   const [services, setServices] = useState<
     Service[]
   >([]);
+
+  
 
   /* ================= ALL SERVICES ================= */
 

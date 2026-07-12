@@ -29,9 +29,9 @@ export const getServices = async (): Promise<Service[]> => {
         rating: item.averageRating || 0,
 
         meetingTypes:
-          item.serviceModes?.map((mode: string) =>
-            mode.replaceAll("_", " ")
-          ) || [],
+  item.serviceModes?.map((mode: string) =>
+    mode.replace(/_/g, " ")
+  ) || [],
 
         image:
           item.primaryImageUrl ||

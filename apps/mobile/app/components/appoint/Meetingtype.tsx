@@ -50,7 +50,7 @@ export default function MeetingType({ meetingType, setMeetingType }: Props) {
                   }
                 >
                   {type === "inPerson"
-                    ? "In Person"
+                    ? " "
                     : type.charAt(0).toUpperCase() + type.slice(1)}
                 </Text>
               </View>

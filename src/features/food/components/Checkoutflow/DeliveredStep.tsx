@@ -12,7 +12,13 @@ import CheckoutLayout from "../CheckoutLayout";
 import OrderSummary from "../OrderSummary";
 import OrderTimeline from "../OrderTimeline";
 
-export default function DeliveredStep() {
+interface Props {
+  onBack: () => void;
+}
+
+export default function DeliveredStep({
+  onBack,
+}: Props) {
   const [rating, setRating] = useState(5);
 
   return (
@@ -146,19 +152,34 @@ export default function DeliveredStep() {
               "
             />
 
-            <button
-              className="
-                mt-6
-                h-[56px]
-                px-8
-                rounded-xl
-                bg-black
-                text-white
-                font-medium
-              "
-            >
-              Submit Review
-            </button>
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={onBack}
+                className="
+                  h-[56px]
+                  px-8
+                  rounded-xl
+                  border
+                  border-[#ECECEC]
+                  font-medium
+                "
+              >
+                Back
+              </button>
+
+              <button
+                className="
+                  h-[56px]
+                  px-8
+                  rounded-xl
+                  bg-black
+                  text-white
+                  font-medium
+                "
+              >
+                Submit Review
+              </button>
+            </div>
           </div>
         </div>
       }

@@ -2,8 +2,8 @@ import { useState } from "react";
 import {
   ArrowLeft,
   CreditCard,
-  Wallet,
-  Banknote,
+  // Wallet,
+  // Banknote,
 } from "lucide-react";
 
 import CheckoutLayout from "../CheckoutLayout";

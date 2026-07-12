@@ -5,6 +5,8 @@ import Platesub from "../../../Assets/Foodsectionimage/subscriptionplan.png";
 import Seasonfres from "../components/Seasonfresh";
 import Freshbowl from "../components/Freshbowl";
 import { useNavigate } from "react-router-dom";
+
+import Cardimg1 from "../../../Assets/Foodsectionimage/chicken.png";
 // ================= TYPES =================
 type Plan = {
   id: string;

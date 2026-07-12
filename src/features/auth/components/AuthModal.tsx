@@ -105,9 +105,7 @@ export default function AuthModal({
               )}
 
               {screen === "register" && (
-                <Register
-                  setScreen={setScreen}
-                />
+               <Register setScreen={setScreen} />
               )}
 
               {screen ===

@@ -4,7 +4,13 @@ import { useNavigate } from "react-router-dom";
 import { verifyOtp } from "../../auth/services/authApi";
 import { useAuth } from "../../../core/Context/AuthContext";
 
-export default function OtpVerify() {
+interface Props {
+  setScreen: (screen: string) => void;
+}
+
+export default function OtpVerify({
+  setScreen: _setScreen,
+}: Props) {
   const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
 

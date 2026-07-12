@@ -1,7 +1,7 @@
 import {
   ArrowLeft,
   ChevronDown,
-  MapPin,
+  // MapPin,
   Star,
   ArrowRight,
 } from "lucide-react";
@@ -25,6 +25,10 @@ const { addToCart } = useCart();
   );
 
   const [open, setOpen] = useState("description");
+
+  const handleProductClick = (productId: number) => {
+  navigate(`/food/product/${productId}`);
+};
   
 
   if (!product) {
@@ -323,8 +327,8 @@ const { addToCart } = useCart();
           >
             {relatedProducts.map((item) => (
              <div
-  key={product.id}
-  onClick={() => handleProductClick(product.id)}
+  key={item.id}
+ onClick={() => handleProductClick(item.id)}
   className="
     w-[285px]
     h-[300px]

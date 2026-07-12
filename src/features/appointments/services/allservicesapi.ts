@@ -40,10 +40,8 @@ export const getServicesAll = async (
     const paginatedData = allServices.slice(start, end);
 
     const services: Service[] = paginatedData.map(
-      (item: any, index: number) => ({
-        id: item.serviceId
-          ? `${item.serviceId}-${start}-${index}`
-          : `${start}-${index}`,
+      (item: any) => ({
+        id: item.serviceId || "",
 
         businessId: item.businessId || "",
 
@@ -63,7 +61,7 @@ export const getServicesAll = async (
 
         meetingTypes:
           item.serviceModes?.map((mode: string) =>
-            mode.replaceAll("_", " ")
+            mode.replace(/_/g, " ")
           ) || [],
 
         image:

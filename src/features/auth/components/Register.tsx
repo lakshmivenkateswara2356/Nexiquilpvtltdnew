@@ -26,9 +26,8 @@ export default function Register({
   const [showPassword, setShowPassword] =
     useState(false);
 
-  const [showConfirmPassword, setShowConfirmPassword] =
-    useState(false);
-
+const [showConfirmPassword, setShowConfirmPassword] =
+  useState(false);
   const [firstNameError, setFirstNameError] =
     useState("");
 
@@ -163,7 +162,7 @@ export default function Register({
       setLoading(true);
 
       const response = await registerUser({
-        role: "CUSTOMER",
+        
         firstName,
         lastName,
         phone,
@@ -198,12 +197,14 @@ export default function Register({
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") register();
-  };
+  // const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  //   if (e.key === "Enter") register();
+  // };
+  
 
   return (
     <div className="space-y-3">
+      
 
       {serverError && (
         <div className="bg-red-50 border border-red-200 text-red-600 text-sm p-3 rounded-lg">
@@ -289,13 +290,33 @@ export default function Register({
       </div>
 
       {/* CONFIRM PASSWORD */}
-      <input
-        type={showConfirmPassword ? "text" : "password"}
-        placeholder="Confirm Password"
-        className="w-full p-2 rounded-lg bg-gray-100 text-[14px]"
-        value={confirmPassword}
-        onChange={(e) => setConfirmPassword(e.target.value)}
-      />
+      <div className="relative">
+  <input
+    type={showConfirmPassword ? "text" : "password"}
+    placeholder="Confirm Password"
+    className="w-full p-2 pr-10 rounded-lg bg-gray-100 text-[14px]"
+    value={confirmPassword}
+    onChange={(e) =>
+      setConfirmPassword(e.target.value)
+    }
+  />
+
+  <button
+    type="button"
+    onClick={() =>
+      setShowConfirmPassword(
+        !showConfirmPassword
+      )
+    }
+    className="absolute right-3 top-1/2 -translate-y-1/2"
+  >
+    {showConfirmPassword ? (
+      <EyeOff size={18} />
+    ) : (
+      <Eye size={18} />
+    )}
+  </button>
+</div>
       {confirmPasswordError && (
         <p className="text-red-500 text-xs">{confirmPasswordError}</p>
       )}

@@ -14,6 +14,23 @@ import {
   EliteService,
 } from "../services/eliteServicesApi";
 
+
+type TilePosition =
+  | "farLeft"
+  | "left"
+  | "center"
+  | "right"
+  | "farRight";
+
+interface TileCardProps {
+  card: EliteService;
+  position: TilePosition;
+  onNavigate?: (
+    card: EliteService
+  ) => void;
+  sidebarOpen: boolean;
+}
+
 /* =========================
    MAP BACKEND → UI FORMAT
 ========================= */
@@ -24,7 +41,7 @@ import {
    ICON HELPER (FIXED)
 ========================= */
 
-const getIcon = (type) => {
+const getIcon = (type: string) =>  {
   const t = type.toLowerCase();
 
   if (t.includes("home")) return <HomeIcon size={8} />;
@@ -39,7 +56,9 @@ const getIcon = (type) => {
    3D POSITION STYLES (UNCHANGED)
 ========================= */
 
-const getPositionStyles = (sidebarOpen) => {
+const getPositionStyles = (
+  sidebarOpen: boolean
+) => {
   return sidebarOpen
     ? {
         farLeft: { x: -240, scale: 0.68, opacity: 0.6, rotateY: 45, z: -250, zIndex: 1, blur: "blur(1px)" },
@@ -234,29 +253,31 @@ export default function Tilecomp({
         cards.length
     ];
 
-  const visibleCards = [
-    {
-      position: "farLeft",
-      card: getCard(-2),
-    },
-    {
-      position: "left",
-      card: getCard(-1),
-    },
-    {
-      position: "center",
-      card: getCard(0),
-    },
-    {
-      position: "right",
-      card: getCard(1),
-    },
-    {
-      position: "farRight",
-      card: getCard(2),
-    },
-  ];
-
+  const visibleCards: {
+  position: TilePosition;
+  card: EliteService;
+}[] = [
+  {
+    position: "farLeft",
+    card: getCard(-2),
+  },
+  {
+    position: "left",
+    card: getCard(-1),
+  },
+  {
+    position: "center",
+    card: getCard(0),
+  },
+  {
+    position: "right",
+    card: getCard(1),
+  },
+  {
+    position: "farRight",
+    card: getCard(2),
+  },
+];
   return (
     <div
       className={`w-full flex items-center justify-center overflow-hidden px-2 transition-all duration-700 ${
@@ -282,7 +303,7 @@ export default function Tilecomp({
               <TileCard
                 key={card.id}
                 card={card}
-                position={position}
+                position={position as TilePosition}
                 onNavigate={onNavigate}
                 sidebarOpen={sidebarOpen}
               />

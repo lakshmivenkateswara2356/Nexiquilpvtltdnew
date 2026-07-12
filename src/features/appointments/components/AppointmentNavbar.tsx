@@ -8,7 +8,7 @@ import { useNavigate } from "react-router-dom";
 
 export default function Navbar() {
   const [openAuth, setOpenAuth] = useState(false);
-  const { user, logout } = useAuth();
+  const {logout } = useAuth();
   const navigate = useNavigate();
 
   // ✅ FIX: use token as source of truth

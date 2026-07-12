@@ -1,7 +1,7 @@
 // api/customerApi.ts
 
-import {homeApiResponse} from "../api/homeApi";
-import {mockServiceDetails }from "../api/serviceApi";
+import {getHomeData} from "../api/homeApi";
+import {getServiceDetails }from "../api/serviceApi";
 
 const USE_MOCK = true;
 
@@ -9,7 +9,7 @@ const USE_MOCK = true;
 
 export const getHome = async () => {
   if (USE_MOCK) {
-    return homeApiResponse;
+    return getHomeData;
   }
 
   const res = await fetch("/api/home");
@@ -20,7 +20,7 @@ export const getHome = async () => {
 
 export const getServiceDetail = async (id: string) => {
   if (USE_MOCK) {
-    return mockServiceDetails;
+    return getServiceDetails;
   }
 
   const res = await fetch(`/api/services/${id}`);

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Home,
-  CalendarCheck,Utensils,
+  CalendarCheck,
 } from "lucide-react";
 
 const menus = [

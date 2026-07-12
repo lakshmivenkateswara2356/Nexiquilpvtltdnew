@@ -28,7 +28,7 @@ export default function ConfirmationPage() {
   // ✅ SAFE DATE HANDLING
   const safeDate = booking?.date ? new Date(booking.date) : null;
 
-  const formatDate = (date) =>
+  const formatDate = (date: Date | string | null) =>
     date
       ? new Date(date).toLocaleDateString("en-US", {
           weekday: "long",

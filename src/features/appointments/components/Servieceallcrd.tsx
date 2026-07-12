@@ -17,43 +17,10 @@ import { useAuth } from "../../../core/Context/AuthContext";
 
 /* ================= TYPES ================= */
 
-interface ServiceData {
-  id?: string | number;
-  serviceId?: string | number;
 
-  title?: string;
-  serviceName?: string;
-
-  name?: string;
-  businessName?: string;
-
-  image?: string;
-  primaryImageUrl?: string;
-
-  category?: string;
-  categoryName?: string;
-
-  location?: string;
-  distanceInKm?: number;
-
-  rating?: number;
-  averageRating?: number;
-
-  price?: number;
-  minPrice?: number;
-
-  isActive?: boolean;
-  isInstant?: boolean;
-
-  meetingTypes?: string[];
-  meetingType?: string;
-  serviceModes?: string[];
-  tags?: string[];
-  tag?: string;
-}
 
 interface Props {
-  data: ServiceData;
+  data: any;
 }
 
 export default function ServiceCard({
@@ -204,10 +171,7 @@ export default function ServiceCard({
       return "Hybrid";
     }
 
-    return type.replaceAll(
-      "_",
-      " "
-    );
+    return type.replace(/_/g, " ");
   };
 
   /* =========================

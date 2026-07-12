@@ -349,20 +349,14 @@ console.log(
 
   /* ================= HANDLERS ================= */
 
-  const handleDateChange =
-    useCallback((date: Date | null) => {
-      setSelectedDate(date);
-    }, []);
+  
 
   const handleSlotChange =
     useCallback((slot: string | null) => {
       setSelectedSlot(slot);
     }, []);
 
-  const handleMeetingChange =
-    useCallback((type: string) => {
-      setMeetingType(type);
-    }, []);
+  
 
  const handleServiceChange =
   useCallback((service: any) => {

@@ -11,7 +11,7 @@ interface Restaurant {
 
 interface Props {
   title: string;
-  restaurants: Restaurant[];
+  restaurants?: Restaurant[];
 }
 
 export default function RestaurantSection({
@@ -45,7 +45,7 @@ export default function RestaurantSection({
           snap-mandatory
         "
       >
-        {restaurants.map((restaurant) => (
+        {restaurants?.map((restaurant) => (
           <div
             key={restaurant.id}
             className="

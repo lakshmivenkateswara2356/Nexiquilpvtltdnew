@@ -94,7 +94,7 @@ export default function ServiceSections() {
 
       <div>
         <h2 className="text-xl font-semibold mb-4">
-          Top Rated Serviceso
+          Top Rated Services
         </h2>
 
         <div

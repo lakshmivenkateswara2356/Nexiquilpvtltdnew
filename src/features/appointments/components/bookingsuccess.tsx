@@ -239,7 +239,7 @@ console.log("selectedPlan =", selectedPlan);
             </p>
 
             <p className="text-[15px] font-bold text-[#111827] mt-2 leading-none">
-              {meetingType || "Virtual"}
+              {meetingType || " "}
             </p>
           </div>
         </div>
