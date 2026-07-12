@@ -142,8 +142,11 @@ export default function RatingsSection() {
   }
 
   return (
-    <div className="bg-white px-0 sm:px-6 py-1 sm:py-16">
+    <div className="bg-white px-9 sm:px-6 py-1 sm:py-16">
       <div className="w-full sm:w-[90%] lg:w-[90%] mx-auto">
+         <h2 className="text-[30px] sm:text-2xl font-semibold text-gray-800">
+            Rating & Reviews
+          </h2>
 
         {/* TOP SECTION */}
         <div
@@ -153,20 +156,7 @@ export default function RatingsSection() {
             gap-6 mb-10
           "
         >
-          <h2 className="text-[30px] sm:text-2xl font-semibold text-gray-800">
-            Rating & Reviews
-          </h2>
-
-          <div
-            className="
-              flex flex-col sm:flex-row
-              items-start sm:items-center
-              gap-6 sm:gap-12
-            "
-          >
-
-            {/* AVG RATING */}
-            <div
+           <div
               className="
                 text-[48px] sm:text-[64px] lg:text-[88px]
                 font-semibold text-black leading-none
@@ -193,6 +183,18 @@ export default function RatingsSection() {
                 verified reviews
               </p>
             </div>
+         
+
+          <div
+            className="
+              flex flex-col sm:flex-row
+              items-start sm:items-center
+              gap-6 sm:gap-12
+            "
+          >
+
+            {/* AVG RATING */}
+           
 
             {/* BREAKDOWN */}
             <div className="space-y-3 w-full sm:w-auto">
@@ -292,7 +294,7 @@ export default function RatingsSection() {
               </div>
 
               {/* COMMENT */}
-              <p className="text-sm sm:text-[15px] text-gray-500 mt-4 leading-[28px]">
+              <p className="text-sm sm:text-[15px] text-gray-70 mt-4 leading-[28px]">
                 {review.comment}
               </p>
 

@@ -9,8 +9,10 @@ import {
   Dimensions,
   ScrollView,
 } from "react-native";
+
 import { useRouter } from "expo-router";
-import Business from "../../components/appoint/Demobusiness"
+import TileComp from "../../components/appoint/Tilecomp";
+
 const { width } = Dimensions.get("window");
 
 /* ================= SAFE IMAGE HANDLER ================= */
@@ -23,13 +25,16 @@ const getImageSource = (img: any) => {
     return { uri: img };
   }
 
-  return img; // require(...)
+  return img;
 };
 
 /* ================= SMALL CARD ================= */
 const SmallCard = ({ card, onPress }: any) => {
   return (
-    <TouchableOpacity style={styles.smallCard} onPress={() => onPress(card)}>
+    <TouchableOpacity
+      style={styles.smallCard}
+      onPress={() => onPress(card)}
+    >
       <View style={{ flex: 1 }}>
         <Text style={styles.tag}>{card.tag}</Text>
         <Text style={styles.title}>{card.title}</Text>
@@ -40,29 +45,12 @@ const SmallCard = ({ card, onPress }: any) => {
 
       <View style={styles.imageRow}>
         {card.images?.map((img: any, index: number) => (
-          <Image key={index} source={getImageSource(img)} style={styles.smallImage} />
+          <Image
+            key={index}
+            source={getImageSource(img)}
+            style={styles.smallImage}
+          />
         ))}
-      </View>
-    </TouchableOpacity>
-  );
-};
-
-/* ================= FEATURED CARD ================= */
-const FeaturedCard = ({ card, onPress }: any) => {
-  return (
-    <TouchableOpacity style={styles.featuredCard} onPress={() => onPress(card)}>
-      <Image source={getImageSource(card.image)} style={styles.featuredImage} />
-      <View style={styles.overlay} />
-
-      <View style={styles.featuredContent}>
-        <Text style={styles.category}>{card.category}</Text>
-        <Text style={styles.featuredTitle}>{card.title}</Text>
-        <Text style={styles.name}>{card.name}</Text>
-
-        <View style={styles.rowBetween}>
-          <Text style={styles.priceWhite}>₹{card.price || 500}</Text>
-          <Text style={styles.rating}>⭐ {card.rating}</Text>
-        </View>
       </View>
     </TouchableOpacity>
   );
@@ -73,7 +61,8 @@ export default function Appointmentdetails() {
   const router = useRouter();
 
   const [cards, setCards] = useState<any[]>([]);
-  const [activeFilter, setActiveFilter] = useState("Elite Partners");
+  const [activeFilter, setActiveFilter] =
+    useState("Elite Partners");
 
   useEffect(() => {
     setCards([
@@ -101,28 +90,6 @@ export default function Appointmentdetails() {
           require("../../assets/images/coloryhivimgs/appointments/doctorcard.png"),
         ],
       },
-
-      /* ✅ FIXED FEATURED DATA */
-      {
-        id: 3,
-        type: "featured",
-        category: "Beauty",
-        title: "Barber Shop",
-        name: "Snehitha",
-        rating: 4.7,
-        price: 300,
-        image: require("../../assets/images/coloryhivimgs/appointments/doctorcard.png"), // ✅ FIXED
-      },
-      {
-        id: 4,
-        type: "featured",
-        category: "Home",
-        title: "Electrician",
-        name: "Ravi",
-        rating: 4.5,
-        price: 500,
-        image: require("../../assets/images/coloryhivimgs/appointments/doctorcard.png"), // ✅ FIXED
-      },
     ]);
   }, []);
 
@@ -131,12 +98,6 @@ export default function Appointmentdetails() {
     [cards]
   );
 
-  const featuredCards = useMemo(
-    () => cards.filter((c) => c.type === "featured"),
-    [cards]
-  );
-
-  /* ✅ NAVIGATION */
   const handleNavigate = (card: any) => {
     const profile = {
       businessName: card.title,
@@ -147,8 +108,6 @@ export default function Appointmentdetails() {
       category: card.category || card.title,
     };
 
-    console.log("Navigating:", profile);
-
     router.push({
       pathname: "/appoint/demobusiness",
       params: {
@@ -157,25 +116,36 @@ export default function Appointmentdetails() {
     });
   };
 
-  const filters = ["Elite Partners", "Immediate Fit", "Flexible", "Safe"];
+  const filters = [
+    "Elite Partners",
+    "Immediate Fit",
+    "Flexible",
+    "Safe",
+  ];
 
   return (
     <View style={styles.container}>
       {/* FILTERS */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+      >
         {filters.map((item, index) => (
           <TouchableOpacity
             key={index}
             onPress={() => setActiveFilter(item)}
             style={[
               styles.filterBtn,
-              activeFilter === item && styles.activeFilter,
+              activeFilter === item &&
+                styles.activeFilter,
             ]}
           >
             <Text
               style={[
                 styles.filterText,
-                activeFilter === item && { color: "#fff" },
+                activeFilter === item && {
+                  color: "#fff",
+                },
               ]}
             >
               {item}
@@ -184,18 +154,24 @@ export default function Appointmentdetails() {
         ))}
       </ScrollView>
 
-      {/* LIST */}
+      {/* TILE CAROUSEL */}
+      <TileComp onNavigate={handleNavigate} />
+
+      {/* SMALL CARDS LIST */}
       <FlatList
-        data={[...smallCards, ...featuredCards]}
-        keyExtractor={(item) => item.id.toString()}
-        contentContainerStyle={{ paddingBottom: 100 }}
-        renderItem={({ item }) =>
-          item.type === "small" ? (
-            <SmallCard card={item} onPress={handleNavigate} />
-          ) : (
-            <FeaturedCard card={item} onPress={handleNavigate} />
-          )
+        data={smallCards}
+        keyExtractor={(item) =>
+          item.id.toString()
         }
+        contentContainerStyle={{
+          paddingBottom: 100,
+        }}
+        renderItem={({ item }) => (
+          <SmallCard
+            card={item}
+            onPress={handleNavigate}
+          />
+        )}
       />
     </View>
   );
@@ -203,10 +179,10 @@ export default function Appointmentdetails() {
 
 /* ================= STYLES ================= */
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F7F9", paddingTop: 10 ,
-    height: "100%",
-    width: "100%",
-    
+  container: {
+    flex: 1,
+    backgroundColor: "white",
+    paddingTop: 10,
   },
 
   filterBtn: {
@@ -217,9 +193,14 @@ const styles = StyleSheet.create({
     marginHorizontal: 5,
   },
 
-  activeFilter: { backgroundColor: "#2A88BF" },
+  activeFilter: {
+    backgroundColor: "#2A88BF",
+  },
 
-  filterText: { fontSize: 12, color: "#333" },
+  filterText: {
+    fontSize: 12,
+    color: "#333",
+  },
 
   smallCard: {
     flexDirection: "row",
@@ -236,42 +217,36 @@ const styles = StyleSheet.create({
     color: "#fff",
     paddingHorizontal: 6,
     borderRadius: 10,
+    alignSelf: "flex-start",
   },
 
-  title: { fontSize: 18, fontWeight: "600" },
-  location: { fontSize: 12, color: "#555" },
-  startText: { fontSize: 10 },
-  price: { fontSize: 22, fontWeight: "bold" },
-
-  imageRow: { flexDirection: "row" },
-  smallImage: { width: 60, height: 100, borderRadius: 10, marginLeft: 5 },
-
-  featuredCard: {
-    height:"330",
-    margin: 10,
-    borderRadius: 20,
-    overflow: "hidden",
+  title: {
+    fontSize: 16,
+    fontWeight: "600",
   },
 
-  featuredImage: { width: "100%", height: "100%" },
-
-  overlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(0,0,0,0.4)",
+  location: {
+    fontSize: 12,
+    color: "#555",
   },
 
-  featuredContent: { position: "absolute", bottom: 10, left: 10 },
+  startText: {
+    fontSize: 9,
+  },
 
-  category: { color: "#fff", fontSize: 10 },
-  featuredTitle: { color: "#fff", fontSize: 18, fontWeight: "bold" },
-  name: { color: "#ddd", fontSize: 12 },
+  price: {
+    fontSize: 19,
+    fontWeight: "bold",
+  },
 
-  rowBetween: {
+  imageRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    width: width - 40,
   },
 
-  priceWhite: { color: "#fff", fontSize: 18 },
-  rating: { color: "#fff", fontSize: 12 },
+  smallImage: {
+    width: 80,
+    height: 124,
+    borderRadius: 22,
+    marginLeft: 5,
+  },
 });

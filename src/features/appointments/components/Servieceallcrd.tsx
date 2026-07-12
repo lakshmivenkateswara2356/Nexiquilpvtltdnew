@@ -7,60 +7,167 @@ import {
   Laptop,
 } from "lucide-react";
 
-import { useState, useEffect } from "react";
+import {
+  useState,
+  useEffect,
+} from "react";
 
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../../core/Context/AuthContext";
+
+/* ================= TYPES ================= */
+
+interface ServiceData {
+  id?: string | number;
+  serviceId?: string | number;
+
+  title?: string;
+  serviceName?: string;
+
+  name?: string;
+  businessName?: string;
+
+  image?: string;
+  primaryImageUrl?: string;
+
+  category?: string;
+  categoryName?: string;
+
+  location?: string;
+  distanceInKm?: number;
+
+  rating?: number;
+  averageRating?: number;
+
+  price?: number;
+  minPrice?: number;
+
+  isActive?: boolean;
+  isInstant?: boolean;
+
+  meetingTypes?: string[];
+  meetingType?: string;
+  serviceModes?: string[];
+  tags?: string[];
+  tag?: string;
+}
+
+interface Props {
+  data: ServiceData;
+}
 
 export default function ServiceCard({
   data,
-}) {
-  const [fav, setFav] = useState(false);
+}: Props) {
+  const [fav, setFav] =
+    useState<boolean>(false);
 
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
 
   if (!data) return null;
 
-  const isActive = data.isActive ?? true;
+  /* =========================
+     BACKEND DATA MAPPING
+  ========================= */
+
+  const serviceId =
+    data?.serviceId || data?.id;
+
+  const title =
+    data?.serviceName || data?.title;
+
+  const businessName =
+    data?.businessName || data?.name;
+
+  const image =
+    data?.primaryImageUrl ||
+    data?.image ||
+    "https://placehold.co/400x400?text=Service";
+
+  const category =
+    data?.categoryName ||
+    data?.category;
+
+  const location =
+    data?.location ||
+    (data?.distanceInKm
+      ? `${data?.distanceInKm} km away`
+      : "Nearby");
+
+  const rating =
+    data?.averageRating ||
+    data?.rating ||
+    0;
+
+  const price =
+    data?.minPrice ||
+    data?.price ||
+    0;
+
+  const isActive =
+    data?.isInstant ??
+    data?.isActive ??
+    true;
+
+  /* =========================
+     DEBUG
+  ========================= */
 
   useEffect(() => {
-    console.log("FULL DATA:", data);
+    console.log(
+      "SERVICE CARD DATA:",
+      data
+    );
   }, [data]);
 
   /* =========================
      HANDLE MEETING TYPES
   ========================= */
 
-  let rawTypes =
-    data.meetingTypes ||
-    data.meetingType ||
-    data.tags ||
-    data.tag ||
+  let rawTypes:
+    | string[]
+    | string =
+    data?.serviceModes ||
+    data?.meetingTypes ||
+    data?.meetingType ||
+    data?.tags ||
+    data?.tag ||
     [];
 
-  let meetingTypes = [];
+  let meetingTypes: string[] = [];
 
   if (Array.isArray(rawTypes)) {
     meetingTypes = rawTypes;
-  } else if (typeof rawTypes === "string") {
-    meetingTypes = rawTypes.split(",");
+  } else if (
+    typeof rawTypes === "string"
+  ) {
+    meetingTypes =
+      rawTypes.split(",");
   }
 
   if (meetingTypes.length === 0) {
-    meetingTypes = ["Home Visit"];
+    meetingTypes = ["IN_PERSON"];
   }
 
   meetingTypes = meetingTypes
-    .map((t) => t.trim())
+    .map((t) => String(t).trim())
     .filter(Boolean);
 
   /* =========================
      ICON HELPER
   ========================= */
 
-  const getIcon = (type) => {
-    const t = type.toLowerCase();
+  const getIcon = (
+    type: string
+  ) => {
+    const t =
+      type.toLowerCase();
 
-    if (t.includes("home")) {
+    if (
+      t.includes("home") ||
+      t.includes("in_person")
+    ) {
       return <HomeIcon size={10} />;
     }
 
@@ -79,20 +186,60 @@ export default function ServiceCard({
   };
 
   /* =========================
+     FORMAT LABEL
+  ========================= */
+
+  const formatMeetingType = (
+    type: string
+  ): string => {
+    if (type === "IN_PERSON") {
+      return "In Person";
+    }
+
+    if (type === "VIRTUAL") {
+      return "Virtual";
+    }
+
+    if (type === "HYBRID") {
+      return "Hybrid";
+    }
+
+    return type.replaceAll(
+      "_",
+      " "
+    );
+  };
+
+  /* =========================
      HANDLE NAVIGATION
   ========================= */
 
-  const handleNavigate = () => {
-    console.log("CARD CLICKED");
+  const handleNavigate = (): void => {
+  console.log("CARD CLICKED");
 
-    console.log("NAVIGATING TO:", data?.id);
+  if (!isAuthenticated) {
+    console.log(
+      "USER NOT LOGGED IN - REDIRECTING TO LOGIN"
+    );
 
-    navigate(`/Business/${data?.id}`, {
+    navigate("/auth");
+
+    return;
+  }
+
+  console.log(
+    "USER LOGGED IN - OPENING BUSINESS PROFILE"
+  );
+
+  navigate(
+    `/Business/${serviceId}`,
+    {
       state: {
         card: data,
       },
-    });
-  };
+    }
+  );
+};
 
   return (
     <div
@@ -100,30 +247,57 @@ export default function ServiceCard({
       className="
         group
         relative
-        w-[285px]
-        h-[300px]
+       w-[220px]
+h-[270px]
         rounded-[40px]
         overflow-hidden
         cursor-pointer
         hover:shadow-[0_0_15px_rgb(99,180,226),0_0_10px_rgb(155,206,234)]
-        transition-all duration-500
+        transition-all
+        duration-500
       "
     >
       {/* IMAGE */}
 
-      <img
-        src={data?.image}
-        alt={data?.title}
-        className="
-          absolute
-          w-full
-          h-full
-          object-cover
-          group-hover:scale-105
-          transition-transform
-          duration-700
-        "
-      />
+      {
+  image ? (
+    <img
+      src={image}
+      alt={title || "Service"}
+      onError={(e) => {
+        e.currentTarget.onerror = null;
+        e.currentTarget.style.display = "none";
+      }}
+      className="
+        absolute
+        w-full
+        h-full
+        object-cover
+        group-hover:scale-105
+        transition-transform
+        duration-700
+      "
+    />
+  ) : (
+    <div
+      className="
+        absolute
+        inset-0
+        bg-gradient-to-br
+        from-[#1e293b]
+        via-[#334155]
+        to-[#475569]
+        flex
+        items-center
+        justify-center
+      "
+    >
+      <span className="text-white text-sm font-medium">
+        No Image Available
+      </span>
+    </div>
+  )
+}
 
       {/* OVERLAY */}
 
@@ -133,7 +307,7 @@ export default function ServiceCard({
 
       <div className="absolute top-3 left-3 z-20">
         <span className="text-[10px] uppercase bg-white/40 border border-white/20 backdrop-blur-md px-3 py-[3px] rounded-full text-white">
-          {data?.category}
+          {category}
         </span>
       </div>
 
@@ -192,20 +366,22 @@ export default function ServiceCard({
       {/* CONTENT */}
 
       <div className="relative z-10 h-full flex flex-col justify-end text-white">
-        <div className="absolute bottom-0 w-full h-[150px] backdrop-blur-[10px]" />
+        <div className="absolute bottom-0 w-full h-[120px] backdrop-blur-[10px]" />
 
         {/* PROFILE */}
 
-        <div className="absolute bottom-[135px] left-4 z-20">
-          <div className="flex justify-between items-center gap-[149px]">
+        <div className="absolute bottom-[110px] left-4 z-20">
+          <div className="flex justify-between items-center gap-[110px]">
             <img
               src={`https://randomuser.me/api/portraits/women/${
-                data?.id + 10
+                Math.floor(
+                  Math.random() * 90
+                ) + 1
               }.jpg`}
-              alt={data?.name}
+              alt={businessName}
               className="
-                w-[50px]
-                h-[50px]
+                w-[40px]
+                h-[40px]
                 rounded-full
                 border-2
                 border-white
@@ -214,8 +390,8 @@ export default function ServiceCard({
               "
             />
 
-            <div className="flex items-center gap-1 mt-[20px] px-2 py-[2px] bg-white text-black text-[10px] rounded">
-              ⭐ {data?.rating}
+            <div className="flex items-center h-[20px] w-[50px] gap-1 mt-[20px] px-2 py-[2px] bg-white text-black text-[9px] rounded">
+              ⭐ {rating}
             </div>
           </div>
 
@@ -243,15 +419,15 @@ export default function ServiceCard({
 
         <div className="relative px-4 pb-3 mt-[160px] flex justify-between items-start gap-2">
           <div className="flex flex-col gap-1 flex-1 min-w-0">
-            <h2 className="text-[16px] font-semibold w-[170px] overflow-hidden whitespace-nowrap text-ellipsis">
-              {data?.title}
+            <h2 className="text-[13px] font-semibold w-[auto] overflow-hidden whitespace-nowrap text-ellipsis">
+              {title}
             </h2>
 
             <p
               className="text-[10px] text-white/90"
-              title={data?.name}
+              title={businessName}
             >
-              {data?.name}
+              {businessName}
             </p>
 
             <div className="flex items-center gap-1 text-[10px]">
@@ -260,16 +436,16 @@ export default function ServiceCard({
                 color="#7C0002"
               />
 
-              {data?.location}
+              {location}
             </div>
 
-            <div className="mt-1">
+            <div className="mt-0">
               <p className="text-[9px] text-white/80">
                 Price starts from
               </p>
 
               <p className="text-[20px] font-bold leading-none">
-                ₹{data?.price}
+                ₹{price}
               </p>
             </div>
           </div>
@@ -287,7 +463,7 @@ export default function ServiceCard({
                     px-2
                     py-[2px]
                     rounded-full
-                    text-[9px]
+                    text-[7px]
                     flex
                     items-center
                     gap-1
@@ -296,7 +472,9 @@ export default function ServiceCard({
                 >
                   {getIcon(type)}
 
-                  {type}
+                  {formatMeetingType(
+                    type
+                  )}
                 </span>
               )
             )}

@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 
@@ -5,30 +7,206 @@ import FilterBar from "../components/FilterBar";
 import ServiceCard from "../components/ServiceCard";
 import Serviceallcard from "../components/Servieceallcrd";
 
-import { Service } from "../services/service";
-import { getServices } from "../services/serviceApi";
+/* ================= APIs ================= */
+
+import { getHomeData } from "../../../core/api/homeApi";
+import { getServicesAll } from "../services/allservicesapi";
+
+const SkeletonCard = () => {
+  return (
+    <div className="w-[220px] h-[270px] rounded-[40px] bg-gray-200 animate-pulse relative overflow-hidden">
+
+      {/* CATEGORY */}
+      <div className="absolute top-3 left-3 w-16 h-5 bg-gray-300 rounded-full" />
+
+      {/* FAVORITE */}
+      <div className="absolute top-3 right-3 w-10 h-10 bg-gray-300 rounded-full" />
+
+      {/* PROFILE */}
+      <div className="absolute bottom-[115px] left-4 flex items-center gap-3">
+        <div className="w-10 h-10 rounded-full bg-gray-300" />
+        <div className="w-12 h-4 bg-gray-300 rounded" />
+      </div>
+
+      {/* TEXT */}
+      <div className="absolute bottom-10 left-4 space-y-2">
+        <div className="w-28 h-3 bg-gray-300 rounded" />
+        <div className="w-20 h-3 bg-gray-300 rounded" />
+        <div className="w-24 h-3 bg-gray-300 rounded" />
+      </div>
+    </div>
+  );
+};
+
+/* ================= TYPES ================= */
+
+interface Service {
+  id: string;
+  category: string;
+  title: string;
+  name: string;
+  location: string;
+  price: number;
+  rating: number;
+  meetingTypes: string[];
+  image: string;
+  isActive: boolean;
+}
 
 export default function ExploreServices({
   isSidebarOpen = false,
+}: {
+  isSidebarOpen?: boolean;
 }) {
-  const [services, setServices] = useState<Service[]>([]);
-  const [filtered, setFiltered] = useState<Service[]>([]);
-  const [loading, setLoading] = useState(true);
+  /* ================= TOP PICKS ================= */
 
-  /* SHOW INITIALLY */
+  const [services, setServices] = useState<
+    Service[]
+  >([]);
 
-  const [visibleCount, setVisibleCount] =
-    useState(12);
+  /* ================= ALL SERVICES ================= */
 
-  /* ================= FETCH ================= */
+  const [allServices, setAllServices] =
+    useState<Service[]>([]);
+
+  const [filtered, setFiltered] = useState<
+    Service[]
+  >([]);
+
+  /* ================= PAGINATION ================= */
+
+  const [page, setPage] = useState(0);
+
+  const [hasMore, setHasMore] =
+    useState(true);
+
+  /* ================= LOADING ================= */
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const [loadingMore, setLoadingMore] =
+    useState(false);
+
+  /* ================= FILTER ================= */
+
+  const [filterType, setFilterType] =
+    useState("All");
+
+  const [searchText, setSearchText] =
+    useState("");
+
+  /* ================= FETCH INITIAL ================= */
 
   useEffect(() => {
-    getServices().then((res) => {
-      setServices(res);
-      setFiltered(res);
-      setLoading(false);
-    });
+    fetchInitialData();
   }, []);
+
+  const fetchInitialData = async () => {
+    try {
+      setLoading(true);
+
+      // Fetch home data ONCE and derive both top-picks and all-services from it.
+      const homeData = await getHomeData();
+
+      /* ================= TOP PICKS ================= */
+
+      const topPicksRaw: any[] =
+        homeData?.discoverySections?.topPicks || [];
+
+      const topPicksData: Service[] = topPicksRaw.map((item: any) => ({
+        id: item.serviceId || "",
+        businessId: item.businessId || "",
+        category: item.categoryName || "",
+        title: item.serviceName || "",
+        name: item.businessName || "",
+        location: item.distanceInKm ? `${item.distanceInKm} km away` : "Nearby",
+        price: item.minPrice || 0,
+        rating: item.averageRating || 0,
+        meetingTypes: item.serviceModes?.map((m: string) => m.replaceAll("_", " ")) || [],
+        image: item.primaryImageUrl || "https://placehold.co/400x400?text=Service",
+        isActive: item.isInstant ?? true,
+      }));
+
+      setServices(topPicksData);
+
+      /* ================= ALL SERVICES (page 0) ================= */
+
+      const response = await getServicesAll(0, 20);
+
+      setAllServices(response.content);
+      setFiltered(response.content);
+      setHasMore(response.hasMore);
+      setPage(0);
+    } catch (error) {
+      console.log(
+        "ERROR FETCHING SERVICES:",
+        error
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  /* ================= LOAD MORE ================= */
+
+  const handleLoadMore = async () => {
+    try {
+      setLoadingMore(true);
+
+      const nextPage = page + 1;
+
+      const response =
+        await getServicesAll(
+          nextPage,
+          20
+        );
+
+      const updatedServices = [
+        ...allServices,
+        ...response.content,
+      ];
+
+      setAllServices(updatedServices);
+
+      /* ================= APPLY FILTER AGAIN ================= */
+
+      let data = [...updatedServices];
+
+      if (searchText) {
+        data = data.filter((item) =>
+          item.title
+            .toLowerCase()
+            .includes(
+              searchText.toLowerCase()
+            )
+        );
+      }
+
+      if (filterType !== "All") {
+        data = data.filter((item) =>
+          item.category
+            .toLowerCase()
+            .includes(
+              filterType.toLowerCase()
+            )
+        );
+      }
+
+      setFiltered(data);
+
+      setPage(nextPage);
+
+      setHasMore(response.hasMore);
+    } catch (error) {
+      console.log(
+        "LOAD MORE ERROR:",
+        error
+      );
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   /* ================= FILTER ================= */
 
@@ -39,7 +217,13 @@ export default function ExploreServices({
     type: string;
     search: string;
   }) => {
-    let data = [...services];
+    setFilterType(type);
+
+    setSearchText(search);
+
+    let data = [...allServices];
+
+    /* ================= SEARCH ================= */
 
     if (search) {
       data = data.filter((item) =>
@@ -48,6 +232,8 @@ export default function ExploreServices({
           .includes(search.toLowerCase())
       );
     }
+
+    /* ================= CATEGORY ================= */
 
     if (type !== "All") {
       data = data.filter((item) =>
@@ -58,40 +244,52 @@ export default function ExploreServices({
     }
 
     setFiltered(data);
-
-    /* RESET */
-
-    setVisibleCount(12);
   };
 
   /* ================= LOADING ================= */
 
-  if (loading) {
-    return (
-      <div className="w-full py-24 flex justify-center items-center">
-        <div className="text-gray-500 text-sm">
-          Loading services...
+ if (loading) {
+  return (
+    <div className="w-full px-2 md:px-4 py-8">
+
+      {/* HEADER SKELETON */}
+      <div className="mb-8 space-y-3">
+        <div className="h-8 w-80 bg-gray-200 animate-pulse rounded" />
+        <div className="h-4 w-[500px] bg-gray-200 animate-pulse rounded" />
+      </div>
+
+      {/* FILTER SKELETON */}
+      <div className="h-12 w-full bg-gray-200 animate-pulse rounded-lg mb-10" />
+
+      {/* TOP PICKS SKELETON */}
+      <div className="mb-10">
+        <div className="h-6 w-40 bg-gray-200 animate-pulse rounded mb-5" />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-6">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <SkeletonCard key={i} />
+          ))}
         </div>
       </div>
-    );
-  }
+
+      {/* ALL SERVICES SKELETON */}
+      <div className="space-y-5">
+        <div className="h-6 w-48 bg-gray-200 animate-pulse rounded" />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-6">
+          {Array.from({ length: 10 }).map((_, i) => (
+            <SkeletonCard key={i} />
+          ))}
+        </div>
+      </div>
+
+    </div>
+  );
+}
 
   /* ================= TOP PICKS ================= */
 
   const topPicks = services.slice(0, 8);
-
-  /* ================= VISIBLE ================= */
-
-  const visibleServices = filtered.slice(
-    0,
-    visibleCount
-  );
-
-  /* ================= LOAD MORE ================= */
-
-  const handleLoadMore = () => {
-    setVisibleCount((prev) => prev + 12);
-  };
 
   return (
     <div className="w-full px-2 md:px-4 py-8">
@@ -130,11 +328,11 @@ export default function ExploreServices({
               leading-relaxed
             "
           >
-            CALOR’YE HIVE is a unified lifestyle
-            platform combining nutrition,
-            wellness, premium experiences,
-            personal styling, and modern digital
-            services.
+            CALOR’YE HIVE is a unified
+            lifestyle platform combining
+            nutrition, wellness, premium
+            experiences, personal styling,
+            and modern digital services.
           </p>
         </div>
 
@@ -149,7 +347,8 @@ export default function ExploreServices({
           "
         >
           <span>
-            {filtered.length} Services Available
+            {filtered.length} Services
+            Available
           </span>
         </div>
       </div>
@@ -157,13 +356,15 @@ export default function ExploreServices({
       {/* ================= FILTER ================= */}
 
       <FilterBar
-        onFilterChange={handleFilterChange}
+        onFilterChange={
+          handleFilterChange
+        }
       />
 
       {/* ================= TOP PICKS ================= */}
 
-      <div className="mt-10">
-        <div className="flex items-center justify-between mb-5">
+      <div className="mt-10 ">
+        <div className="flex  items-center justify-between mb-5">
           <h2
             className="
               text-[24px]
@@ -187,25 +388,26 @@ export default function ExploreServices({
         </div>
 
         <div
-          className="
-            flex
-            gap-5
-            overflow-x-auto
-            pb-4
-            scroll-smooth
-            no-scrollbar
-          "
-        >
+  className="
+    flex
+    gap-6
+    overflow-x-auto
+    scrollbar-hide
+    pb-2
+  "
+>
           {topPicks.map((item) => (
             <div
               key={item.id}
               className="
-                min-w-[290px]
-                max-w-[290px]
+               
                 flex-shrink-0
+               
               "
             >
-              <ServiceCard data={item} />
+              <ServiceCard
+                data={item}
+              />
             </div>
           ))}
         </div>
@@ -226,8 +428,7 @@ export default function ExploreServices({
           </h2>
 
           <span className="text-sm text-gray-500">
-            Showing {visibleServices.length} of{" "}
-            {filtered.length}
+            Showing {filtered.length} Services
           </span>
         </div>
 
@@ -251,27 +452,30 @@ export default function ExploreServices({
                   grid-cols-1
                   sm:grid-cols-2
                   lg:grid-cols-3
-                  2xl:grid-cols-4
+                  2xl:grid-cols-5
                 `
             }
           `}
         >
-          {visibleServices.map((item) => (
+          {filtered.map((item) => (
             <div
               key={item.id}
               className="w-full"
             >
-              <Serviceallcard data={item} />
+              <Serviceallcard
+                data={item}
+              />
             </div>
           ))}
         </div>
 
         {/* ================= LOAD MORE ================= */}
 
-        {visibleCount < filtered.length && (
+        {hasMore && (
           <div className="flex justify-center mt-12">
             <button
               onClick={handleLoadMore}
+              disabled={loadingMore}
               className="
                 group
                 h-[56px]
@@ -286,10 +490,13 @@ export default function ExploreServices({
                 transition-all
                 duration-300
                 shadow-lg
+                disabled:opacity-50
               "
             >
               <span className="text-sm font-medium">
-                Explore More
+                {loadingMore
+                  ? "Loading..."
+                  : "Show More"}
               </span>
 
               <div

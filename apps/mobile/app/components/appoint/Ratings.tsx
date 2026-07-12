@@ -11,7 +11,7 @@ export default function RatingsSection() {
       const mockReviews = [
         {
           id: 1,
-          name: "James Gosh",
+          name: "James Goshk",
           rating: 4,
           comment: "Very professional service.",
           likes: 12,

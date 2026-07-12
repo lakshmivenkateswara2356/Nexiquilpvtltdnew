@@ -99,12 +99,12 @@ function BusinessProfileCard({ profile }: { profile?: Profile }) {
             {/* Profile Image */}
             <div className="relative z-10 rounded-full p-[4px] bg-white">
               <img
-                src={profile.image || "https://via.placeholder.com/200"}
+                src={profile.image || "https://placehold.co/200x200"}
                 loading="lazy"
                 alt="profile"
                 onError={(e: any) => {
                   e.currentTarget.src =
-                    "https://via.placeholder.com/200";
+                    "https://placehold.co/200x200";
                 }}
                 className="
                   w-[90px] h-[90px]

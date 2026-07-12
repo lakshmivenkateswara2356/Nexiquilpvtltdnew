@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { useState, useEffect } from "react";
+import { useAuth } from "../../../core/Context/AuthContext";
 
 import { useNavigate } from "react-router-dom";
 
@@ -23,6 +24,7 @@ export default function ServiceCard({
   const [fav, setFav] = useState(false);
 
   const navigate = useNavigate();
+const { isAuthenticated } = useAuth();
 
   if (!data) return null;
 
@@ -89,25 +91,35 @@ export default function ServiceCard({
   ========================= */
 
   const handleNavigate = () => {
-    console.log("CARD CLICKED");
+  console.log("CARD CLICKED");
 
-    console.log("NAVIGATING TO:", data.id);
+  if (!isAuthenticated) {
+    console.log(
+      "USER NOT LOGGED IN - REDIRECTING TO LOGIN"
+    );
 
-    navigate(`/Business/${data.id}`, {
-      state: {
-        card: data,
-      },
-    });
-  };
+    navigate("/auth");
+    return;
+  }
 
+  console.log(
+    "USER LOGGED IN - OPENING BUSINESS PROFILE"
+  );
+
+  navigate(`/Business/${data.id}`, {
+    state: {
+      card: data,
+    },
+  });
+};
   return (
     <div
       onClick={handleNavigate}
       className="
         group
         relative
-        w-[285px]
-        h-[300px]
+        w-[220px]
+h-[270px]
         rounded-[40px]
         overflow-hidden
         cursor-pointer
@@ -198,20 +210,20 @@ export default function ServiceCard({
       {/* CONTENT */}
 
       <div className="relative z-10 h-full flex flex-col justify-end text-white">
-        <div className="absolute bottom-0 w-full h-[150px] backdrop-blur-[10px]" />
+        <div className="absolute bottom-0  w-full h-[130px] backdrop-blur-[10px]" />
 
         {/* PROFILE */}
 
-        <div className="absolute bottom-[135px] left-4 z-20">
-          <div className="flex justify-between items-center gap-[149px]">
+        <div className="absolute bottom-[115px] left-4 z-20">
+          <div className="flex justify-between items-center gap-[109px]">
             <img
               src={`https://randomuser.me/api/portraits/women/${
                 data.id + 10
               }.jpg`}
               alt={data.name}
               className="
-                w-[50px]
-                h-[50px]
+                w-[40px]
+                h-[40px]
                 rounded-full
                 border-2
                 border-white
@@ -249,7 +261,7 @@ export default function ServiceCard({
 
         <div className="relative px-4 pb-3 mt-[160px] flex justify-between items-start gap-2">
           <div className="flex flex-col gap-1 flex-1 min-w-0">
-            <h2 className="text-[16px] font-semibold w-[170px] overflow-hidden whitespace-nowrap text-ellipsis">
+            <h2 className="text-[13px] font-semibold w-[auto]  overflow-hidden whitespace-nowrap text-ellipsis">
               {data.title}
             </h2>
 
@@ -269,7 +281,7 @@ export default function ServiceCard({
               {data.location}
             </div>
 
-            <div className="mt-1">
+            <div className="mt-0">
               <p className="text-[9px] text-white/80">
                 Price starts from
               </p>
@@ -291,7 +303,7 @@ export default function ServiceCard({
                     bg-white
                     text-black
                     px-2
-                    py-[2px]
+                    py-[1px]
                     rounded-full
                     text-[9px]
                     flex

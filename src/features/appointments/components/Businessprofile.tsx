@@ -37,6 +37,8 @@ import BusinessProfileCard from "../components/BusinessProfileCard";
 import Footer from "../../appointments/components/Footerapn";
 import PricingPlans from "./PricingPlans";
 
+import { getServiceDetails } from "../../../core/api/serviceApi";
+
 import QRCode from "react-qr-code";
 
 export default function BusinessProfilePage() {
@@ -49,6 +51,76 @@ export default function BusinessProfilePage() {
   /* ================= GET CARD DATA ================= */
 
   const cardData = location.state?.card;
+
+
+  const [serviceDetails, setServiceDetails] =
+  useState<any>(null);
+
+const [pricingOptions, setPricingOptions] =
+  useState<any[]>([]);
+
+
+  const [selectedService, setSelectedService] =
+  useState<any>(null);
+
+   
+
+console.log(
+  "SERVICE ID =",
+  selectedService?.id
+);
+
+  console.log(selectedService);
+
+const [selectedPlan, setSelectedPlan] =
+  useState<any>(null);
+
+  useEffect(() => {
+  console.log(
+    "SELECTED PLAN =",
+    selectedPlan
+  );
+}, [selectedPlan]);
+
+
+const loadServiceDetails = async (
+  serviceId: string
+) => {
+  try {
+    console.log(
+      "CALLING API FOR SERVICE:",
+      serviceId
+    );
+
+    const response =
+      await getServiceDetails(serviceId);
+
+    console.log(
+      "SERVICE DETAILS",
+      response
+    );
+
+    setServiceDetails(response);
+
+    const plans =
+      response?.pricingOptions || [];
+
+    console.log(
+      "PRICING OPTIONS FROM API",
+      plans
+    );
+
+    setPricingOptions(plans);
+  } catch (error) {
+    console.log(
+      "SERVICE API ERROR",
+      error
+    );
+  }
+};
+
+
+
 
   /* ================= MOCK BUSINESS DATABASE ================= */
 
@@ -109,163 +181,7 @@ export default function BusinessProfilePage() {
         },
       ],
     },
-
-    2: {
-      id: "2",
-
-      title: "Beautician",
-
-      name: "K. Snehitha",
-
-      image:
-        "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9",
-
-      cover:
-        "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9",
-
-      rating: 4.6,
-
-      location:
-        "Banjara Hills, Hyderabad",
-
-      price: "700",
-
-      category: "Beauty",
-
-      reviews: 98,
-
-      bookings: 180,
-
-      experience: "3 Years",
-
-      response: "10 mins",
-
-      about:
-        "Certified beauty expert providing luxury beauty and wellness experiences at home.",
-
-      services: [
-        {
-          id: 1,
-          name: "Hair Spa",
-          price: "₹999",
-          duration: "1 Hour",
-        },
-
-        {
-          id: 2,
-          name: "Skin Glow Facial",
-          price: "₹1299",
-          duration: "1 Hour",
-        },
-      ],
-    },
-
-    3: {
-      id: "3",
-
-      title:
-        "Attorney & Law Services",
-
-      name: "Adv. Priya Sharma",
-
-      image:
-        "https://images.unsplash.com/photo-1589829545856-d10d557cf95f",
-
-      cover:
-        "https://images.unsplash.com/photo-1589829545856-d10d557cf95f",
-
-      rating: 4.8,
-
-      location: "Hyderabad",
-
-      price: "999",
-
-      category: "Legal",
-
-      reviews: 312,
-
-      bookings: 410,
-
-      experience: "8 Years",
-
-      response: "15 mins",
-
-      about:
-        "Experienced legal advisor specializing in corporate law, family disputes, documentation, and legal consultation.",
-
-      services: [
-        {
-          id: 1,
-          name: "Legal Consultation",
-          price: "₹999",
-          duration: "45 mins",
-        },
-
-        {
-          id: 2,
-          name: "Property Verification",
-          price: "₹2499",
-          duration: "2 Hours",
-        },
-
-        {
-          id: 3,
-          name: "Agreement Drafting",
-          price: "₹1499",
-          duration: "1 Hour",
-        },
-      ],
-    },
-
-    4: {
-      id: "4",
-
-      title:
-        "Attorney & Law Services",
-
-      name: "Adv. Priya Sharma",
-
-      image:
-        "https://images.unsplash.com/photo-1589829545856-d10d557cf95f",
-
-      cover:
-        "https://images.unsplash.com/photo-1589829545856-d10d557cf95f",
-
-      rating: 4.9,
-
-      location: "Hyderabad",
-
-      price: "1200",
-
-      category: "Legal",
-
-      reviews: 440,
-
-      bookings: 530,
-
-      experience: "10 Years",
-
-      response: "5 mins",
-
-      about:
-        "Senior advocate offering expert consultation for legal documentation and disputes.",
-
-      services: [
-        {
-          id: 1,
-          name: "Corporate Law Advice",
-          price: "₹2999",
-          duration: "1 Hour",
-        },
-
-        {
-          id: 2,
-          name: "Court Representation",
-          price: "₹4999",
-          duration: "Custom",
-        },
-      ],
-    },
+   
   };
 
   /* ================= FALLBACK ================= */
@@ -311,24 +227,82 @@ export default function BusinessProfilePage() {
   const businessData =
     cardData || fallbackData;
 
+
+  // serviceId must be the real service UUID from the API response.
+  // ServiceDetailResponse uses field name "serviceId", not "id".
+  const serviceId = serviceDetails?.serviceId || null;
+
+  console.log(
+  "FINAL SERVICE ID =",
+  serviceId
+);
+
+    useEffect(() => {
+  console.log(
+    "BUSINESS ID:",
+    businessData?.id
+  );
+
+
+
+
+  if (businessData?.id) {
+    loadServiceDetails(
+      businessData.id
+    );
+  }
+}, [businessData]);
+
+    useEffect(() => {
+  if (
+    !selectedService &&
+    businessData?.services?.length
+  ) {
+    setSelectedService(
+      businessData.services[0]
+    );
+  }
+}, [businessData]);
+
+  console.log("Business Data:", businessData);
+console.log("Service Modes:", businessData?.serviceModes);
+console.log(
+  "Meeting Type Data:",
+  businessData?.meetingTypes
+);
+console.log("SERVICE DETAILS STATE:", serviceDetails);
+console.log(
+  "PRICING OPTIONS STATE:",
+  pricingOptions
+);
+
   /* ================= STATES ================= */
 
   const [selectedDate, setSelectedDate] =
     useState<Date | null>(null);
 
   const [selectedSlot, setSelectedSlot] =
-    useState<string | null>(null);
+  useState<any>(null);
 
   const [meetingType, setMeetingType] =
-    useState<string>("In-person");
+    useState<string>("");
 
-  const [selectedService, setSelectedService] =
-    useState<any>(
-      businessData?.services?.[0] || null
+
+   useEffect(() => {
+  if (
+    !meetingType &&
+    businessData?.meetingTypes?.length
+  ) {
+    setMeetingType(
+      businessData.meetingTypes[0]
     );
+  }
+}, [businessData, meetingType]);
 
-  const [selectedPlan, setSelectedPlan] =
-    useState<string>("gold");
+ 
+
+  const pricingOptionId =
+  selectedPlan?.pricingOptionId || null;
 
   const [showShare, setShowShare] =
     useState(false);
@@ -391,10 +365,14 @@ export default function BusinessProfilePage() {
       setMeetingType(type);
     }, []);
 
-  const handleServiceChange =
-    useCallback((service: any) => {
-      setSelectedService(service);
-    }, []);
+ const handleServiceChange =
+  useCallback((service: any) => {
+    setSelectedService(service);
+
+    setSelectedPlan(null);
+    setSelectedDate(null);
+    setSelectedSlot(null);
+  }, []);
 
   /* ================= PROFILE ================= */
 
@@ -419,10 +397,10 @@ export default function BusinessProfilePage() {
         businessData?.image,
 
       rating:
-        businessData?.rating || 4.5,
+  serviceDetails?.averageRating ?? 0,
 
-      reviews:
-        businessData?.reviews || 120,
+reviews:
+  serviceDetails?.totalReviews ?? 0,
 
       bookings:
         businessData?.bookings || 200,
@@ -602,9 +580,9 @@ export default function BusinessProfilePage() {
             lg:col-span-8
             flex
             flex-col
+            
             gap-4
-            lg:max-h-[770px]
-            lg:overflow-y-auto
+            
           "
         >
           {/* ABOUT SECTION */}
@@ -700,33 +678,29 @@ export default function BusinessProfilePage() {
             </div>
           </div>
 
+
+            <PricingPlans
+  plans={pricingOptions}
+  selected={selectedPlan}
+  setSelected={setSelectedPlan}
+/>
+
           <Calendar
-            selectedDate={selectedDate}
-            setSelectedDate={
-              handleDateChange
-            }
-            selectedSlot={
-              selectedSlot
-            }
-            setSelectedSlot={
-              handleSlotChange
-            }
-            availability={{}}
-          />
+  serviceId={serviceId}
+  pricingOptionId={pricingOptionId}
+  selectedDate={selectedDate}
+  setSelectedDate={setSelectedDate}
+  selectedSlot={selectedSlot}
+  setSelectedSlot={setSelectedSlot}
+/>
+   
+  
 
-          <PricingPlans
-            selected={selectedPlan}
-            setSelected={
-              setSelectedPlan
-            }
-          />
-
-          <MeetingType
-            meetingType={meetingType}
-            setMeetingType={
-              handleMeetingChange
-            }
-          />
+     <MeetingType
+  meetingType={meetingType}
+  setMeetingType={setMeetingType}
+  serviceModes={businessData?.meetingTypes || []}
+/>
         </div>
 
         {/* RIGHT */}
@@ -747,6 +721,14 @@ export default function BusinessProfilePage() {
             />
           </div>
 
+
+<div className="lg:sticky
+      lg:top-[20px]
+      flex
+      flex-col
+      gap-6
+      transition-all
+      duration-300">
           <BookingPanel
             selectedDate={selectedDate}
             selectedSlot={selectedSlot}
@@ -756,17 +738,21 @@ export default function BusinessProfilePage() {
             meetingType={meetingType}
             profile={profile}
             service={selectedService}
+            serviceId={serviceId}
             availability={{}}
             selectedPlan={selectedPlan}
           />
+          </div>
         </div>
       </div>
 
       {/* ================= EXTRA ================= */}
 
+      <YouMayAlsoLike />
+
       <RatingsSection />
 
-      <YouMayAlsoLike />
+      
 
       <Footer />
 

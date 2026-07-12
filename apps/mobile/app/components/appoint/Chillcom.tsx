@@ -34,7 +34,7 @@ export default function EventsHero() {
       
       {/* BACKGROUND IMAGE */}
       <ImageBackground
-        source={require("../../assets/images/coloryhivimgs/appointments/barbercard.png")}
+        source={require("../../assets/images/coloryhivimgs/buzlive.png")}
         style={styles.bg}
         resizeMode="cover"
       >
@@ -87,8 +87,10 @@ export default function EventsHero() {
 
 const styles = StyleSheet.create({
   container: {
-    height: 520,
+    height: 450,
     width: "100%",
+    marginBottom:90,
+   
   },
 
   bg: {

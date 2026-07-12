@@ -20,6 +20,7 @@ import {
   CreditCard,
 } from "lucide-react";
 
+import { useAuth } from "../../../core/Context/AuthContext";
 import Tilecomp from "./Tilescomp";
 
 import Exploreeventcards from "../../appointments/components/Explorealleventcards";
@@ -153,6 +154,7 @@ export default function ExploreEvents() {
     useState(true);
 
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
 
   useEffect(() => {
     setCards([
@@ -282,31 +284,35 @@ export default function ExploreEvents() {
 
   /* ================= NAVIGATE ================= */
 
-  const handleNavigate = useCallback(
-    (card: any, imgIndex?: number) => {
-      navigate("/Business", {
-        state: {
-          card: {
-            ...card,
+ const handleNavigate = useCallback(
+  (card: any, imgIndex?: number) => {
+    if (!isAuthenticated) {
+      navigate("/auth");
+      return;
+    }
 
-            /* PASS THESE */
-            coverImage:
-              card.backgroundImage ||
-              card.image ||
-              card.images?.[0],
+    navigate("/Business", {
+      state: {
+        card: {
+          ...card,
 
-            profileImage:
-              card.profileImage ||
-              card.image ||
-              card.images?.[0],
-          },
+          coverImage:
+            card.backgroundImage ||
+            card.image ||
+            card.images?.[0],
 
-          imgIndex,
+          profileImage:
+            card.profileImage ||
+            card.image ||
+            card.images?.[0],
         },
-      });
-    },
-    [navigate]
-  );
+
+        imgIndex,
+      },
+    });
+  },
+  [navigate, isAuthenticated]
+);
 
   const toggleSidebar = useCallback(() => {
     setSidebarOpen((prev) => !prev);

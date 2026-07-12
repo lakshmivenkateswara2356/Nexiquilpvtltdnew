@@ -1,22 +1,55 @@
-export const fetchAvailableSlots = async (_date: string) => {
-  await new Promise((res) => setTimeout(res, 500));
+import axiosClient from "../../../core/api/axiosClient";
+import { APPOINTMENTS } from "../../../core/api/apiConstants";
 
-  return [
-    { time: "09:00 AM", available: true },
-    { time: "10:30 AM", available: true },
-    { time: "01:00 PM", available: true },
-    { time: "02:30 PM", available: true },
-    { time: "04:00 PM", available: true },
-    { time: "05:30 PM", available: false },
-  ];
+export interface BookingRequest {
+  checkoutSessionId: string;
+  customerId: string;
+  serviceId: string;
+  pricingOptionId: string;
+  slotIdentifier: string;
+  paymentRequired: boolean;
+  paymentReferenceId?: string;
+  paymentMethod?: string;
+  idempotencyKey?: string;
+}
+
+/**
+ * Fetch available time slots for a service on a given date.
+ * Delegates to the real availability endpoint.
+ */
+export const fetchAvailableSlots = async (
+  serviceId: string,
+  pricingOptionId: string,
+  date: string
+) => {
+  const response = await axiosClient.get(
+    APPOINTMENTS.AVAILABILITY_DAY(serviceId),
+    { params: { pricingOptionId, date } }
+  );
+  return response.data;
 };
 
-export const bookAppointment = async (payload: any) => {
-  await new Promise((res) => setTimeout(res, 1000));
+/**
+ * Create a booking for a customer.
+ * POST /api/v1/customer/appointments/bookings
+ * Backend DTO: CreateCustomerBookingRequest
+ */
+export const bookAppointment = async (payload: BookingRequest) => {
+  const response = await axiosClient.post(APPOINTMENTS.BOOK, payload);
+  return response.data;
+};
 
-  return {
-    success: true,
-    message: "Booking Confirmed",
-    data: payload,
-  };
+/**
+ * Fetch the authenticated customer's bookings.
+ * GET /api/v1/customer/appointments/bookings/me
+ */
+export const getMyBookings = async (params?: {
+  status?: string;
+  from?: string;
+  to?: string;
+  page?: number;
+  size?: number;
+}) => {
+  const response = await axiosClient.get(APPOINTMENTS.MY_BOOKINGS, { params });
+  return response.data;
 };

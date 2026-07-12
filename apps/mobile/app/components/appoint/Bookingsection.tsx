@@ -8,7 +8,7 @@ import {
   ScrollView,
   Alert,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { router } from "expo-router";
 
 const CalendarIcon = require("../../assets/images/coloryhivimgs/appointments/calandewr.png");
 const LocationIcon = require("../../assets/images/coloryhivimgs/appointments/loction.png");
@@ -18,91 +18,150 @@ export default function BookingPanel({
   selectedSlot,
   setSelectedSlot,
   meetingType,
-  service,
+  pricingPlan,
   profile,
 }: any) {
-  const navigation = useNavigation<any>();
+  const slots = [
+    "09:00 AM",
+    "10:30 AM",
+    "01:00 PM",
+    "02:30 PM",
+    "04:00 PM",
+    "05:30 PM",
+  ];
 
-  const slots = ["09:00 AM", "10:30 AM", "01:00 PM", "02:30 PM"];
-
-  // ✅ FIXED: match MeetingType component values
   const meetingDetails: any = {
-    phone: "Direct Call",
-    virtual: "Zoom / Meet",
-    inPerson: "Banjara Hills Office",
+    Phone: "Direct Call",
+    Virtual: "Zoom / Meet",
+    "In-person": "Office Visit",
   };
 
   const formatDate = (date: Date | null) => {
     if (!date) return "--";
-    return date.toLocaleDateString("en-US", {
-      weekday: "long",
-      month: "short",
-      day: "numeric",
-    });
+
+    return date.toLocaleDateString(
+      "en-US",
+      {
+        weekday: "long",
+        month: "short",
+        day: "numeric",
+      }
+    );
   };
 
   const handleConfirm = () => {
-    if (!service) {
-      Alert.alert("Error", "Please select a service");
+    if (!pricingPlan) {
+      Alert.alert(
+        "Error",
+        "Please select a pricing plan"
+      );
       return;
     }
 
     if (!selectedDate) {
-      Alert.alert("Error", "Please select a date");
+      Alert.alert(
+        "Error",
+        "Please select a date"
+      );
       return;
     }
 
     if (!selectedSlot) {
-      Alert.alert("Error", "Please select a time slot");
+      Alert.alert(
+        "Error",
+        "Please select a time slot"
+      );
       return;
     }
 
     if (!meetingType) {
-      Alert.alert("Error", "Please select meeting type");
+      Alert.alert(
+        "Error",
+        "Please select a meeting type"
+      );
       return;
     }
 
     const payload = {
-      service,
-      profile,
+      businessId: profile?.id,
+
+      pricingOptionId:
+        pricingPlan?.pricingOptionId,
+
+      pricingPlanName:
+        pricingPlan?.displayName,
+
+      amount: pricingPlan?.price,
+
       booking: {
-        date: selectedDate.toISOString(),
+        date:
+          selectedDate.toISOString(),
         slot: selectedSlot,
         meetingType,
       },
+
+      profile,
     };
 
-    console.log("BOOKING DATA:", payload);
+    console.log(
+      "BOOKING DATA:",
+      payload
+    );
 
-    navigation.navigate("PaymentDetails", payload);
+    router.push({
+      pathname: "/payment-details",
+      params: {
+        bookingData:
+          JSON.stringify(payload),
+      },
+    });
   };
 
-  // ✅ FIXED: added meetingType
   const isReady =
-    !!selectedDate && !!selectedSlot && !!service && !!meetingType;
+    !!selectedDate &&
+    !!selectedSlot &&
+    !!pricingPlan &&
+    !!meetingType;
 
   return (
-    <ScrollView style={styles.container}>
-      <Text style={styles.title}>Available Slots</Text>
+    <ScrollView
+      style={styles.container}
+      showsVerticalScrollIndicator={
+        false
+      }
+    >
+      {/* ================= TITLE ================= */}
 
-      {/* Slots */}
-      <View style={styles.slotsContainer}>
-        {slots.map((s) => (
+      <Text style={styles.title}>
+        AVAILABLE SLOTS
+      </Text>
+
+      {/* ================= SLOTS ================= */}
+
+      <View
+        style={styles.slotsContainer}
+      >
+        {slots.map((slot) => (
           <TouchableOpacity
-            key={s}
-            onPress={() => setSelectedSlot(s)}
+            key={slot}
+            activeOpacity={0.8}
+            onPress={() =>
+              setSelectedSlot(slot)
+            }
             style={[
               styles.slotButton,
-              selectedSlot === s ? styles.slotSelected : styles.slotDefault,
+              selectedSlot === slot &&
+                styles.slotSelected,
             ]}
           >
             <Text
               style={[
                 styles.slotText,
-                selectedSlot === s && styles.slotTextSelected,
+                selectedSlot === slot &&
+                  styles.slotTextSelected,
               ]}
             >
-              {s}
+              {slot}
             </Text>
           </TouchableOpacity>
         ))}
@@ -110,56 +169,127 @@ export default function BookingPanel({
 
       <View style={styles.divider} />
 
-      {/* SUMMARY */}
-      <View style={styles.summaryContainer}>
-        <Text style={styles.summaryTitle}>SUMMARY</Text>
+      {/* ================= SUMMARY ================= */}
 
-        {/* Service */}
-        <Text style={styles.label}>SERVICE</Text>
-        <Text style={styles.value}>
-          {service?.title || "Select a service"}
+      <View
+        style={styles.summaryContainer}
+      >
+        <Text
+          style={styles.summaryTitle}
+        >
+          SUMMARY
         </Text>
+
+        {/* Pricing Plan */}
+
+        <Text style={styles.label}>
+          PRICING PLAN
+        </Text>
+
+        <Text style={styles.value}>
+          {pricingPlan?.displayName ||
+            "Select a pricing plan"}
+        </Text>
+
+        {!!pricingPlan && (
+          <>
+            <Text
+              style={
+                styles.priceValue
+              }
+            >
+              ₹{pricingPlan.price}
+            </Text>
+
+            <Text
+              style={
+                styles.durationText
+              }
+            >
+              {
+                pricingPlan.durationMinutes
+              }{" "}
+              Minutes Session
+            </Text>
+          </>
+        )}
 
         {/* Date */}
+
         <View style={styles.row}>
-          <Image source={CalendarIcon} style={styles.icon} />
-          <Text style={styles.label}>DATE & TIME</Text>
+          <Image
+            source={CalendarIcon}
+            style={styles.icon}
+          />
+
+          <Text style={styles.label}>
+            DATE & TIME
+          </Text>
         </View>
+
         <Text style={styles.value}>
-          {formatDate(selectedDate)} • {selectedSlot || "--"}
+          {formatDate(selectedDate)} •{" "}
+          {selectedSlot || "--"}
         </Text>
 
-        {/* Meeting */}
+        {/* Meeting Type */}
+
         <View style={styles.row}>
-          <Image source={LocationIcon} style={styles.icon} />
-          <Text style={styles.label}>MEETING</Text>
+          <Image
+            source={LocationIcon}
+            style={styles.icon}
+          />
+
+          <Text style={styles.label}>
+            MEETING TYPE
+          </Text>
         </View>
+
         <Text style={styles.value}>
           {meetingType || "--"}
-          {meetingType && ` • ${meetingDetails[meetingType]}`}
+
+          {meetingType &&
+            meetingDetails[
+              meetingType
+            ] &&
+            ` • ${
+              meetingDetails[
+                meetingType
+              ]
+            }`}
         </Text>
 
-        {/* Confirm */}
+        {/* Confirm Button */}
+
         <TouchableOpacity
           disabled={!isReady}
           onPress={handleConfirm}
           style={[
             styles.confirmButton,
-            isReady ? styles.confirmActive : styles.confirmDisabled,
+            isReady
+              ? styles.confirmActive
+              : styles.confirmDisabled,
           ]}
         >
           <Text
             style={[
               styles.confirmText,
-              isReady ? styles.confirmTextActive : styles.confirmTextDisabled,
+              isReady
+                ? styles.confirmTextActive
+                : styles.confirmTextDisabled,
             ]}
           >
             Confirm Appointment
           </Text>
         </TouchableOpacity>
 
-        <Text style={styles.encryptionText}>
-          Your data is encrypted and secure.
+        <Text
+          style={
+            styles.encryptionText
+          }
+        >
+          Your data is encrypted and
+          secure.
         </Text>
       </View>
     </ScrollView>
@@ -169,103 +299,167 @@ export default function BookingPanel({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
-    padding: 15,
+    backgroundColor: "#FFFFFF",
     borderRadius: 20,
+    padding: 16,
+
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    elevation: 3,
   },
+
   title: {
-    fontSize: 13,
-    fontWeight: "600",
-    marginBottom: 10,
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#4A4A4A",
+    textTransform: "uppercase",
+    marginBottom: 16,
   },
+
   slotsContainer: {
     flexDirection: "row",
     flexWrap: "wrap",
+    justifyContent:
+      "space-between",
   },
+
   slotButton: {
-    width: "48%",
-    paddingVertical: 10,
-    borderRadius: 10,
-    margin: 4,
+    width: "31%",
+    height: 42,
+    marginBottom: 10,
+
+    backgroundColor:
+      "#FFFFFF",
+
+    borderWidth: 1,
+    borderColor: "#E8E8E8",
+
+    borderRadius: 999,
+
+    justifyContent: "center",
     alignItems: "center",
   },
-  slotDefault: {
-    backgroundColor: "#fff",
-    borderWidth: 1,
-    borderColor: "#ccc",
-  },
+
   slotSelected: {
-    backgroundColor: "#2F7FB5",
-    borderColor: "#2F7FB5",
+    backgroundColor: "#2F8CC8",
+    borderColor: "#2F8CC8",
+
+    shadowColor: "#2F8CC8",
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+
+    elevation: 5,
   },
+
   slotText: {
-    fontSize: 12,
-    fontWeight: "500",
-    color: "#333",
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#333333",
   },
+
   slotTextSelected: {
-    color: "#fff",
+    color: "#FFFFFF",
   },
+
   divider: {
     height: 1,
-    backgroundColor: "#ccc",
-    marginVertical: 10,
+    backgroundColor: "#EFEFEF",
+    marginVertical: 16,
   },
+
   summaryContainer: {
-    paddingVertical: 5,
+    paddingTop: 4,
   },
+
   summaryTitle: {
-    fontSize: 11,
-    fontWeight: "600",
-    marginBottom: 5,
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#555",
+    marginBottom: 10,
   },
+
   label: {
     fontSize: 11,
     fontWeight: "600",
-    color: "#666",
+    color: "#7A7A7A",
+    marginBottom: 3,
   },
+
   value: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: "600",
-    marginBottom: 5,
+    color: "#222",
+    marginBottom: 10,
   },
+
+  priceValue: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#2F8CC8",
+    marginBottom: 4,
+  },
+
+  durationText: {
+    fontSize: 12,
+    color: "#666",
+    marginBottom: 12,
+  },
+
   row: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 5,
+    marginTop: 4,
+    marginBottom: 2,
   },
+
   icon: {
     width: 16,
     height: 16,
-    marginRight: 6,
     resizeMode: "contain",
+    marginRight: 6,
   },
+
   confirmButton: {
     marginTop: 12,
-    paddingVertical: 12,
-    borderRadius: 10,
+    paddingVertical: 14,
+    borderRadius: 12,
     alignItems: "center",
   },
+
   confirmActive: {
-    backgroundColor: "#2F7FB5",
+    backgroundColor: "#2F8CC8",
   },
+
   confirmDisabled: {
-    backgroundColor: "#ccc",
+    backgroundColor: "#D9D9D9",
   },
+
   confirmText: {
-    fontSize: 14,
-    fontWeight: "600",
+    fontSize: 15,
+    fontWeight: "700",
   },
+
   confirmTextActive: {
-    color: "#fff",
+    color: "#FFFFFF",
   },
+
   confirmTextDisabled: {
-    color: "#888",
+    color: "#888888",
   },
+
   encryptionText: {
-    fontSize: 10,
-    color: "#999",
-    marginTop: 10,
     textAlign: "center",
+    fontSize: 11,
+    color: "#999",
+    marginTop: 12,
   },
 });

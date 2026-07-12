@@ -1,10 +1,5 @@
 import React, { useState, useMemo, useCallback } from "react";
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-} from "react-native";
+import { View, Text, ScrollView, StyleSheet } from "react-native";
 import { useRoute } from "@react-navigation/native";
 
 import Header from "../appoint/Header";
@@ -12,38 +7,40 @@ import AboutSection from "../appoint/Aboutsectionmb";
 import Calendar from "../appoint/Calander";
 import MeetingType from "../appoint/Meetingtype";
 import BookingPanel from "../appoint/Bookingsection";
-import RatingsSection from "./Ratings";
 import YouMayAlsoLike from "./Suggestions";
 import BusinessProfileCard from "./Businessprofilemob";
+import PricingPlans from "../appoint/Pricingplan";
+
+/* ================= IMAGE NORMALIZER ================= */
+
+const normalizeImage = (item: any) => {
+  return (
+    item?.image ||
+    item?.profileImage ||
+    item?.avatar ||
+    item?.thumbnail ||
+    item?.images?.[0] ||
+    null
+  );
+};
 
 export default function BusinessProfilePage() {
-  const route = useRoute();
+  const route = useRoute<any>();
 
-  /* ✅ FIXED PARAM (handles both card & profile) */
-  const cardData = route.params?.card || route.params?.profile;
+  const rawData = route?.params?.card || route?.params?.profile;
 
-  const [selectedDate, setSelectedDate] = useState(null);
-  const [selectedSlot, setSelectedSlot] = useState(null);
-  const [meetingType, setMeetingType] = useState("In-person");
-  const [selectedService, setSelectedService] = useState(null);
+  let cardData: any = null;
 
-  const handleDateChange = useCallback((date) => {
-    setSelectedDate(date);
-  }, []);
+  try {
+    cardData =
+      typeof rawData === "string"
+        ? JSON.parse(rawData)
+        : rawData;
+  } catch (error) {
+    console.log("PROFILE PARSE ERROR:", error);
+    cardData = rawData;
+  }
 
-  const handleSlotChange = useCallback((slot) => {
-    setSelectedSlot(slot);
-  }, []);
-
-  const handleMeetingChange = useCallback((type) => {
-    setMeetingType(type);
-  }, []);
-
-  const handleServiceChange = useCallback((service) => {
-    setSelectedService(service);
-  }, []);
-
-  /* ================= NO DATA ================= */
   if (!cardData) {
     return (
       <View style={styles.center}>
@@ -52,32 +49,65 @@ export default function BusinessProfilePage() {
     );
   }
 
-  /* ================= PROFILE MAPPING ================= */
-  const profile = useMemo(
-    () => ({
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedSlot, setSelectedSlot] = useState(null);
+  const [meetingType, setMeetingType] = useState("In-person");
+  const [selectedPricingPlan, setSelectedPricingPlan] = useState(null);
+
+  const handleDateChange = useCallback((date: any) => {
+    setSelectedDate(date);
+  }, []);
+
+  const handleSlotChange = useCallback((slot: any) => {
+    setSelectedSlot(slot);
+  }, []);
+
+  const handleMeetingChange = useCallback((type: string) => {
+    setMeetingType(type);
+  }, []);
+
+  const handlePricingPlanChange = useCallback((plan: any) => {
+    setSelectedPricingPlan(plan);
+    setSelectedSlot(null);
+  }, []);
+
+  /* ================= PROFILE FIXED ================= */
+
+  const profile = useMemo(() => {
+    const image = normalizeImage(cardData);
+
+    return {
       id: cardData?.id,
-      businessName: cardData?.businessName || cardData?.title,
-      ownerName: cardData?.ownerName || cardData?.name || "Service Provider",
+
+      businessName:
+        cardData?.businessName ||
+        cardData?.title ||
+        "Business Name",
+
+      ownerName:
+        cardData?.ownerName ||
+        cardData?.name ||
+        "Service Provider",
+
       category: cardData?.category || "General",
 
-      image:
-        cardData?.image ||
-        cardData?.images?.[0] ||
-        "https://images.unsplash.com/photo-1580489944761-15a19d654956",
+      image: image || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400",
 
       cover:
-        cardData?.image ||
-        cardData?.images?.[0] ||
-        "https://images.unsplash.com/photo-1589829545856-d10d557cf95f",
+        cardData?.cover ||
+        cardData?.banner ||
+        cardData?.bannerImage ||
+        image ||
+        "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200",
 
-      rating: cardData?.rating || 4.5,
-      price: cardData?.price || 0,
+      rating: Number(cardData?.rating) || 4.5,
+      price: Number(cardData?.price) || 0,
       location: cardData?.location || "Not Available",
+      reviews: Number(cardData?.reviews) || 120,
+      bookings: Number(cardData?.bookings) || 200,
+      experience: cardData?.experience || "2 Years",
+      response: cardData?.response || "Fast",
 
-      reviews: 120,
-      bookings: 200,
-      experience: "2 Years",
-      response: "Fast",
       active: true,
 
       services: {
@@ -85,63 +115,52 @@ export default function BusinessProfilePage() {
         virtual: true,
         inPerson: true,
       },
-    }),
-    [cardData]
-  );
+    };
+  }, [cardData]);
 
-  /* ================= UI ================= */
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      {/* HEADER */}
+      {/* HEADER (BANNER FIX HERE) */}
       <Header cover={profile.cover} />
 
-      {/* PROFILE CARD */}
       <BusinessProfileCard profile={profile} />
 
-      {/* ABOUT / SERVICES */}
-      <AboutSection
-        selectedService={selectedService}
-        setSelectedService={handleServiceChange}
-        services={profile.services}
-        businessName={profile.businessName}
-      />
+      <AboutSection businessName={profile.businessName} />
 
-      {/* CALENDAR */}
       <Calendar
         selectedDate={selectedDate}
         setSelectedDate={handleDateChange}
       />
 
-      {/* MEETING TYPE */}
+      <PricingPlans
+        plans={cardData?.pricingOptions || []}
+        selected={selectedPricingPlan}
+        setSelected={handlePricingPlanChange}
+      />
+
       <MeetingType
         meetingType={meetingType}
         setMeetingType={handleMeetingChange}
       />
 
-      {/* BOOKING */}
       <BookingPanel
         selectedDate={selectedDate}
         selectedSlot={selectedSlot}
         setSelectedSlot={handleSlotChange}
         meetingType={meetingType}
         profile={profile}
-        service={selectedService}
+        pricingPlan={selectedPricingPlan}
       />
 
-      {/* RATINGS */}
-      <RatingsSection businessId={profile.id} />
-
-      {/* SUGGESTIONS */}
       <YouMayAlsoLike currentId={profile.id} />
     </ScrollView>
   );
 }
 
-/* ================= STYLES ================= */
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: "#f10505",
   },
   center: {
     flex: 1,

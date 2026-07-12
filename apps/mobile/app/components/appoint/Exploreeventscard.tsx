@@ -8,13 +8,13 @@ import {
   TextInput,
 } from "react-native";
 
-import { useRouter } from "expo-router"; // ✅ FIXED
+import { useRouter } from "expo-router";
 
 import ServiceCard from "../appoint/Serviececard";
 import { getServices } from "../../app/services/ServieceAPi";
 
 export default function ExploreServices() {
-  const router = useRouter(); // ✅ IMPORTANT
+  const router = useRouter();
 
   const [services, setServices] = useState<any[]>([]);
   const [filtered, setFiltered] = useState<any[]>([]);
@@ -36,19 +36,22 @@ export default function ExploreServices() {
       .finally(() => setLoading(false));
   }, []);
 
-  /* 🔥 FILTER LOGIC */
   useEffect(() => {
     let data = [...services];
 
     if (search) {
       data = data.filter((item) =>
-        item?.title?.toLowerCase().includes(search.toLowerCase())
+        item?.title
+          ?.toLowerCase()
+          .includes(search.toLowerCase())
       );
     }
 
     if (type !== "All") {
       data = data.filter((item) =>
-        item?.category?.toLowerCase().includes(type.toLowerCase())
+        item?.category
+          ?.toLowerCase()
+          .includes(type.toLowerCase())
       );
     }
 
@@ -65,27 +68,31 @@ export default function ExploreServices() {
 
   const topPicks = services.slice(0, 6);
 
-  // ✅ NAVIGATION HANDLER
   const handlePress = (item: any) => {
-    console.log("CLICKED:", item);
-
     router.push({
       pathname: "/Businessprofilepage",
-      params: { profile: JSON.stringify(item) },
+      params: {
+        profile: JSON.stringify(item),
+      },
     });
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      showsVerticalScrollIndicator={false}
+    >
       {/* HEADER */}
       <View style={styles.header}>
-        <Text style={styles.title}>Instant Scheduling Services</Text>
+        <Text style={styles.title}>
+          Instant Scheduling Services
+        </Text>
 
         <View style={styles.divider} />
 
         <Text style={styles.desc}>
-          CALOR’YE HIVE is a unified lifestyle platform combining
-          NUTRITION, STYLE, and EXPERIENCES.
+          CALOR’YE HIVE is a unified lifestyle platform
+          combining NUTRITION, STYLE, and EXPERIENCES.
         </Text>
       </View>
 
@@ -97,14 +104,25 @@ export default function ExploreServices() {
         style={styles.search}
       />
 
-      {/* FILTER TYPES */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        {["All", "Beauty", "Fitness", "IT", "Medical"].map((item) => (
+      {/* FILTERS */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.filterContainer}
+      >
+        {[
+          "All",
+          "Beauty",
+          "Fitness",
+          "IT",
+          "Medical",
+        ].map((item) => (
           <Text
             key={item}
             style={[
               styles.filter,
-              type === item && styles.activeFilter,
+              type === item &&
+                styles.activeFilter,
             ]}
             onPress={() => setType(item)}
           >
@@ -113,21 +131,28 @@ export default function ExploreServices() {
         ))}
       </ScrollView>
 
-      {/* MAIN LIST */}
+      {/* SERVICES HORIZONTAL SCROLL */}
       <Text style={styles.sectionTitle}>
-        Services near you to try now
+        Services Near You To Try Now
       </Text>
 
       <FlatList
         data={filtered}
         horizontal
-        keyExtractor={(item, index) => index.toString()}
         showsHorizontalScrollIndicator={false}
+        keyExtractor={(item, index) =>
+          `${item?.id || index}`
+        }
+        contentContainerStyle={
+          styles.horizontalList
+        }
         renderItem={({ item }) => (
-          <View style={{ width: 260 }}>
+          <View style={styles.cardWrapper}>
             <ServiceCard
               data={item}
-              onPress={() => handlePress(item)} // ✅ FIXED
+              onPress={() =>
+                handlePress(item)
+              }
             />
           </View>
         )}
@@ -140,12 +165,23 @@ export default function ExploreServices() {
 
       <FlatList
         data={topPicks}
-        keyExtractor={(item, index) => index.toString()}
+        keyExtractor={(item, index) =>
+          `top-${item?.id || index}`
+        }
+        numColumns={2}
         scrollEnabled={false}
+        showsVerticalScrollIndicator={false}
+        columnWrapperStyle={
+          topPicks.length > 1
+            ? styles.row
+            : undefined
+        }
         renderItem={({ item }) => (
           <ServiceCard
             data={item}
-            onPress={() => handlePress(item)} // ✅ FIXED
+            onPress={() =>
+              handlePress(item)
+            }
           />
         )}
       />
@@ -153,15 +189,13 @@ export default function ExploreServices() {
   );
 }
 
-/* ================= STYLES ================= */
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F4F7F9",
-    padding: 10,
-    height: "100%",
+    backgroundColor: "white",
+    paddingHorizontal: 12,
     paddingTop: 10,
-    width: "100%",
+    marginTop:-60,
   },
 
   center: {
@@ -175,7 +209,7 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    fontSize: 20,
+    fontSize: 16,
     fontWeight: "bold",
   },
 
@@ -187,20 +221,25 @@ const styles = StyleSheet.create({
   },
 
   desc: {
-    fontSize: 13,
+    fontSize: 12,
     color: "#555",
+    lineHeight: 20,
   },
 
   search: {
     backgroundColor: "#fff",
-    padding: 10,
+    padding: 12,
     borderRadius: 10,
-    marginBottom: 10,
+    marginBottom: 12,
+  },
+
+  filterContainer: {
+    marginBottom: 15,
   },
 
   filter: {
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingVertical: 8,
     backgroundColor: "#fff",
     borderRadius: 20,
     marginRight: 8,
@@ -213,8 +252,23 @@ const styles = StyleSheet.create({
   },
 
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: "600",
-    marginVertical: 10,
+    marginBottom: 12,
+    marginTop: 10,
+  },
+
+  horizontalList: {
+    paddingBottom: 10,
+    paddingRight: 12,
+  },
+
+  cardWrapper: {
+    marginRight: 12,
+  },
+
+  row: {
+    justifyContent: "space-between",
+    marginBottom: 12,
   },
 });

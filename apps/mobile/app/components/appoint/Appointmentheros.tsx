@@ -99,7 +99,7 @@ export default function HeroSection() {
 
 const styles = StyleSheet.create({
   container: {
-    height: height,
+    height: 650,
     width: width,
   },
 

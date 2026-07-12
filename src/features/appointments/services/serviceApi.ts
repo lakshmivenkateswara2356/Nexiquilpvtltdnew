@@ -1,69 +1,51 @@
 import { Service } from "../services/service";
-import Electricimg from "../../../Assets/Appointment/electrical.png";
-import Barber from "../../../Assets/Appointment/barbercard.png";
-import Fashion from "../../../Assets/Appointment/fashion.png";
-import Lawyer from "../../../Assets/Appointment/lawyercard.png";
+import { getHomeData } from "../../../core/api/homeApi";
 
 export const getServices = async (): Promise<Service[]> => {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve([
-        {
-          id: 1,
-          category: "Beauty",
-          title: "BARBER SHOP",
-          name: "Beautician Services Pro",
-          location: "Banjara Hills, Hyderabad",
-          price: 500,
-          rating: 4.7,
-          meetingTypes: ["Home Visit", "Salon Visit"],
-          image: Barber,
-        },
-        {
-          id: 2,
-          category: "Home",
-          title: "Electrical Services",
-          name: "Electrician",
-          location: "Hyderabad",
-          price: 500,
-          rating: 4.5,
-          meetingTypes: ["Home Visit"],
-          image: Electricimg,
-        },
-        {
-          id: 3,
-          category: "Health",
-          title: "General Health Checkup",
-          name: "Doctor Consultation Advanced",
-          location: "Hyderabad",
-          price: 500,
-          rating: 4.8,
-          meetingTypes: ["Virtual","Video Call","Home Visit", ],
-          image: Fashion,
-        },
-        {
-          id: 4,
-          category: "Tech",
-          title: "Technical Services",
-          name: "Engineer",
-          location: "Hyderabad",
-          price: 500,
-          rating: 4.6,
-          meetingTypes: ["Virtual","Home Visit", ],
-          image: Lawyer,
-        },
-        {
-          id: 5,
-          category: "Tech",
-          title: "Technical Services",
-          name: "Senior Engineer Expert Services",
-          location: "Hyderabad",
-          price: 500,
-          rating: 4.6,
-          meetingTypes: ["Virtual","Home Visit", "Video Call"],
-          image: Lawyer,
-        },
-      ]);
-    }, 400);
-  });
+  try {
+    const homeData = await getHomeData();
+
+    const serviceArray =
+      homeData?.discoverySections?.topPicks || [];
+
+    const services: Service[] = serviceArray.map(
+      (item: any) => ({
+        id: item.serviceId || "",
+
+        businessId: item.businessId || "",
+
+        category: item.categoryName || "",
+
+        title: item.serviceName || "",
+
+        name: item.businessName || "",
+
+        location: item.distanceInKm
+          ? `${item.distanceInKm} km away`
+          : "Nearby",
+
+        price: item.minPrice || 0,
+
+        rating: item.averageRating || 0,
+
+        meetingTypes:
+          item.serviceModes?.map((mode: string) =>
+            mode.replaceAll("_", " ")
+          ) || [],
+
+        image:
+          item.primaryImageUrl ||
+          "https://placehold.co/400x400?text=Service",
+
+        isActive: item.isInstant ?? true,
+      })
+    );
+
+    console.log("TOP PICKS:", services);
+
+    return services;
+  } catch (error) {
+    console.error("Failed to load services:", error);
+    return [];
+  }
 };

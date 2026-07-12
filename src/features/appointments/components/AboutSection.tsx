@@ -228,10 +228,7 @@ export default function AboutSection({
       key: "about",
       label: "ABOUT US",
     },
-    {
-      key: "services",
-      label: "OUR SERVICES",
-    },
+    
     {
       key: "location",
       label: "PHOTOS & LOCATION",
@@ -337,104 +334,10 @@ export default function AboutSection({
 
               {/* MISSION */}
 
-              <div className="space-y-3">
-                <h4
-                  className="
-                    text-lg
-                    font-semibold
-                    text-gray-800
-                  "
-                >
-                  Our Mission
-                </h4>
-
-                <p
-                  className="
-                    text-sm sm:text-[15px]
-                    text-gray-500
-                    leading-[30px]
-                  "
-                >
-                  {data.business.mission}
-                </p>
-              </div>
-
-              {/* VISION */}
-
-              <div className="space-y-3">
-                <h4
-                  className="
-                    text-lg
-                    font-semibold
-                    text-gray-800
-                  "
-                >
-                  Our Vision
-                </h4>
-
-                <p
-                  className="
-                    text-sm sm:text-[15px]
-                    text-gray-500
-                    leading-[30px]
-                  "
-                >
-                  {data.business.vision}
-                </p>
-              </div>
 
               {/* STATS */}
 
-              <div
-                className="
-                  grid
-                  grid-cols-1 sm:grid-cols-3
-                  gap-4
-                "
-              >
-                {[
-
-                  data.business.experience,
-
-                  data.business.clients,
-
-                  data.business.projects,
-
-                ].map((item, i) => (
-                  <div
-                    key={i}
-                    className="
-                      bg-[#F8F8F8]
-                      rounded-3xl
-                      p-5
-                      border border-gray-100
-                    "
-                  >
-                    <h5
-                      className="
-                        text-2xl
-                        font-bold
-                        text-black
-                      "
-                    >
-                      {item.split(" ")[0]}
-                    </h5>
-
-                    <p
-                      className="
-                        text-sm
-                        text-gray-500
-                        mt-2
-                      "
-                    >
-                      {item.replace(
-                        item.split(" ")[0],
-                        ""
-                      )}
-                    </p>
-                  </div>
-                ))}
-              </div>
+              
 
             </div>
           </div>

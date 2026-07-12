@@ -13,13 +13,29 @@ import {
   useMemo,
 } from "react";
 
+/* ================= BACKEND DATA ================= */
+import {
+  getCalendarAvailability,
+  getDayAvailability,
+} from "../../../core/api/availabilityApi";
+
+
 export default function Calendar({
+  serviceId,
+  pricingOptionId,
   selectedDate,
   setSelectedDate,
   selectedSlot,
   setSelectedSlot,
-  availability = {},
 }: any) {
+
+  useEffect(() => {
+  console.log("SERVICE ID =", serviceId);
+  console.log(
+    "PRICING OPTION ID =",
+    pricingOptionId
+  );
+}, [serviceId, pricingOptionId]);
 
   /* ================= DATE HELPERS ================= */
 
@@ -33,7 +49,53 @@ export default function Calendar({
   const today =
     getLocalDate(new Date());
 
+
+    const formatDateKey = (
+  date: Date
+) => {
+
+  
+  const yyyy =
+    date.getFullYear();
+
+  const mm = String(
+    date.getMonth() + 1
+  ).padStart(2, "0");
+
+  const dd = String(
+    date.getDate()
+  ).padStart(2, "0");
+
+  return `${yyyy}-${mm}-${dd}`;
+};
+
+
+const formatTime = (
+  dateString: string
+) => {
+  return new Date(
+    dateString
+  ).toLocaleTimeString(
+    "en-IN",
+    {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    }
+  );
+};
   /* ================= STATES ================= */
+
+
+  const [calendarData, setCalendarData] = useState<any[]>([]);
+
+const [dayAvailability, setDayAvailability] =
+  useState<any>(null);
+
+  
+
+const [loading, setLoading] =
+  useState(false);
 
   const [viewMode, setViewMode] =
     useState<"month" | "week">("month");
@@ -50,35 +112,168 @@ export default function Calendar({
       )
     );
 
-  const days = [
-    "S",
-    "M",
-    "T",
-    "W",
-    "T",
-    "F",
-    "S",
-  ];
+  const [todayAvailability, setTodayAvailability] =
+    useState<any>(null);
+
+  const days = ["Su","Mo","Tu","We","Th","Fr","Sa"];
 
   /* ================= FORMAT DATE ================= */
 
-  const formatDateKey = (date: Date) => {
-
-    const d = getLocalDate(date);
-
-    const yyyy = d.getFullYear();
-
-    const mm = String(
-      d.getMonth() + 1
-    ).padStart(2, "0");
-
-    const dd = String(
-      d.getDate()
-    ).padStart(2, "0");
-
-    return `${yyyy}-${mm}-${dd}`;
-
+  const fetchTodaySlots = async () => {
+    const response = await getDayAvailability(
+      serviceId,
+      pricingOptionId,
+      formatDateKey(today)
+    );
+    setTodayAvailability(response);
   };
+
+  useEffect(() => {
+    if (!serviceId || !pricingOptionId) return;
+    fetchTodaySlots();
+  }, [serviceId, pricingOptionId]);
+
+  /* ================= FETCH CALENDAR ================= */
+
+  const fetchCalendar = async () => {
+  try {
+    setLoading(true);
+
+    const fromDate = formatDateKey(
+      new Date(
+        currentMonth.getFullYear(),
+        currentMonth.getMonth(),
+        1
+      )
+    );
+
+    const toDate = formatDateKey(
+      new Date(
+        currentMonth.getFullYear(),
+        currentMonth.getMonth() + 1,
+        0
+      )
+    );
+
+    const response =
+      await getCalendarAvailability(
+        serviceId,
+        pricingOptionId,
+        fromDate,
+        toDate
+      );
+
+      console.log(
+  "CALENDAR RESPONSE =",
+  response
+);
+
+    setCalendarData(
+      response.dates || []
+    );
+  } catch (error) {
+    console.error(
+      "Calendar Error",
+      error
+    );
+  } finally {
+    setLoading(false);
+  }
+};
+
+const fetchSlots = async (
+  date: Date
+) => {
+  try {
+    const response =
+      await getDayAvailability(
+        serviceId,
+        pricingOptionId,
+        formatDateKey(date)
+      );
+
+      console.log(
+  "SLOTS RESPONSE =",
+  response
+);
+
+    setDayAvailability(response);
+  } catch (error) {
+    console.error(
+      "Slot Error",
+      error
+    );
+  }
+};
+
+useEffect(() => {
+  if (
+    !serviceId ||
+    !pricingOptionId
+  )
+    return;
+
+  fetchCalendar();
+}, [
+  currentMonth,
+  serviceId,
+  pricingOptionId,
+]);
+
+  /* ================= FIND DATE DATA ================= */
+
+ const getDateData = (
+  date: Date
+) => {
+  const key =
+    formatDateKey(date);
+
+  return calendarData.find(
+    (item: any) =>
+      item.date === key
+  );
+};
+
+
+useEffect(() => {
+  if (
+    !selectedDate ||
+    !serviceId ||
+    !pricingOptionId
+  )
+    return;
+
+  fetchSlots(selectedDate);
+}, [
+  selectedDate,
+  serviceId,
+  pricingOptionId,
+]);
+
+  /* ================= TODAY DATA ================= */
+
+  const todayData =
+    getDateData(today);
+
+  const todayAvailableSlots =
+  dayAvailability?.slots?.filter(
+    (slot: any) => !slot.isBooked
+  ) || [];
+
+  useEffect(() => {
+  if (
+    !serviceId ||
+    !pricingOptionId
+  )
+    return;
+
+  fetchSlots(today);
+}, [
+  serviceId,
+  pricingOptionId
+]);
+
+  /* ================= MONTH HELPERS ================= */
 
   const getDaysInMonth = (date: Date) =>
     new Date(
@@ -169,23 +364,15 @@ export default function Calendar({
 
   }, [selectedDate]);
 
-  /* ================= SLOTS ================= */
+  /* ================= SELECTED DATE DATA ================= */
 
-  const allSlots = [
-    "09:00 AM",
-    "11:30 AM",
-    "02:00 PM",
-    "04:45 PM",
-  ];
+  const selectedDateData =
+    selectedDate
+      ? getDateData(selectedDate)
+      : null;
 
   const availableSlots =
-    selectedDate &&
-    formatDateKey(selectedDate)
-      in availability
-      ? availability[
-          formatDateKey(selectedDate)
-        ]
-      : allSlots;
+  dayAvailability?.slots || [];
 
   /* ================= RESET SLOT ================= */
 
@@ -195,26 +382,109 @@ export default function Calendar({
 
   }, [selectedDate]);
 
-  /* ================= STATUS COLORS ================= */
+  /* ================= DATE STATUS ================= */
 
-  const getStatusColor = (
-    date: Date
+  const getDateStatus = (
+  date: Date
+) => {
+
+  const data =
+    getDateData(date);
+
+  if (!data) {
+    return "available";
+  }
+
+  if (
+    data.status ===
+    "UNAVAILABLE"
+  ) {
+    return "unavailable";
+  }
+
+  if (
+    data.status ===
+    "FULLY_BOOKED"
+  ) {
+    return "fully-booked";
+  }
+
+  return "available";
+};
+
+  /* ================= DATE STYLES ================= */
+
+  const getDateStyles = (
+    status: string,
+    isSelected: boolean,
+    isPast: boolean
   ) => {
 
-    const key =
-      formatDateKey(date);
+    if (isPast) {
 
-    const slots =
-      availability[key] ||
-      allSlots;
-
-    if (slots.length === 0) {
-
-      return "bg-red-500";
+      return `
+        bg-[#FAFAFA]
+        text-gray-300
+        opacity-40
+        cursor-not-allowed
+      `;
 
     }
 
-    return "bg-green-500";
+    if (isSelected) {
+
+      return `
+        bg-[#2f7fb5]
+        text-white
+        border-[#2f7fb5]
+      `;
+
+    }
+
+    switch (status) {
+
+      /* GREEN */
+
+      case "available":
+
+        return `
+          bg-[#E8F5E9]
+          border
+          border-[#4CAF50]
+          text-[#1B5E20]
+          hover:scale-[1.03]
+        `;
+
+      /* RED */
+
+      case "fully-booked":
+
+        return `
+          bg-[#FFEBEE]
+          border
+          border-[#F44336]
+          text-[#B71C1C]
+        `;
+
+      /* GRAY */
+
+      case "unavailable":
+
+        return `
+          bg-[#EEEEEE]
+          border-2
+          border-[#999999]
+          text-[#666666]
+          opacity-70
+        `;
+
+      default:
+
+        return `
+          bg-white
+        `;
+
+    }
 
   };
 
@@ -228,15 +498,10 @@ export default function Calendar({
         rounded-[28px]
         p-5
         md:p-7
-
-        border
-    border-white/60
-
-    shadow-[0_20px_60px_rgba(15,23,42,0.12)]
-
-    hover:shadow-[0_25px_70px_rgba(15,23,42,0.16)]
-
-    transition-all
+        border-white/60
+        shadow-[0_20px_60px_rgba(15,23,42,0.12)]
+        hover:shadow-[0_25px_70px_rgba(15,23,42,0.16)]
+        transition-all
       "
     >
 
@@ -274,9 +539,10 @@ export default function Calendar({
 
         </div>
 
-        {/* SHOW / HIDE BUTTON */}
+        {/* BUTTON */}
 
         <button
+          type="button"
           onClick={() =>
             setShowCalendar(
               !showCalendar
@@ -308,73 +574,229 @@ export default function Calendar({
 
       </div>
 
-      {/* ================= COLLAPSED VIEW ================= */}
+      {/* ================= TODAY QUICK ACCESS ================= */}
 
-      {!showCalendar && (
+      {/* ================= TODAY QUICK ACCESS ================= */}
 
-        <div
-          className="
-            mt-6
-            bg-white
-            rounded-2xl
-            border
-            border-gray-200
-            p-5
-          "
-        >
+{!showCalendar && (
 
-          <div
-            className="
-              flex
-              items-center
-              justify-between
-              flex-wrap
-              gap-3
-            "
-          >
+  <div
+    className="
+      mt-6
+      bg-white
+      rounded-2xl
+      border
+      border-gray-200
+      p-5
+    "
+  >
 
-            <div>
+    {/* TOP */}
 
-              <p className="text-[11px] text-gray-500 font-semibold">
-                SELECTED DATE
-              </p>
+    <div
+      className="
+        flex
+        items-center
+        justify-between
+        flex-wrap
+        gap-4
+        mb-5
+      "
+    >
 
-              <h3 className="text-[18px] font-bold text-[#1B2B4B] mt-1">
+      <div>
 
-                {selectedDate
-                  ? selectedDate.toLocaleDateString(
-                      "en-US",
-                      {
-                        weekday: "long",
-                        month: "short",
-                        day: "numeric",
-                      }
-                    )
-                  : "No Date Selected"}
+        <p className="text-[11px] text-gray-500 font-semibold">
+          TODAY DATE
+        </p>
 
-              </h3>
+        <h3 className="text-[20px] font-bold text-[#1B2B4B] mt-1">
 
-            </div>
+          {today.toLocaleDateString(
+            "en-US",
+            {
+              weekday: "long",
+              month: "short",
+              day: "numeric",
+            }
+          )}
 
-            <div>
+        </h3>
 
-              <p className="text-[12px] text-gray-500 font-semibold">
-                SELECTED SLOT
-              </p>
+      </div>
 
-              <h3 className="text-[18px] font-bold text-[#2648A1] mt-1">
+      
+    {/* AVAILABLE SLOT TITLE */}
 
-                {selectedSlot || "--"}
+    <div className="mb-3 ">
 
-              </h3>
+      <p
+        className="
+          text-[12px]
+          font-bold
+          text-gray-500
+          uppercase
+        "
+      >
 
-            </div>
+        .
 
-          </div>
+      </p>
 
-        </div>
+    </div>
 
-      )}
+    {/* SLOT BUTTONS */}
+
+    {todayAvailableSlots.length === 0 ? (
+
+      <div
+        className="
+          h-[60px]
+          rounded-[14px]
+          border
+          border-dashed
+          border-gray-300
+          flex
+          items-center
+          justify-center
+          text-[12px]
+          text-gray-400
+          bg-[#FAFAFA]
+        "
+      >
+
+        No Slots Available Today
+
+      </div>
+
+    ) : (
+
+      <div
+        className="
+          flex
+          flex-wrap
+          gap-3
+        "
+      >
+
+        {todayAvailableSlots.map(
+          (slot: any) => {
+
+            const isSelected =
+              selectedSlot?.slotId ===
+              slot.slotIdentifier;
+
+            return (
+
+              <button
+                type="button"
+                key={slot.slotIdentifier}
+                onClick={() => {
+
+                  setSelectedDate(today);
+
+                  const safeSlot = {
+                    slotId: slot.slotIdentifier,
+                    startTime: slot.startTime,
+                    endTime: slot.endTime,
+                    meetingType: slot.meetingType,
+                    isBooked: slot.isBooked,
+                  };
+
+                  setSelectedSlot(safeSlot);
+
+                }}
+                className={`
+                  min-w-[120px]
+                  h-[62px]
+                  px-4
+                  rounded-[16px]
+                  border
+                  transition-all
+                  flex
+                  flex-col
+                  justify-center
+                  items-start
+                  text-left
+
+                  ${
+                    isSelected
+                      ? `
+                        border-[#2648A1]
+                        bg-[#EEF3FF]
+                        shadow-sm
+                      `
+                      : `
+                        border-gray-200
+                        bg-white
+                        hover:border-[#2648A1]
+                        hover:shadow-sm
+                      `
+                  }
+                `}
+              >
+
+                {/* TIME */}
+
+                <span
+                  className={`
+                    text-[13px]
+                    py-[2px]
+                    font-bold
+
+                    ${
+                      isSelected
+                        ? "text-[#2648A1]"
+                        : "text-[#1B2B4B]"
+                    }
+                  `}
+                >
+
+                    {formatTime(slot.startTime)}
+  {" - "}
+  {formatTime(slot.endTime)}
+
+                </span>
+
+                {/* TYPE */}
+
+                <span
+                  className={`
+                    text-[10px]
+                    mt-1
+                    font-semibold
+
+                    ${
+                      slot.meetingType ===
+                      "VIRTUAL"
+                        ? "text-green-600"
+                        : slot.meetingType ===
+                          "IN_PERSON"
+                        ? "text-orange-600"
+                        : "text-blue-600"
+                    }
+                  `}
+                >
+
+
+                </span>
+
+              </button>
+
+            );
+          }
+        )}
+
+      </div>
+
+    )}
+
+    </div>
+
+
+  </div>
+
+)}
 
       {/* ================= FULL CALENDAR ================= */}
 
@@ -382,13 +804,11 @@ export default function Calendar({
 
         <div className="mt-7">
 
-          {/* MAIN GRID */}
-
           <div
             className="
               grid
               grid-cols-1
-              lg:grid-cols-[1fr_220px]
+              lg:grid-cols-[1fr_280px]
               gap-6
             "
           >
@@ -419,8 +839,6 @@ export default function Calendar({
                 "
               >
 
-                {/* MONTH */}
-
                 <h3
                   className="
                     text-[24px]
@@ -439,11 +857,9 @@ export default function Calendar({
 
                 </h3>
 
-                {/* RIGHT CONTROLS */}
-
                 <div className="flex items-center gap-3">
 
-                  {/* WEEK / MONTH SWITCH */}
+                  {/* VIEW SWITCH */}
 
                   <div
                     className="
@@ -458,6 +874,7 @@ export default function Calendar({
                   >
 
                     <button
+                      type="button"
                       onClick={() =>
                         setViewMode("month")
                       }
@@ -468,10 +885,9 @@ export default function Calendar({
                         text-[12px]
                         font-semibold
                         transition-all
-
                         ${
                           viewMode === "month"
-                            ? "bg-[black] text-white shadow-sm"
+                            ? "bg-black text-white shadow-sm"
                             : "text-gray-600 hover:bg-white"
                         }
                       `}
@@ -482,6 +898,7 @@ export default function Calendar({
                     </button>
 
                     <button
+                      type="button"
                       onClick={() =>
                         setViewMode("week")
                       }
@@ -492,7 +909,6 @@ export default function Calendar({
                         text-[12px]
                         font-semibold
                         transition-all
-
                         ${
                           viewMode === "week"
                             ? "bg-black text-white shadow-sm"
@@ -518,6 +934,7 @@ export default function Calendar({
                   >
 
                     <button
+                      type="button"
                       onClick={() =>
                         changeMonth("prev")
                       }
@@ -540,6 +957,7 @@ export default function Calendar({
                     </button>
 
                     <button
+                      type="button"
                       onClick={() =>
                         changeMonth("next")
                       }
@@ -638,9 +1056,15 @@ export default function Calendar({
                       const isPast =
                         localDate < today;
 
+                      const status =
+                        getDateStatus(
+                          localDate
+                        );
+
                       return (
 
                         <button
+                          type="button"
                           key={i}
                           disabled={isPast}
                           onClick={() =>
@@ -650,150 +1074,22 @@ export default function Calendar({
                           }
                           className={`
                             relative
-                            h-8
+                            h-10
                             w-[60px]
                             mx-auto
-                            rounded-[10px]
+                            rounded-[12px]
                             text-[12px]
                             font-semibold
                             transition-all
-
-                            ${
-                              isSelected
-                                ? "bg-[#2f7fb5] text-white"
-                                : isPast
-                                ? "text-gray-300"
-                                : "hover:bg-[#EEF3FF]"
-                            }
+                            ${getDateStyles(
+                              status,
+                              isSelected,
+                              isPast
+                            )}
                           `}
                         >
 
                           {localDate.getDate()}
-
-                          {!isPast && (
-
-                            <span
-                              className={`
-                                absolute
-                                bottom-[3px]
-                                left-1/2
-                                -translate-x-1/2
-                                w-2
-                                h-2
-                                rounded-full
-                                ${getStatusColor(
-                                  localDate
-                                )}
-                              `}
-                            />
-
-                          )}
-
-                        </button>
-
-                      );
-                    }
-                  )}
-
-                </div>
-
-              )}
-
-              {/* ================= WEEK VIEW ================= */}
-
-              {viewMode === "week" && (
-
-                <div
-                  className="
-                    grid
-                    grid-cols-7
-                    gap-3
-                    
-                  "
-                >
-
-                  {weekDates.map(
-                    (
-                      localDate,
-                      i
-                    ) => {
-
-                      const isSelected =
-                        selectedDate &&
-                        formatDateKey(
-                          selectedDate
-                        ) ===
-                          formatDateKey(
-                            localDate
-                          );
-
-                      const isPast =
-                        localDate < today;
-
-                      return (
-
-                        <button
-                          key={i}
-                          disabled={isPast}
-                          onClick={() =>
-                            setSelectedDate(
-                              localDate
-                            )
-                          }
-                          className={`
-                            relative
-                            h-[30px]
-                            rounded-[10px]
-                            border
-                            flex
-                            text-[10px]
-                           
-                            flex-col
-                            items-center
-                            justify-center
-                            transition-all
-
-                            ${
-                              isSelected
-                                ? "bg-[#2f7fb5]  text-white border-[#163E96]"
-                                : "bg-white hover:bg-[#EEF3FF]"
-                            }
-                          `}
-                        >
-
-                          <span className="text-[1px]">
-
-                            {
-                              days[
-                                localDate.getDay()
-                              ]
-                            }
-
-                          </span>
-
-                          <span
-                            className="
-                              font-bold
-                              text-[12px]
-                            "
-                          >
-
-                            {localDate.getDate()}
-
-                          </span>
-
-                          <span
-                            className={`
-                              absolute
-                              bottom-2
-                              w-2
-                              h-2
-                              rounded-full
-                              ${getStatusColor(
-                                localDate
-                              )}
-                            `}
-                          />
 
                         </button>
 
@@ -827,47 +1123,79 @@ export default function Calendar({
 
               <div
                 className="
-                  flex
-                  flex-col
-                  gap-3
+                     flex
+    flex-col
+    gap-3
+    h-[220px]
+    overflow-y-auto
+    pr-2
                 "
               >
 
-                {allSlots.map(
-                  (slot) => {
+                {availableSlots.length === 0 && (
 
-                    const isAvailable =
-                      availableSlots.includes(
-                        slot
-                      );
+                  <div
+                    className="
+                      h-[60px]
+                      rounded-[14px]
+                      border
+                      border-dashed
+                      border-gray-300
+                      flex
+                      items-center
+                      justify-center
+                      text-sm
+                      text-gray-400
+                      bg-white
+                    "
+                  >
+
+                    No Slots Available
+
+                  </div>
+
+                )}
+
+                {availableSlots.map(
+                  (slot: any) => {
+
+                    const isSelected =
+                      selectedSlot?.slotId ===
+                      slot.slotIdentifier;
 
                     return (
-
+                      
                       <button
-                        key={slot}
+                        type="button"
+                        key={slot.slotIdentifier}
                         disabled={
-                          !isAvailable
+                          slot.isBooked
                         }
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
 
-                          if (
-                            isAvailable
-                          ) {
+                          if (!slot || slot.isBooked) return;
 
-                            setSelectedSlot(
-                              slot
-                            );
+                          console.log("SLOT =", slot);
 
-                          }
+                          const safeSlot = {
+                            slotId: slot.slotIdentifier,
+                            startTime: slot.startTime,
+                            endTime: slot.endTime,
+                            meetingType: slot.meetingType,
+                            isBooked: slot.isBooked,
+                          };
 
+                          setSelectedSlot(safeSlot);
                         }}
                         className={`
-                          h-[48px]
+                          h-[58px]
                           rounded-[14px]
                           border
                           px-4
                           flex
-                          text-center
+                          text-left
                           items-center
                           justify-between
                           font-semibold
@@ -875,26 +1203,63 @@ export default function Calendar({
                           transition-all
 
                           ${
-                            selectedSlot ===
-                            slot
+                            isSelected
                               ? "border-[#2648A1] bg-[#EEF3FF] text-[#2648A1]"
-                              : isAvailable
-                              ? "border-gray-200 bg-white"
-                              : "border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed"
+                              : slot.isBooked
+                              ? "border-red-200 bg-red-50 text-red-400 cursor-not-allowed"
+                              : "border-gray-200 bg-white hover:border-[#2648A1]"
                           }
                         `}
                       >
 
-                        {slot}
+                        <div className="flex flex-col mt-4">
 
-                        {selectedSlot ===
-                          slot && (
+                          <span>
+
+                            <span>
+  {formatTime(slot.startTime)}
+  {" - "}
+  {formatTime(slot.endTime)}
+</span>
+
+                          </span>
+
+                          <span
+                            className={`
+                              text-[10px]
+                              mt-4
+                              font-medium
+                              ${
+                                slot.meetingType ===
+                                "VIRTUAL"
+                                  ? "text-green-600"
+                                  : slot.meetingType ===
+                                    "IN_PERSON"
+                                  ? "text-orange-600"
+                                  : "text-blue-600"
+                              }
+                            `}
+                          >
+
+                      
+
+                          </span>
+
+                        </div>
+
+                        {slot.isBooked ? (
+
+                          <span className="text-[10px] font-bold">
+                            BOOKED
+                          </span>
+
+                        ) : isSelected ? (
 
                           <CheckCircle2
-                            size={15}
+                            size={18}
                           />
 
-                        )}
+                        ) : null}
 
                       </button>
 
@@ -904,14 +1269,14 @@ export default function Calendar({
 
               </div>
 
-              {/* STATUS */}
+              {/* ================= STATUS ================= */}
 
               <div
                 className="
                   mt-6
                   flex
                   flex-col
-                  gap-2
+                  gap-3
                   text-[13px]
                 "
               >
@@ -920,15 +1285,17 @@ export default function Calendar({
 
                   <span
                     className="
-                      w-3
-                      h-3
-                      rounded-full
-                      bg-green-500
+                      w-4
+                      h-4
+                      rounded-md
+                      bg-[#E8F5E9]
+                      border
+                      border-[#4CAF50]
                     "
                   />
 
                   <span>
-                    Slots Available
+                    Available Slots
                   </span>
 
                 </div>
@@ -937,15 +1304,36 @@ export default function Calendar({
 
                   <span
                     className="
-                      w-3
-                      h-3
-                      rounded-full
-                      bg-red-500
+                      w-4
+                      h-4
+                      rounded-md
+                      bg-[#FFEBEE]
+                      border
+                      border-[#F44336]
                     "
                   />
 
                   <span>
                     Fully Booked
+                  </span>
+
+                </div>
+
+                <div className="flex items-center gap-2">
+
+                  <span
+                    className="
+                      w-4
+                      h-4
+                      rounded-md
+                      bg-[#EEEEEE]
+                      border-2
+                      border-[#999999]
+                    "
+                  />
+
+                  <span>
+                    Doctor Unavailable
                   </span>
 
                 </div>

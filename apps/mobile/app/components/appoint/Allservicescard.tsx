@@ -1,0 +1,385 @@
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  Image,
+  TouchableOpacity,
+} from "react-native";
+import { BlurView } from "expo-blur";
+import {
+  Heart,
+  MapPin,
+  ArrowRight,
+  Home,
+  Video,
+  Laptop,
+} from "lucide-react-native";
+
+interface Props {
+  data?: any;
+  navigation?: any;
+}
+
+export default function ServiceCard({
+  data,
+  navigation,
+}: Props) {
+  const [fav, setFav] = useState(false);
+
+  if (!data) return null;
+
+  const getImageSource = (img: any) => {
+    if (!img) {
+      return require("../../assets/images/coloryhivimgs/appointments/electricard.png");
+    }
+
+    if (typeof img === "string") {
+      return { uri: img };
+    }
+
+    return img;
+  };
+
+  const getProfileImage = () => {
+    const id = data?.id || 1;
+
+    return {
+      uri: `https://randomuser.me/api/portraits/women/${id % 50}.jpg`,
+    };
+  };
+
+  const meetingTypes =
+    data?.meetingTypes?.length
+      ? data.meetingTypes
+      : ["Home Visit"];
+
+  const getIcon = (type: string) => {
+    const t = type.toLowerCase();
+
+    if (t.includes("home")) {
+      return <Home size={10} color="#000" />;
+    }
+
+    if (t.includes("video")) {
+      return <Video size={10} color="#000" />;
+    }
+
+    if (
+      t.includes("online") ||
+      t.includes("virtual")
+    ) {
+      return <Laptop size={10} color="#000" />;
+    }
+
+    return <Home size={10} color="#000" />;
+  };
+
+  return (
+    <TouchableOpacity
+      activeOpacity={0.95}
+      style={styles.card}
+      onPress={() =>
+        navigation?.navigate("Business", {
+          card: data,
+        })
+      }
+    >
+      <Image
+        source={getImageSource(data?.image)}
+        style={styles.image}
+      />
+
+      <View style={styles.overlay} />
+
+      <View style={styles.categoryBadge}>
+        <Text style={styles.categoryText}>
+          {data?.category || "GENERAL"}
+        </Text>
+      </View>
+
+      <TouchableOpacity
+        style={styles.heartBtn}
+        onPress={() => setFav(!fav)}
+      >
+        <Heart
+          size={18}
+          color={fav ? "#ef4444" : "#000"}
+          fill={fav ? "#ef4444" : "transparent"}
+        />
+      </TouchableOpacity>
+
+      <View style={styles.profileSection}>
+        <View>
+          <Image
+            source={getProfileImage()}
+            style={styles.profile}
+          />
+
+          <View style={styles.onlineDot} />
+        </View>
+
+        <View style={styles.ratingBadge}>
+          <Text style={styles.ratingText}>
+            ⭐ {data?.rating || 4.5}
+          </Text>
+        </View>
+      </View>
+
+      <BlurView
+        intensity={35}
+        tint="dark"
+        style={styles.glass}
+      >
+        <View style={styles.contentRow}>
+          <View style={styles.leftContent}>
+            <Text
+              numberOfLines={1}
+              style={styles.title}
+            >
+              {data?.title}
+            </Text>
+
+            <Text style={styles.name}>
+              {data?.name || "Provider"}
+            </Text>
+
+            <View style={styles.locationRow}>
+              <MapPin
+                size={11}
+                color="#7C0002"
+              />
+
+              <Text style={styles.location}>
+                {data?.location ||
+                  "Nearby"}
+              </Text>
+            </View>
+
+            <Text style={styles.priceLabel}>
+              Price starts from
+            </Text>
+
+            <Text style={styles.price}>
+              ₹{data?.price || 0}
+            </Text>
+          </View>
+
+          <View style={styles.tagsContainer}>
+            {meetingTypes.map(
+              (
+                type: string,
+                index: number
+              ) => (
+                <View
+                  key={index}
+                  style={styles.tag}
+                >
+                  {getIcon(type)}
+
+                  <Text
+                    style={styles.tagText}
+                  >
+                    {type}
+                  </Text>
+                </View>
+              )
+            )}
+          </View>
+        </View>
+
+        <View style={styles.arrowBtn}>
+          <ArrowRight
+            size={12}
+            color="#fff"
+          />
+        </View>
+      </BlurView>
+    </TouchableOpacity>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    width: 285,
+    height: 300,
+    borderRadius: 40,
+    overflow: "hidden",
+    alignSelf: "center",
+    marginVertical: 10,
+  },
+
+  image: {
+    width: "100%",
+    height: "100%",
+    position: "absolute",
+  },
+
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor:
+      "rgba(0,0,0,0.45)",
+  },
+
+  categoryBadge: {
+    position: "absolute",
+    top: 12,
+    left: 12,
+    backgroundColor:
+      "rgba(255,255,255,0.35)",
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 20,
+  },
+
+  categoryText: {
+    color: "#fff",
+    fontSize: 10,
+    fontWeight: "600",
+  },
+
+  heartBtn: {
+    position: "absolute",
+    top: 12,
+    right: 12,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor:
+      "rgba(255,255,255,0.9)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  profileSection: {
+    position: "absolute",
+    left: 15,
+    right: 15,
+    bottom: 135,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+
+  profile: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    borderWidth: 2,
+    borderColor: "#fff",
+  },
+
+  onlineDot: {
+    position: "absolute",
+    bottom: 2,
+    left: 2,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: "#22c55e",
+    borderWidth: 2,
+    borderColor: "#fff",
+  },
+
+  ratingBadge: {
+    backgroundColor: "#fff",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+
+  ratingText: {
+    color: "#000",
+    fontSize: 10,
+  },
+
+  glass: {
+    position: "absolute",
+    bottom: 0,
+    width: "100%",
+    height: 150,
+    padding: 15,
+  },
+
+  contentRow: {
+    flexDirection: "row",
+    justifyContent:
+      "space-between",
+  },
+
+  leftContent: {
+    flex: 1,
+    paddingRight: 10,
+  },
+
+  title: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "700",
+  },
+
+  name: {
+    color: "#ddd",
+    fontSize: 10,
+    marginTop: 2,
+  },
+
+  locationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 4,
+  },
+
+  location: {
+    color: "#fff",
+    fontSize: 10,
+    marginLeft: 4,
+  },
+
+  priceLabel: {
+    color: "#ddd",
+    fontSize: 9,
+    marginTop: 8,
+  },
+
+  price: {
+    color: "#fff",
+    fontSize: 22,
+    fontWeight: "bold",
+  },
+
+  tagsContainer: {
+    alignItems: "flex-end",
+    marginTop: 10,
+  },
+
+  tag: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#fff",
+    borderRadius: 20,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    marginBottom: 4,
+  },
+
+  tagText: {
+    color: "#000",
+    fontSize: 9,
+    marginLeft: 4,
+  },
+
+  arrowBtn: {
+    position: "absolute",
+    right: 15,
+    bottom: 15,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor:
+      "rgba(255,255,255,0.4)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+});

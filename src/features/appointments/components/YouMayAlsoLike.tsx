@@ -140,8 +140,8 @@ function ServiceCard({ item }: { item: YouMayAlsoLikeItem }) {
         src={item.image}
         alt={item.title}
         className="
-          w-[285px]
-          h-[300px]
+          w-[220px]
+h-[270px]
           rounded-[30px]
           object-cover
         "
@@ -176,8 +176,8 @@ function ServiceCard({ item }: { item: YouMayAlsoLikeItem }) {
 
       {/* Bottom */}
 
-      <div className="absolute bottom-0 w-full p-4 text-white rounded-t-[20px] backdrop-blur-[10px] bg-white/10">
-        <div className="flex items-center gap-2 mb-2">
+      <div className="absolute  bottom-0 w-full p-4 text-white rounded-t-[20px] backdrop-blur-[10px] bg-white/10">
+        <div className="flex items-center gap-2 mb-0">
           {/* Avatar + Status */}
 
           <div className="relative">
@@ -188,7 +188,7 @@ function ServiceCard({ item }: { item: YouMayAlsoLikeItem }) {
                 h-9
                 rounded-full
                 border-2
-                -mt-8
+                -mt-10
                 border-white
               "
             />
@@ -204,7 +204,7 @@ function ServiceCard({ item }: { item: YouMayAlsoLikeItem }) {
             />
           </div>
 
-          <span className="ml-auto text-[10px] bg-white text-black px-2 py-0.5 rounded-md font-medium">
+          <span className="ml-auto text-[10px] -mt-7 bg-white text-black px-2 py-0.5 rounded-md font-medium">
             ⭐ {item.rating}
           </span>
         </div>
@@ -275,7 +275,7 @@ export default function YouMayAlsoLike({
   data = services,
 }) {
   return (
-    <section className="px-[50px] py-16 bg-white">
+    <section className="px-[8px] py-16 bg-white">
       {/* Header */}
 
       <div className="text-center max-w-xl mx-auto mb-10">

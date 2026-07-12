@@ -1,78 +1,312 @@
 import { useState } from "react";
-import { registerUser } from "../../auth/services/authApi";
+import {
+  Eye,
+  EyeOff,
+  CheckCircle,
+  XCircle,
+} from "lucide-react";
+import { registerUser } from "../../../core/api/authapi";
 
-export default function Register({setScreen}:any){
+export default function Register({
+  setScreen,
+}: {
+  setScreen: (screen: string) => void;
+}) {
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
 
-const [name,setName] = useState("")
-const [email,setEmail] = useState("")
-const [password,setPassword] = useState("")
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] =
+    useState("");
 
-const register = async ()=>{
+  const [loading, setLoading] = useState(false);
 
-await registerUser({
-name,
-email,
-password
-})
+  const [showPassword, setShowPassword] =
+    useState(false);
 
-}
+  const [showConfirmPassword, setShowConfirmPassword] =
+    useState(false);
 
-return(
+  const [firstNameError, setFirstNameError] =
+    useState("");
 
-<div className="space-y-4">
+  const [lastNameError, setLastNameError] =
+    useState("");
 
-<input
-placeholder="Enter your name"
-className="w-full p-3 rounded-lg bg-gray-100"
-onChange={(e)=>setName(e.target.value)}
-/>
+  const [phoneError, setPhoneError] =
+    useState("");
 
-<input
-placeholder="Enter your email"
-className="w-full p-3 rounded-lg bg-gray-100"
-onChange={(e)=>setEmail(e.target.value)}
-/>
+  const [emailError, setEmailError] =
+    useState("");
 
-<input
-type="password"
-placeholder="Enter your password"
-className="w-full p-3 rounded-lg bg-gray-100"
-onChange={(e)=>setPassword(e.target.value)}
-/>
+  const [passwordError, setPasswordError] =
+    useState("");
 
-<button
-onClick={register}
-className="w-full bg-[#2D9CDB] text-white py-3 rounded-lg"
->
-Sign In
-</button>
+  const [confirmPasswordError, setConfirmPasswordError] =
+    useState("");
 
-<div className="flex gap-4">
+  const [serverError, setServerError] =
+    useState("");
 
-<button className="flex-1 border p-2 rounded-lg bg-white">
-Google
-</button>
+  /* ---------------- PASSWORD VALIDATION ---------------- */
+  const passwordChecks = {
+    minLength: password.length >= 8,
+    upperCase: /[A-Z]/.test(password),
+    lowerCase: /[a-z]/.test(password),
+    numeric: /\d/.test(password),
+    specialChar: /[!@#$%^&*()]/.test(password),
 
-<button
-onClick={()=>setScreen("phone")}
-className="flex-1 border p-2 rounded-lg bg-white"
->
-Phone
-</button>
+    noFirstName: firstName
+      ? !password.toLowerCase().includes(firstName.toLowerCase())
+      : true,
 
-</div>
+    noLastName: lastName
+      ? !password.toLowerCase().includes(lastName.toLowerCase())
+      : true,
 
-<p className="text-center text-sm">
-Already have an account?
-<span
-onClick={()=>setScreen("email")}
-className="text-red-500 ml-1 cursor-pointer"
->
-Sign In
-</span>
-</p>
+    noEmail: email
+      ? !password
+          .toLowerCase()
+          .includes(email.split("@")[0]?.toLowerCase() || "")
+      : true,
 
-</div>
+    noPhone: phone ? !password.includes(phone) : true,
+  };
 
-)
+  const isPasswordValid =
+    passwordChecks.minLength &&
+    passwordChecks.upperCase &&
+    passwordChecks.lowerCase &&
+    passwordChecks.numeric &&
+    passwordChecks.specialChar &&
+    passwordChecks.noFirstName &&
+    passwordChecks.noLastName &&
+    passwordChecks.noEmail &&
+    passwordChecks.noPhone;
+
+  const Requirement = ({
+    valid,
+    text,
+  }: {
+    valid: boolean;
+    text: string;
+  }) => (
+    <div className="flex items-center gap-2">
+      {valid ? (
+        <CheckCircle size={14} className="text-green-500" />
+      ) : (
+        <XCircle size={14} className="text-red-500" />
+      )}
+
+      <span className={`text-xs ${valid ? "text-green-600" : "text-red-500"}`}>
+        {text}
+      </span>
+    </div>
+  );
+
+  /* ---------------- REGISTER ---------------- */
+  const register = async () => {
+    try {
+      setFirstNameError("");
+      setLastNameError("");
+      setPhoneError("");
+      setEmailError("");
+      setPasswordError("");
+      setConfirmPasswordError("");
+      setServerError("");
+
+      let isValid = true;
+
+      if (!firstName.trim()) {
+        setFirstNameError("Please enter first name");
+        isValid = false;
+      }
+
+      if (!lastName.trim()) {
+        setLastNameError("Please enter last name");
+        isValid = false;
+      }
+
+      if (!phone.trim()) {
+        setPhoneError("Please enter phone number");
+        isValid = false;
+      } else if (!/^\d{10}$/.test(phone)) {
+        setPhoneError("Please enter valid 10 digit phone number");
+        isValid = false;
+      }
+
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setEmailError("Please enter valid email");
+        isValid = false;
+      }
+
+      if (!password.trim()) {
+        setPasswordError("Please enter password");
+        isValid = false;
+      } else if (!isPasswordValid) {
+        setPasswordError("Password does not meet requirements");
+        isValid = false;
+      }
+
+      if (!confirmPassword.trim()) {
+        setConfirmPasswordError("Please confirm password");
+        isValid = false;
+      } else if (password !== confirmPassword) {
+        setConfirmPasswordError("Passwords do not match");
+        isValid = false;
+      }
+
+      if (!isValid) return;
+
+      setLoading(true);
+
+      const response = await registerUser({
+        firstName,
+        lastName,
+        phone,
+        email,
+        password,
+        confirmPassword,
+      });
+
+      localStorage.setItem("signupPhone", phone);
+      localStorage.setItem("otpType", "signup");
+
+      if (response?.requestId) {
+        localStorage.setItem("signupRequestId", response.requestId);
+      }
+
+      if (response?.expiryTime) {
+        localStorage.setItem("signupExpiry", String(response.expiryTime));
+      }
+
+      setScreen("signupOtp");
+    } catch (error: any) {
+      const status = error?.response?.status;
+      const message = error?.response?.data?.message;
+
+      if (status === 409) {
+        setEmailError("Account already exists");
+      } else {
+        setServerError(message || "Registration failed");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") register();
+  };
+
+  return (
+    <div className="space-y-3">
+
+      {serverError && (
+        <div className="bg-red-50 border border-red-200 text-red-600 text-sm p-3 rounded-lg">
+          {serverError}
+        </div>
+      )}
+
+      {/* FIRST NAME */}
+      <input
+        placeholder="First Name"
+        className="w-full p-2 rounded-lg bg-gray-100 text-[14px]"
+        value={firstName}
+        onChange={(e) => setFirstName(e.target.value)}
+      />
+      {firstNameError && <p className="text-red-500 text-xs">{firstNameError}</p>}
+
+      {/* LAST NAME */}
+      <input
+        placeholder="Last Name"
+        className="w-full p-2 rounded-lg bg-gray-100 text-[14px]"
+        value={lastName}
+        onChange={(e) => setLastName(e.target.value)}
+      />
+      {lastNameError && <p className="text-red-500 text-xs">{lastNameError}</p>}
+
+      {/* PHONE */}
+      <input
+        placeholder="Phone"
+        className="w-full p-2 rounded-lg bg-gray-100 text-[14px]"
+        value={phone}
+        onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+      />
+      {phoneError && <p className="text-red-500 text-xs">{phoneError}</p>}
+
+      {/* EMAIL */}
+      <input
+        placeholder="Email (optional)"
+        className="w-full p-2 rounded-lg bg-gray-100 text-[14px]"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+      {emailError && <p className="text-red-500 text-xs">{emailError}</p>}
+
+      {/* ---------------- PASSWORD (UPDATED UI) ---------------- */}
+      <div>
+        <div className="relative">
+          <input
+            type={showPassword ? "text" : "password"}
+            placeholder="Password"
+            className="w-full p-2 pr-10 rounded-lg bg-gray-100 text-[14px]"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-3 top-1/2 -translate-y-1/2"
+          >
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
+        </div>
+
+        {/* ALWAYS VISIBLE RULES */}
+        <div className="mt-3 bg-gray-50 border rounded-lg p-3 space-y-2">
+          <Requirement valid={passwordChecks.minLength} text="Min 8 characters" />
+          <Requirement valid={passwordChecks.upperCase} text="Uppercase letter" />
+          <Requirement valid={passwordChecks.lowerCase} text="Lowercase letter" />
+          <Requirement valid={passwordChecks.numeric} text="Number" />
+          <Requirement valid={passwordChecks.specialChar} text="Special char" />
+          <Requirement
+            valid={
+              passwordChecks.noFirstName &&
+              passwordChecks.noLastName &&
+              passwordChecks.noEmail &&
+              passwordChecks.noPhone
+            }
+            text="No personal info allowed"
+          />
+        </div>
+
+        {passwordError && <p className="text-red-500 text-xs">{passwordError}</p>}
+      </div>
+
+      {/* CONFIRM PASSWORD */}
+      <input
+        type={showConfirmPassword ? "text" : "password"}
+        placeholder="Confirm Password"
+        className="w-full p-2 rounded-lg bg-gray-100 text-[14px]"
+        value={confirmPassword}
+        onChange={(e) => setConfirmPassword(e.target.value)}
+      />
+      {confirmPasswordError && (
+        <p className="text-red-500 text-xs">{confirmPasswordError}</p>
+      )}
+
+      {/* BUTTON */}
+      <button
+        onClick={register}
+        disabled={loading}
+        className="w-full bg-[#2D9CDB] text-white py-2 rounded-lg text-[14px]"
+      >
+        {loading ? "Creating Account..." : "Sign Up"}
+      </button>
+    </div>
+  );
 }
