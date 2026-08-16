@@ -17,7 +17,10 @@ import {
 } from "react-router-dom";
 
 import HammerImg from "../../../Assets/Appointment/hammer.png";
-import { createBooking } from "../../../core/api/detailsapi";
+import {
+  getCheckoutPreview,
+  createBooking,
+} from "../../../core/api/detailsapi";
 
 
 export default function BookingDetailsPage({
@@ -75,13 +78,11 @@ const selectedPlan = booking?.selectedPlan || null;
     useState(false);
 
 
-  // const [backendData, setBackendData] =
-  // useState<any>(null);
+  const [backendData, setBackendData] =
+  useState<any>(null);
 
 const [loading, setLoading] =
-  useState(false);
-
-  
+  useState(true);
 
     const prefill = location.state?.customerPrefill || {};
 
@@ -97,146 +98,89 @@ const [form, setForm] = useState({
   zip: prefill.zip || "",
 });
 
-// useEffect(() => {
-//   async function loadBackend() {
-//     console.log("=================================");
-//     console.log("🔥 CHECKOUT PREVIEW STARTED");
-//     console.log("=================================");
+useEffect(() => {
+  async function loadBackend() {
+    const serviceId =
+      stateServiceId ||
+      service?.serviceId ||
+      service?.id;
 
-//     const serviceId =
-//       stateServiceId ||
-//       service?.serviceId ||
-//       service?.id;
+    const pricingOptionId =
+      booking?.selectedPlan?.pricingOptionId ||
+      booking?.selectedPlan?.id;
 
-//     const pricingOptionId =
-//       booking?.selectedPlan?.pricingOptionId ||
-//       booking?.selectedPlan?.id;
+    const customerId =
+      localStorage.getItem("userId");
 
-//     const customerId =
-//       localStorage.getItem("userId");
+    const slotIdentifier =
+  booking?.slot?.slotIdentifier ||
+  booking?.slot?.slotId;
 
-//     const slotIdentifier =
-//       booking?.slot?.slotIdentifier ||
-//       booking?.slot?.slotId;
+    if (
+      !serviceId ||
+      !pricingOptionId ||
+      !customerId ||
+      !slotIdentifier
+    ) {
+      console.error("Missing checkout preview information", {
+        serviceId,
+        pricingOptionId,
+        customerId,
+        slotIdentifier,
+      });
 
-//     console.log("CHECKOUT PREVIEW INPUT:", {
-//       serviceId,
-//       pricingOptionId,
-//       customerId,
-//       slotIdentifier,
-//     });
+      setLoading(false);
+      return;
+    }
 
-//     if (
-//       !serviceId ||
-//       !pricingOptionId ||
-//       !customerId ||
-//       !slotIdentifier
-//     ) {
-//       console.error(
-//         "❌ MISSING CHECKOUT PREVIEW DATA",
-//         {
-//           serviceId,
-//           pricingOptionId,
-//           customerId,
-//           slotIdentifier,
-//         }
-//       );
+    try {
+      setLoading(true);
 
-//       setLoading(false);
-//       return;
-//     }
+      const data = await getCheckoutPreview({
+        serviceId,
+        pricingOptionId,
+        customerId,
+        slotIdentifier,
+      });
 
-//     try {
-//       setLoading(true);
+      console.log(
+        "========== CHECKOUT PREVIEW =========="
+      );
 
-//       console.log(
-//         "🚀 CALLING getCheckoutPreview()..."
-//       );
+      console.log("FULL RESPONSE:", data);
+      console.log(
+        "CHECKOUT SESSION ID:",
+        data?.checkoutSessionId
+      );
 
-//       const data = await getCheckoutPreview({
-//         serviceId,
-//         pricingOptionId,
-//         customerId,
-//         slotIdentifier,
-//       });
+      console.log(
+        "======================================"
+      );
 
-//       console.log(
-//         "================================="
-//       );
+      setBackendData(data);
 
-//       console.log(
-//         "✅ CHECKOUT PREVIEW RESPONSE:"
-//       );
+      const p = data.customerPrefill || {};
 
-//       console.log(data);
+      setForm((prev) => ({
+        ...prev,
+        firstName: p.firstName || prev.firstName,
+        lastName: p.lastName || prev.lastName,
+        email: p.email || prev.email,
+        phone: p.phone || prev.phone,
+      }));
 
-//       console.log(
-//         "CHECKOUT SESSION ID:",
-//         data?.checkoutSessionId
-//       );
+    } catch (err) {
+      console.error(
+        "Checkout preview load failed:",
+        err
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
 
-//       console.log(
-//         "================================="
-//       );
-
-//       setBackendData(data);
-
-//       const p =
-//         data?.customerPrefill || {};
-
-//       setForm((prev) => ({
-//         ...prev,
-
-//         firstName:
-//           p.firstName ||
-//           prev.firstName,
-
-//         lastName:
-//           p.lastName ||
-//           prev.lastName,
-
-//         email:
-//           p.email ||
-//           prev.email,
-
-//         phone:
-//           p.phone ||
-//           prev.phone,
-//       }));
-
-//     } catch (error: any) {
-
-//       console.error(
-//         "❌ CHECKOUT PREVIEW FAILED"
-//       );
-
-//       console.error(
-//         "ERROR:",
-//         error
-//       );
-
-//       console.error(
-//         "RESPONSE:",
-//         error?.response?.data
-//       );
-
-//       console.error(
-//         "STATUS:",
-//         error?.response?.status
-//       );
-
-//     } finally {
-//       setLoading(false);
-//     }
-//   }
-
-//   loadBackend();
-
-// }, [
-//   stateServiceId,
-//   service,
-//   booking,
-// ]);
+  loadBackend();
+}, [stateServiceId, service, booking]);
 
   const [formErrors, setFormErrors] =
     useState<any>({});
@@ -459,12 +403,19 @@ const [form, setForm] = useState({
 
   /* ================= SUBMIT ================= */
 
-const handleSubmit = async () => {
+  const handleSubmit = async () => {
+
   if (!validatePayment()) {
     return;
   }
 
-  console.log("🔥 PLACE ORDER CLICKED");
+  console.log("🔥🔥 PLACE ORDER CLICKED 🔥🔥");
+
+  console.log("========== FULL BOOKING ==========");
+  console.log(JSON.stringify(booking, null, 2));
+
+  console.log("========== FULL BACKEND DATA ==========");
+  console.log(JSON.stringify(backendData, null, 2));
 
   const serviceId =
     stateServiceId ||
@@ -478,34 +429,39 @@ const handleSubmit = async () => {
   const customerId =
     localStorage.getItem("userId");
 
-  const slotIdentifier =
-    booking?.slotIdentifier ||
-    booking?.slot?.slotIdentifier ||
-    booking?.slot?.slotId;
+const slotIdentifier =
+  booking?.slot?.slotIdentifier ||
+  booking?.slot?.slotId;
 
-  console.log("========== BOOKING INPUT ==========");
+  const checkoutSessionId =
+    backendData?.checkoutSessionId;
 
-  console.log({
-    customerId,
+  console.log("BOOKING DATA:", {
     serviceId,
     pricingOptionId,
+    customerId,
     slotIdentifier,
-    paymentRequired: false,
+    checkoutSessionId,
     paymentMethod,
   });
 
   if (
-    !customerId ||
     !serviceId ||
     !pricingOptionId ||
-    !slotIdentifier
+    !customerId ||
+    !slotIdentifier ||
+    !checkoutSessionId
   ) {
-    console.error("❌ Missing booking information", {
-      customerId,
-      serviceId,
-      pricingOptionId,
-      slotIdentifier,
-    });
+    console.error(
+      "Missing booking information",
+      {
+        serviceId,
+        pricingOptionId,
+        customerId,
+        slotIdentifier,
+        checkoutSessionId,
+      }
+    );
 
     alert(
       "Booking information is missing. Please go back and select the service and time again."
@@ -515,70 +471,96 @@ const handleSubmit = async () => {
   }
 
   try {
+
     setLoading(true);
 
-    console.log("🚀 Creating booking...");
-
     const bookingResponse = await createBooking({
+
+      checkoutSessionId,
+
       customerId,
+
       serviceId,
+
       pricingOptionId,
+
       slotIdentifier,
-      paymentRequired: false,
+
       paymentMethod,
+
     });
 
-    console.log("✅ BOOKING CREATED:", bookingResponse);
+    console.log(
+      "BOOKING CREATED SUCCESSFULLY:",
+      bookingResponse
+    );
+
 
     const payload = {
+
       form,
+
+      payment,
+
       paymentMethod,
+
       service,
+
       profile,
 
       booking: {
+
         date: selectedDate,
+
         slot: selectedSlot,
+
         meetingType,
+
         selectedPlan,
+
       },
 
       coupon,
+
       discount,
+
       total,
 
       backendBooking: bookingResponse,
+
     };
 
-    navigate("/Booking-conform", {
-      state: payload,
-    });
 
     if (onSuccess) {
       onSuccess();
     }
 
-  } catch (error: any) {
-    console.error("❌ CREATE BOOKING FAILED:", error);
 
-    console.error(
-      "RESPONSE:",
-      error?.response?.data
+    navigate(
+      "/Booking-conform",
+      {
+        state: payload,
+      }
     );
 
+
+  } catch (error) {
+
     console.error(
-      "STATUS:",
-      error?.response?.status
+      "CREATE BOOKING FAILED:",
+      error
     );
 
     alert(
-      error?.response?.data?.message ||
       "Booking failed. Please try again."
     );
 
   } finally {
+
     setLoading(false);
+
   }
+
 };
 
   /* ================= CANCEL ================= */
@@ -735,7 +717,7 @@ const handleSubmit = async () => {
                 </div>
 
                   <Input
-  label="Address line 2 "
+  label="Address line 2 *"
   name="address2"
   onChange={handleChange}
   value={form.address2}
@@ -874,7 +856,7 @@ const handleSubmit = async () => {
                   }
                 />
 
-                {/* <PaymentCard
+                <PaymentCard
                   title="VISA"
                   subtitle="Secure card payment"
                   icon={
@@ -889,7 +871,7 @@ const handleSubmit = async () => {
                   setSelected={
                     setPaymentMethod
                   }
-                /> */}
+                />
 
                 <PaymentCard
                   title="Cash On Delivery"
