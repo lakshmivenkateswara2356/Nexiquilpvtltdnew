@@ -23,26 +23,24 @@ import {
 
 import { BlurView } from "expo-blur";
 
-import { homeApiResponse } from "../../api/Homeapi";
+import { getHomeData } from "../../app/services/homeapi";
 
 /* ================= DATA ================= */
 
-const cards =
-  homeApiResponse?.discoverySections?.eliteServices?.map(
-    (item: any, index: number) => ({
-      id: item.serviceId || index,
-      title: item.serviceName,
-      image: item.primaryImageUrl,
-      category: item.categoryName || "GENERAL",
-      name: item.businessName || "Provider",
-      location: item.distanceInKm
-        ? `${item.distanceInKm} km`
-        : item.subCategoryName || "Nearby",
-      price: item.minPrice ?? 0,
-      rating: item.averageRating ?? 4.5,
-      meetingTypes: item.serviceModes || ["Home Visit"],
-    })
-  ) || [];
+const normalizeHomeCards = (response: any) =>
+  response?.discoverySections?.eliteServices?.map((item: any, index: number) => ({
+    id: item.serviceId || index,
+    title: item.serviceName,
+    image: item.primaryImageUrl,
+    category: item.categoryName || "GENERAL",
+    name: item.businessName || "Provider",
+    location: item.distanceInKm
+      ? `${item.distanceInKm} km`
+      : item.subCategoryName || "Nearby",
+    price: item.minPrice ?? 0,
+    rating: item.averageRating ?? 4.5,
+    meetingTypes: item.serviceModes || ["Home Visit"],
+  })) || [];
 
 /* ================= ICON ================= */
 
@@ -180,7 +178,21 @@ const TileCard = memo(({ card, position, onNavigate }: any) => {
 /* ================= MAIN ================= */
 
 export default function TileComp({ onNavigate }: any) {
+  const [cards, setCards] = useState<any[]>([]);
   const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    const loadHomeData = async () => {
+      try {
+        const response = await getHomeData();
+        setCards(normalizeHomeCards(response));
+      } catch (error) {
+        console.error("HOME DATA ERROR:", error);
+      }
+    };
+
+    loadHomeData();
+  }, []);
 
   useEffect(() => {
     if (!cards.length) return;
@@ -190,10 +202,14 @@ export default function TileComp({ onNavigate }: any) {
     }, 3000);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [cards.length]);
 
   const getCard = (offset: number) =>
     cards[(current + offset + cards.length) % cards.length];
+
+  if (!cards.length) {
+    return null;
+  }
 
   return (
     <View style={styles.wrapper}>

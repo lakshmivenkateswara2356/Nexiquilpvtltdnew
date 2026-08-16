@@ -28,8 +28,19 @@ axiosClient.interceptors.request.use(
     const isPublicRoute = PUBLIC_ROUTES.some((route) => urlPath === route);
 
     if (token && !isPublicRoute) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
+  config.headers.Authorization = `Bearer ${token}`;
+
+  console.log("🔐 AUTH DEBUG");
+  console.log("URL:", config.url);
+  console.log("Token exists:", !!token);
+  console.log("Authorization:", config.headers.Authorization);
+  console.log("Is public route:", isPublicRoute);
+} else {
+  console.log("❌ AUTH NOT ATTACHED");
+  console.log("URL:", config.url);
+  console.log("Token exists:", !!token);
+  console.log("Is public route:", isPublicRoute);
+}
 
     return config;
   },

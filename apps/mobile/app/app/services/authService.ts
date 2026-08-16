@@ -1,31 +1,32 @@
+import { apiRequest } from "./apiClient";
+
 export const requestOtp = async (name: string, phone: string) => {
+  const response = await apiRequest<{ success: boolean; message?: string; otp?: string }>(
+    "/api/v1/auth/login/otp",
+    {
+      method: "POST",
+      body: JSON.stringify({ name, phone }),
+    }
+  );
 
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({
-        success: true,
-        otp: "12345",
-        message: "OTP sent"
-      })
-    },1000)
-  })
+  return {
+    success: true,
+    otp: response.otp,
+    message: response.message || "OTP sent",
+  };
+};
 
-}
+export const verifyOtp = async (phone: string, otp: string) => {
+  const response = await apiRequest<{ success: boolean; message?: string }>(
+    "/api/v1/auth/login/verify-otp",
+    {
+      method: "POST",
+      body: JSON.stringify({ phone, otp }),
+    }
+  );
 
-export const verifyOtp = async (phone:string, otp:string) => {
-
-  return new Promise((resolve,reject) => {
-
-    setTimeout(()=>{
-
-      if(otp === "12345"){
-        resolve({success:true})
-      }else{
-        reject({message:"Invalid OTP"})
-      }
-
-    },1000)
-
-  })
-
-}
+  return {
+    success: response.success ?? true,
+    message: response.message || "OTP verified",
+  };
+};

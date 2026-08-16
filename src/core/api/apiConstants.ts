@@ -46,7 +46,8 @@ export const APPOINTMENTS = {
                        `/api/v1/customer/appointments/services/${serviceId}/availability/calendar`,
   AVAILABILITY_DAY:  (serviceId: string) =>
                        `/api/v1/customer/appointments/services/${serviceId}/availability`,
-  BOOK:              "/api/v1/customer/appointments/bookings",
+  // BOOK:              "/api/v1/customer/appointments/bookings",
+  CREATE_BOOKING: "/api/v1/customer/appointments/bookings",
   MY_BOOKINGS:       "/api/v1/customer/appointments/bookings/me",
   BOOKING_DETAILS:   (bookingId: string) => `/api/v1/customer/appointments/bookings/${bookingId}/details`,
   CANCEL:            (bookingId: string) => `/api/v1/customer/appointments/bookings/${bookingId}/cancel`,

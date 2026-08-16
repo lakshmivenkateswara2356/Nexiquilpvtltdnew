@@ -17,7 +17,10 @@ import {
 } from "react-router-dom";
 
 import HammerImg from "../../../Assets/Appointment/hammer.png";
-import { getCheckoutPreview } from "../../../core/api/detailsapi";
+import {
+  getCheckoutPreview,
+  createBooking,
+} from "../../../core/api/detailsapi";
 
 
 export default function BookingDetailsPage({
@@ -75,38 +78,81 @@ const selectedPlan = booking?.selectedPlan || null;
     useState(false);
 
 
-    const [, setBackendData] = useState<any>(null);
-const [, setLoading] = useState(true);
+  const [backendData, setBackendData] =
+  useState<any>(null);
+
+const [loading, setLoading] =
+  useState(true);
 
     const prefill = location.state?.customerPrefill || {};
 
-  const [form, setForm] = useState({
+const [form, setForm] = useState({
   firstName: prefill.firstName || "",
   lastName: prefill.lastName || "",
   email: prefill.email || "",
   phone: prefill.phone || "",
   country: prefill.country || "",
   state: prefill.state || "",
+  address2: prefill.address2 || "",
   city: prefill.city || "",
   zip: prefill.zip || "",
 });
 
 useEffect(() => {
   async function loadBackend() {
-    // Prefer the explicitly passed serviceId UUID (from serviceDetails.serviceId).
-    // Fall back to service object fields for backwards compatibility.
-    const serviceId = stateServiceId || service?.serviceId || service?.id;
-    const pricingOptionId = booking?.selectedPlan?.pricingOptionId || booking?.selectedPlan?.id;
-    const customerId = localStorage.getItem("userId");
-    const slotIdentifier = booking?.slot?.slotIdentifier || booking?.slot?.startTime;
+    console.log("=================================");
+    console.log("🔥 CHECKOUT PREVIEW STARTED");
+    console.log("=================================");
 
-    if (!serviceId || !pricingOptionId || !customerId || !slotIdentifier) {
+    const serviceId =
+      stateServiceId ||
+      service?.serviceId ||
+      service?.id;
+
+    const pricingOptionId =
+      booking?.selectedPlan?.pricingOptionId ||
+      booking?.selectedPlan?.id;
+
+    const customerId =
+      localStorage.getItem("userId");
+
+    const slotIdentifier =
+      booking?.slot?.slotIdentifier ||
+      booking?.slot?.slotId;
+
+    console.log("CHECKOUT PREVIEW INPUT:", {
+      serviceId,
+      pricingOptionId,
+      customerId,
+      slotIdentifier,
+    });
+
+    if (
+      !serviceId ||
+      !pricingOptionId ||
+      !customerId ||
+      !slotIdentifier
+    ) {
+      console.error(
+        "❌ MISSING CHECKOUT PREVIEW DATA",
+        {
+          serviceId,
+          pricingOptionId,
+          customerId,
+          slotIdentifier,
+        }
+      );
+
       setLoading(false);
       return;
     }
 
     try {
       setLoading(true);
+
+      console.log(
+        "🚀 CALLING getCheckoutPreview()..."
+      );
 
       const data = await getCheckoutPreview({
         serviceId,
@@ -115,26 +161,83 @@ useEffect(() => {
         slotIdentifier,
       });
 
+      console.log(
+        "================================="
+      );
+
+      console.log(
+        "✅ CHECKOUT PREVIEW RESPONSE:"
+      );
+
+      console.log(data);
+
+      console.log(
+        "CHECKOUT SESSION ID:",
+        data?.checkoutSessionId
+      );
+
+      console.log(
+        "================================="
+      );
+
       setBackendData(data);
 
-      const p = data.customerPrefill || {};
+      const p =
+        data?.customerPrefill || {};
 
       setForm((prev) => ({
         ...prev,
-        firstName: p.firstName || prev.firstName,
-        lastName: p.lastName || prev.lastName,
-        email: p.email || prev.email,
-        phone: p.phone || prev.phone,
+
+        firstName:
+          p.firstName ||
+          prev.firstName,
+
+        lastName:
+          p.lastName ||
+          prev.lastName,
+
+        email:
+          p.email ||
+          prev.email,
+
+        phone:
+          p.phone ||
+          prev.phone,
       }));
-    } catch (err) {
-      console.error("Checkout preview load failed", err);
+
+    } catch (error: any) {
+
+      console.error(
+        "❌ CHECKOUT PREVIEW FAILED"
+      );
+
+      console.error(
+        "ERROR:",
+        error
+      );
+
+      console.error(
+        "RESPONSE:",
+        error?.response?.data
+      );
+
+      console.error(
+        "STATUS:",
+        error?.response?.status
+      );
+
     } finally {
       setLoading(false);
     }
   }
 
   loadBackend();
-}, []);
+
+}, [
+  stateServiceId,
+  service,
+  booking,
+]);
 
   const [formErrors, setFormErrors] =
     useState<any>({});
@@ -187,7 +290,7 @@ useEffect(() => {
   };
 
   const total =
-    BASE_PRICE - discount;
+  BASE_PRICE - discount;
 
   /* ================= HANDLERS ================= */
 
@@ -357,49 +460,146 @@ useEffect(() => {
 
   /* ================= SUBMIT ================= */
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+  if (!validatePayment()) {
+    return;
+  }
 
-    if (validatePayment()) {
+  console.log("🔥🔥 PLACE ORDER CLICKED 🔥🔥");
 
-      const payload = {
-        form,
-        payment,
+  console.log(
+    "========== FULL BOOKING =========="
+  );
+
+  console.log(
+    JSON.stringify(booking, null, 2)
+  );
+
+  console.log(
+    "========== FULL BACKEND DATA =========="
+  );
+
+  console.log(
+    JSON.stringify(backendData, null, 2)
+  );
+
+  const serviceId =
+    stateServiceId ||
+    service?.serviceId ||
+    service?.id;
+
+  const pricingOptionId =
+    booking?.selectedPlan?.pricingOptionId ||
+    booking?.selectedPlan?.id;
+
+  const customerId =
+    localStorage.getItem("userId");
+
+  const slotIdentifier =
+    booking?.slot?.slotIdentifier ||
+    booking?.slot?.slotId;
+
+  const checkoutSessionId =
+    backendData?.checkoutSessionId;
+
+  console.log("BOOKING DATA:", {
+    serviceId,
+    pricingOptionId,
+    customerId,
+    slotIdentifier,
+    checkoutSessionId,
+    paymentMethod,
+  });
+
+  if (
+    !serviceId ||
+    !pricingOptionId ||
+    !customerId ||
+    !slotIdentifier ||
+    !checkoutSessionId
+  ) {
+    console.error(
+      "Missing booking information",
+      {
+        serviceId,
+        pricingOptionId,
+        customerId,
+        slotIdentifier,
+        checkoutSessionId,
+      }
+    );
+
+    alert(
+      "Booking information is missing. Please go back and select the service and time again."
+    );
+
+    return;
+  }
+
+  try {
+    setLoading(true);
+
+    const bookingResponse =
+      await createBooking({
+        checkoutSessionId,
+        customerId,
+        serviceId,
+        pricingOptionId,
+        slotIdentifier,
         paymentMethod,
-        service,
-        profile,
-        booking: {
-          date: selectedDate,
-          slot: selectedSlot,
-          meetingType,
-          selectedPlan,
-        },
-        coupon,
-        discount,
-        total,
-      };
+      });
 
-      console.log(
-        "BOOKING PAYLOAD",
-        payload
-      );
+    console.log(
+      "BOOKING CREATED SUCCESSFULLY:",
+      bookingResponse
+    );
 
-      setTimeout(() => {
+    const payload = {
+      form,
+      payment,
+      paymentMethod,
+      service,
+      profile,
 
-        if (onSuccess)
-          onSuccess();
+      booking: {
+        date: selectedDate,
+        slot: selectedSlot,
+        meetingType,
+        selectedPlan,
+      },
 
-        navigate(
-          "/Booking-conform",
-          {
-            state: payload,
-          }
-        );
+      coupon,
+      discount,
+      total,
 
-      }, 500);
+      backendBooking: bookingResponse,
+    };
 
+    navigate(
+      "/Booking-conform",
+      {
+        state: payload,
+      }
+    );
+
+    if (onSuccess) {
+      onSuccess();
     }
 
-  };
+  } catch (error) {
+    console.error(
+      "CREATE BOOKING FAILED:",
+      error
+    );
+
+    alert(
+      "Booking failed. Please try again."
+    );
+
+  } finally {
+    setLoading(false);
+  }
+};
 
   /* ================= CANCEL ================= */
 
@@ -555,10 +755,12 @@ useEffect(() => {
                 </div>
 
                   <Input
-                    label="Address line 2 *"
-                    name="address2"
-                    
-                  />
+  label="Address line 2 "
+  name="address2"
+  onChange={handleChange}
+  value={form.address2}
+  error={formErrors.address2}
+/>
 
                 <div className="grid grid-cols-2 gap-4">
 
@@ -692,7 +894,7 @@ useEffect(() => {
                   }
                 />
 
-                <PaymentCard
+                {/* <PaymentCard
                   title="VISA"
                   subtitle="Secure card payment"
                   icon={
@@ -707,7 +909,7 @@ useEffect(() => {
                   setSelected={
                     setPaymentMethod
                   }
-                />
+                /> */}
 
                 <PaymentCard
                   title="Cash On Delivery"
@@ -821,22 +1023,24 @@ useEffect(() => {
               <div className="flex gap-3 mt-6">
 
                 <button
-                  onClick={
-                    handleSubmit
-                  }
-                  className="
-                    w-full
-                    bg-black
-                    text-white
-                    py-3
-                    rounded-[15px]
-                    font-medium
-                  "
-                >
-
-                  Place Order (₹{total})
-
-                </button>
+  onClick={handleSubmit}
+  disabled={loading}
+  className="
+    w-full
+    bg-black
+    text-white
+    py-3
+    rounded-[15px]
+    font-medium
+    disabled:opacity-50
+    disabled:cursor-not-allowed
+  "
+>
+  {loading
+    ? "Processing..."
+    : `Place Order (₹${total})`
+  }
+</button>
 
                 <button
                   onClick={
