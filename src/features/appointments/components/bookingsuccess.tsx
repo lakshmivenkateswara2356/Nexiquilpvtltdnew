@@ -52,36 +52,48 @@ export default function BookingPanel({
   /* ================= CONFIRM ================= */
 
   const handleConfirm = () => {
-    if (
-      !selectedDate ||
-      !selectedSlot ||
-      !selectedPlan
-    ) {
-      alert("Please complete all booking details");
-      return;
-    }
+  if (
+    !selectedDate ||
+    !selectedSlot ||
+    !selectedPlan
+  ) {
+    alert("Please complete all booking details");
+    return;
+  }
 
-    const payload = {
-      service,
-      // Pass the real service UUID separately so Paymment.tsx can use it
-      // for the checkout preview API regardless of what shape `service` has.
-      serviceId: serviceId || service?.serviceId || service?.id,
-      profile,
+  const payload = {
+    service,
+    serviceId:
+      serviceId ||
+      service?.serviceId ||
+      service?.id,
 
-      booking: {
-        date: selectedDate,
-        slot: selectedSlot,
-        meetingType,
-        selectedPlan,
-      },
-    };
+    profile,
 
-    console.log("Checkout Payload", payload);
+    booking: {
+      date: selectedDate,
 
-    navigate("/Payment-details", {
-      state: payload,
-    });
+      // Send the backend slot identifier explicitly
+      slotIdentifier: selectedSlot.slotId,
+
+      // Keep the complete slot if Payment-details needs it
+      slot: selectedSlot,
+
+      meetingType,
+      selectedPlan,
+    },
   };
+
+  console.log("Checkout Payload =", payload);
+  console.log(
+    "Slot Identifier =",
+    selectedSlot.slotId
+  );
+
+  navigate("/Payment-details", {
+    state: payload,
+  });
+};
 
   /* ================= ENABLE BUTTON ================= */
   console.log("selectedDate =", selectedDate);

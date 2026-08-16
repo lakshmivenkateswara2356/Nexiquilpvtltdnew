@@ -110,8 +110,18 @@ export default function PricingPlans({
                 {/* ================= TITLE ================= */}
 
                 <h3 className="text-[22px] font-bold">
-                  {plan.displayName}
-                </h3>
+  {plan.displayName}
+</h3>
+
+{plan.description && (
+  <p
+    className={`mt-2 text-[12px] leading-5 ${
+      isSelected ? "text-white/80" : "text-gray-500"
+    }`}
+  >
+    {plan.description}
+  </p>
+)}
 
                 {/* ================= DESCRIPTION ================= */}
 

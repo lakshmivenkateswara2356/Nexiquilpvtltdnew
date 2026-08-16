@@ -6,30 +6,31 @@ import { APPOINTMENTS } from "./apiConstants";
 /**
  * GET checkout preview
  */
-export const getCheckoutPreview = async (params: {
-  serviceId: string;
-  pricingOptionId: string;
-  customerId: string;
-  slotIdentifier: string;
-}) => {
-  const response = await axiosClient.get(
-    APPOINTMENTS.CHECKOUT_PREVIEW,
-    { params }
-  );
+// export const getCheckoutPreview = async (params: {
+//   serviceId: string;
+//   pricingOptionId: string;
+//   customerId: string;
+//   slotIdentifier: string;
+// }) => {
+//   const response = await axiosClient.get(
+//     APPOINTMENTS.CHECKOUT_PREVIEW,
+//     { params }
+//   );
 
-  return response.data;
-};
+//   return response.data;
+// };
 
 
 /**
  * POST create booking
  */
 export const createBooking = async (payload: {
-  checkoutSessionId: string;
   customerId: string;
   serviceId: string;
   pricingOptionId: string;
   slotIdentifier: string;
+  checkoutSessionId: string;
+  paymentRequired: boolean;
   paymentMethod?: string;
   paymentReferenceId?: string;
   idempotencyKey?: string;
