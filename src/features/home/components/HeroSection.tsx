@@ -65,11 +65,11 @@ export default function HeroSection() {
       <div className="absolute inset-0 bg-black/20" />
 
       {/* Content */}
-      <div className="relative h-full flex items-end justify-center pb-32 px-4">
+      <div className="relative h-full flex items-end justify-center pb-20 sm:pb-28 md:pb-32 px-3 sm:px-6">
 
-        <div className="backdrop-blur-xsm bg-white/20 p-10 rounded-3xl text-white max-w-7xl w-full transition-all duration-500">
+        <div className="backdrop-blur-sm bg-white/20 p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl text-white max-w-7xl w-full transition-all duration-500">
 
-          <h1 className="text-[42px] font-bold leading-tight">
+          <h1 className="text-2xl sm:text-3xl md:text-[42px] font-bold leading-tight">
             {slides[current].title1}
             <br />
 
@@ -86,14 +86,14 @@ export default function HeroSection() {
             )}
           </h1>
 
-          <div className="flex justify-between">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6 mt-2 sm:mt-4">
 
-            <p className="mt-4 text-[18px] text-white/80 max-w-2xl">
+            <p className="text-sm sm:text-base md:text-[18px] text-white/90 max-w-2xl leading-relaxed">
               {slides[current].desc}
             </p>
 
-            <div className="mt-6 flex items-center gap-6">
-              <button className="bg-white text-black px-6 py-3 rounded-full font-semibold flex items-center gap-3 hover:scale-105 transition">
+            <div className="mt-2 md:mt-0 flex items-center gap-4">
+              <button className="bg-white text-black px-5 py-2.5 sm:px-6 sm:py-3 rounded-full text-sm sm:text-base font-semibold flex items-center gap-2.5 sm:gap-3 hover:scale-105 transition shadow-lg">
                 Explore Now →
               </button>
             </div>

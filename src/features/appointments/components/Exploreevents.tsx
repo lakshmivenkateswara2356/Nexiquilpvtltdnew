@@ -25,6 +25,7 @@ import Tilecomp from "./Tilescomp";
 
 import Exploreeventcards from "../../appointments/components/Explorealleventcards";
 import Topcompo from "../../appointments/components/topcomophome";
+import { getHomeData } from "../../../core/api/homeApi";
 
 import ELiteimage from "../../../Assets/Appointment/lawyercard.png";
 import Itimages from "../../../Assets/Appointment/tech.png";
@@ -71,7 +72,7 @@ const SmallCard = memo(
       </div>
 
       <div className="flex gap-1  mr-[7px]">
-        {card.images.map(
+        {card.images?.map(
           (img: string, i: number) => (
             <div
               key={i}
@@ -106,7 +107,7 @@ const SmallCard = memo(
 
               <div className="absolute flex items-center top-1 left-4 z-10">
                 <span className="text-[8px] bg-[#2A88BF]/70 text-white px-4 py-[2px] rounded-full backdrop-blur-sm">
-                  {card.serviceType}
+                  {card.serviceTypes?.[i] || card.serviceType}
                 </span>
               </div>
 
@@ -157,129 +158,55 @@ export default function ExploreEvents() {
   const { isAuthenticated } = useAuth();
 
   useEffect(() => {
-    setCards([
-      {
-        id: 1,
-        type: "small",
-        title: "Local services",
-        location: "Jaipur",
-        price: 500,
-        tag: "Verified",
-        serviceType: "Lawyer",
-        rating: 4.7,
+    async function loadHomeCards() {
+      try {
+        const homeData = await getHomeData();
+        const discovery = homeData?.discoverySections || {};
 
-        /* IMPORTANT */
-        backgroundImage: ELiteimage,
-        profileImage: ELiteimage,
+        const localItems = discovery.servicesNearYou || [];
+        const topItems = discovery.topPicks || [];
 
-        images: [
-          ELiteimage,
-          DoctorImages,
-        ],
-      },
+        // Build "Local services" card from localItems
+        const localServicesCard = {
+          id: "local-1",
+          type: "small",
+          title: "Local services",
+          location: localItems[0]?.location || (localItems[0]?.distanceInKm ? `${localItems[0].distanceInKm} km away` : "Jaipur"),
+          price: localItems.length > 0 ? Math.min(...localItems.map((item: any) => item.minPrice || item.price || 500)) : 500,
+          tag: "Verified",
+          serviceType: localItems[0]?.subCategoryName || localItems[0]?.categoryName || "Lawyer",
+          serviceTypes: localItems.map((item: any) => item.subCategoryName || item.categoryName || "Service"),
+          rating: localItems[0]?.averageRating || 4.7,
+          backgroundImage: localItems[0]?.primaryImageUrl || ELiteimage,
+          profileImage: localItems[0]?.primaryImageUrl || ELiteimage,
+          images: localItems.length > 0 ? localItems.map((item: any) => item.primaryImageUrl || ELiteimage) : [ELiteimage, DoctorImages],
+          rawServices: localItems,
+        };
 
-      {
-        id: 2,
-        type: "small",
-        title: "Top rated profiles",
-        location: "Jaipur",
-        price: 400,
-        tag: "Popular",
-        serviceType: "Software",
-        rating: 4.7,
+        // Build "Top rated profiles" card from topItems
+        const topRatedCard = {
+          id: "top-1",
+          type: "small",
+          title: "Top rated profiles",
+          location: topItems[0]?.location || (topItems[0]?.distanceInKm ? `${topItems[0].distanceInKm} km away` : "Jaipur"),
+          price: topItems.length > 0 ? Math.min(...topItems.map((item: any) => item.minPrice || item.price || 400)) : 400,
+          tag: "Popular",
+          serviceType: topItems[0]?.subCategoryName || topItems[0]?.categoryName || "Software",
+          serviceTypes: topItems.map((item: any) => item.subCategoryName || item.categoryName || "Service"),
+          rating: topItems[0]?.averageRating || 4.8,
+          backgroundImage: topItems[0]?.primaryImageUrl || Itimages,
+          profileImage: topItems[0]?.primaryImageUrl || Itimages,
+          images: topItems.length > 0 ? topItems.map((item: any) => item.primaryImageUrl || Itimages) : [Itimages, DoctorImages],
+          rawServices: topItems,
+        };
 
-        /* IMPORTANT */
-        backgroundImage: Itimages,
-        profileImage: Itimages,
+        setCards([localServicesCard, topRatedCard]);
+      } catch (err) {
+        console.error("Error loading home cards:", err);
+      }
+    }
 
-        images: [
-          Itimages,
-          DoctorImages,
-        ],
-      },
-
-      /* FEATURED TILES */
-
-      {
-        id: 3,
-        type: "featured",
-        category: "Beauty",
-        title: "Barber Shop",
-        name: "Snehitha",
-        location: "Hyderabad",
-        tag: "Home Visit",
-        price: 499,
-        rating: 4.7,
-        active: true,
-
-        /* IMPORTANT */
-        image: DoctorImages,
-        backgroundImage:
-          DoctorImages,
-        profileImage:
-          DoctorImages,
-      },
-
-      {
-        id: 4,
-        type: "featured",
-        category: "Fitness",
-        title: "Gym Trainer",
-        name: "Rahul",
-        location: "Delhi",
-        tag: "Premium",
-        price: 799,
-        rating: 4.8,
-        active: true,
-
-        /* IMPORTANT */
-        image: ELiteimage,
-        backgroundImage:
-          ELiteimage,
-        profileImage:
-          ELiteimage,
-      },
-
-      {
-        id: 5,
-        type: "featured",
-        category: "Technology",
-        title: "IT Expert",
-        name: "Naveen",
-        location: "Bangalore",
-        tag: "Online",
-        price: 999,
-        rating: 4.9,
-        active: true,
-
-        /* IMPORTANT */
-        image: Itimages,
-        backgroundImage:
-          Itimages,
-        profileImage:
-          Itimages,
-      },
-
-      {
-        id: 6,
-        type: "featured",
-        category: "Medical",
-        title: "Doctor Visit",
-        name: "Dr. Priya",
-        location: "Mumbai",
-        tag: "24/7",
-        price: 699,
-        rating: 4.6,
-        active: false,
-
-        /* IMPORTANT */
-        image: DoctorImages,
-        backgroundImage:
-          DoctorImages,
-        profileImage:
-          DoctorImages,
-      },
-    ]);
+    loadHomeCards();
   }, []);
 
   /* ================= NAVIGATE ================= */
@@ -291,23 +218,23 @@ export default function ExploreEvents() {
       return;
     }
 
+    const idx = imgIndex ?? 0;
+    const targetService = card.rawServices?.[idx] || card;
+
     navigate("/Business", {
       state: {
         card: {
           ...card,
-
-          coverImage:
-            card.backgroundImage ||
-            card.image ||
-            card.images?.[0],
-
-          profileImage:
-            card.profileImage ||
-            card.image ||
-            card.images?.[0],
+          id: targetService.serviceId || targetService.id || card.id,
+          title: targetService.serviceName || targetService.title || card.title,
+          name: targetService.businessName || targetService.name || card.name,
+          category: targetService.categoryName || targetService.category || card.category,
+          price: targetService.minPrice || targetService.price || card.price,
+          location: targetService.location || (targetService.distanceInKm ? `${targetService.distanceInKm} km away` : card.location),
+          coverImage: targetService.primaryImageUrl || targetService.image || card.backgroundImage || card.images?.[idx],
+          profileImage: targetService.primaryImageUrl || targetService.image || card.profileImage || card.images?.[idx],
         },
-
-        imgIndex,
+        imgIndex: idx,
       },
     });
   },

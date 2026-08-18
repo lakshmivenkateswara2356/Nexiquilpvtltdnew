@@ -1,24 +1,26 @@
 export default function WhatsNewSection() {
   return (
-    <section className="py-24 px-10 bg-[#efe5d7]">
+    <section className="py-16 sm:py-24 px-4 sm:px-8 md:px-10 bg-[#efe5d7]">
 
       <div className="max-w-7xl mx-auto">
 
         {/* Header */}
-        <div className="flex items-center gap-6 mb-16">
+        <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 mb-10 sm:mb-16">
 
-          <div className="w-16 h-[2px] bg-orange-400 relative">
-            <span className="absolute -left-3 -top-1.5 w-3 h-3 bg-orange-400 rounded-full"></span>
+          <div className="flex items-center gap-4">
+            <div className="w-12 sm:w-16 h-[2px] bg-orange-400 relative">
+              <span className="absolute -left-3 -top-1.5 w-3 h-3 bg-orange-400 rounded-full"></span>
+            </div>
+
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-black">
+              Whats New Across
+              <span className="text-[#FEB14c]"> Calor'ye Hive</span>
+            </h2>
           </div>
 
-          <h2 className="text-4xl text-black">
-            Whats New Across
-            <span className="text-[#FEB14c]"> Calor'ye Hive</span>
-          </h2>
+          <div className="hidden md:block w-px h-10 bg-gray-400"></div>
 
-          <div className="w-px h-10 bg-gray-400"></div>
-
-          <p className="text-gray-700 max-w-xl">
+          <p className="text-gray-700 text-sm sm:text-base max-w-xl leading-relaxed">
             CALOR'YE HIVE is a unified lifestyle platform combining
             <span className="font-semibold">
               {" "}NUTRITION, STYLE, and EXPERIENCES.

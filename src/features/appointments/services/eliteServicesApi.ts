@@ -39,6 +39,7 @@ export const getEliteServices = async (): Promise<
           item.primaryImageUrl || "",
 
         profileImage:
+          item.primaryImageUrl ||
           "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=crop",
 
         category:
@@ -50,10 +51,11 @@ export const getEliteServices = async (): Promise<
           "Unknown",
 
         location:
-          item.distanceInKm
+          item.location ||
+          (item.distanceInKm
             ? `${item.distanceInKm} km`
             : item.subCategoryName ||
-              "N/A",
+              "N/A"),
 
         price:
           item.minPrice || 0,

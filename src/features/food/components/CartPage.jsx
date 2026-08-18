@@ -102,44 +102,49 @@ export default function CartPage() {
                   key={item.id}
                   className="
                     bg-white
-                    rounded-3xl
-                    p-5
+                    rounded-2xl sm:rounded-3xl
+                    p-4 sm:p-5
                     flex
-                    items-center
+                    flex-col sm:flex-row
+                    sm:items-center
                     justify-between
+                    gap-4
                     shadow-sm
                   "
                 >
-                  <div className="flex gap-5">
+                  <div className="flex gap-4 sm:gap-5">
                     <img
                       src={item.image}
                       alt={item.name}
                       className="
-                        w-28
-                        h-28
-                        rounded-2xl
+                        w-20 sm:w-28
+                        h-20 sm:h-28
+                        rounded-xl sm:rounded-2xl
                         object-cover
                       "
                     />
 
-                    <div>
-                      <h3
-                        className="
-                          text-lg
-                          font-bold
-                        "
-                      >
-                        {item.name}
-                      </h3>
+                    <div className="flex flex-col justify-between">
+                      <div>
+                        <h3
+                          className="
+                            text-base sm:text-lg
+                            font-bold
+                          "
+                        >
+                          {item.name}
+                        </h3>
 
-                      <p
-                        className="
-                          text-[#777]
-                          mt-2
-                        "
-                      >
-                        ₹{item.price}
-                      </p>
+                        <p
+                          className="
+                            text-[#777]
+                            mt-1 sm:mt-2
+                            text-sm
+                          "
+                        >
+                          ₹{item.price}
+                        </p>
+                      </div>
 
                       <button
                         onClick={() =>
@@ -152,11 +157,11 @@ export default function CartPage() {
                           items-center
                           gap-2
                           text-red-500
-                          mt-4
-                          text-sm
+                          mt-2 sm:mt-4
+                          text-xs sm:text-sm
                         "
                       >
-                        <Trash2 size={16} />
+                        <Trash2 size={15} />
                         Remove
                       </button>
                     </div>
@@ -165,20 +170,24 @@ export default function CartPage() {
                   <div
                     className="
                       flex
-                      flex-col
-                      items-end
-                      gap-4
+                      flex-row sm:flex-col
+                      items-center sm:items-end
+                      justify-between sm:justify-start
+                      gap-3 sm:gap-4
+                      w-full sm:w-auto
+                      pt-3 sm:pt-0
+                      border-t sm:border-t-0
                     "
                   >
                     <div
                       className="
                         flex
                         items-center
-                        gap-4
+                        gap-3 sm:gap-4
                         border
                         rounded-full
                         px-3
-                        py-2
+                        py-1.5 sm:py-2
                       "
                     >
                       <button
@@ -188,12 +197,13 @@ export default function CartPage() {
                           )
                         }
                       >
-                        <Minus size={16} />
+                        <Minus size={15} />
                       </button>
 
                       <span
                         className="
                           font-semibold
+                          text-sm sm:text-base
                         "
                       >
                         {item.quantity}
@@ -206,13 +216,13 @@ export default function CartPage() {
                           )
                         }
                       >
-                        <Plus size={16} />
+                        <Plus size={15} />
                       </button>
                     </div>
 
                     <div
                       className="
-                        text-xl
+                        text-lg sm:text-xl
                         font-bold
                       "
                     >

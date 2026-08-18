@@ -35,7 +35,7 @@ export const fetchAvailableSlots = async (
  * Backend DTO: CreateCustomerBookingRequest
  */
 export const bookAppointment = async (payload: BookingRequest) => {
-  const response = await axiosClient.post(APPOINTMENTS.BOOK, payload);
+  const response = await axiosClient.post(APPOINTMENTS.CREATE_BOOKING, payload);
   return response.data;
 };
 

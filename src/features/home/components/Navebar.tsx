@@ -6,6 +6,7 @@ import Accountimg from "../../../Assets/accountprofile.png";
 
 export default function Navbar() {
   const [openAuth, setOpenAuth] = useState(false);
+  const [showMobileSearch, setShowMobileSearch] = useState(false);
 
   return (
     <>
@@ -27,16 +28,17 @@ export default function Navbar() {
           <img
             src={CompLogo}
             alt="Company Logo"
-            className="w-[210px] md:w-[210px] object-contain"
+            className="w-[130px] sm:w-[170px] md:w-[210px] object-contain"
           />
 
           {/* RIGHT */}
-          <div className="flex items-center gap-3">
-            {/* MOBILE SEARCH */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* MOBILE SEARCH TOGGLE */}
             <button
+              onClick={() => setShowMobileSearch(!showMobileSearch)}
               className="
                 md:hidden
-                w-11 h-11
+                w-9 h-9 sm:w-11 sm:h-11
                 flex items-center justify-center
                 rounded-full
                 bg-white/80
@@ -45,7 +47,7 @@ export default function Navbar() {
                 shadow-sm
               "
             >
-              <Search size={18} className="text-gray-700" />
+              <Search size={16} className="text-gray-700 sm:w-[18px]" />
             </button>
 
             {/* DESKTOP SEARCH */}
@@ -81,29 +83,29 @@ export default function Navbar() {
 
             {/* PROFILE */}
             <button
-  className="
-    w-11 h-11
-    rounded-full
-    bg-white/80
-    backdrop-blur-md
-    border border-gray-200
-    overflow-hidden
-    shadow-sm
-    flex items-center justify-center
-  "
->
-  <img
-    src={Accountimg}
-    alt="Profile"
-    className="w-7 h-7 object-cover rounded-full"
-  />
-</button>
+              className="
+                w-9 h-9 sm:w-11 sm:h-11
+                rounded-full
+                bg-white/80
+                backdrop-blur-md
+                border border-gray-200
+                overflow-hidden
+                shadow-sm
+                flex items-center justify-center
+              "
+            >
+              <img
+                src={Accountimg}
+                alt="Profile"
+                className="w-6 h-6 sm:w-7 sm:h-7 object-cover rounded-full"
+              />
+            </button>
 
             {/* CART */}
             <div className="relative">
               <button
                 className="
-                  w-11 h-11
+                  w-9 h-9 sm:w-11 sm:h-11
                   flex items-center justify-center
                   rounded-full
                   bg-white/80
@@ -112,7 +114,7 @@ export default function Navbar() {
                   shadow-sm
                 "
               >
-                <ShoppingCart size={18} className="text-gray-700" />
+                <ShoppingCart size={16} className="text-gray-700 sm:w-[18px]" />
               </button>
 
               <span
@@ -121,7 +123,7 @@ export default function Navbar() {
                   bg-red-500
                   text-white
                   text-[10px]
-                  w-5 h-5
+                  w-4 h-4 sm:w-5 sm:h-5
                   flex items-center justify-center
                   rounded-full
                   font-semibold
@@ -136,15 +138,15 @@ export default function Navbar() {
             <button
               onClick={() => setOpenAuth(true)}
               className="
-                hidden sm:flex
+                flex
                 items-center justify-center
-                h-11
-                px-6
+                h-9 sm:h-11
+                px-3 sm:px-6
                 rounded-full
                 bg-[#2D9CDB]
                 hover:bg-[#2387c2]
                 text-white
-                text-sm
+                text-xs sm:text-sm
                 font-medium
                 shadow-md
                 transition-all duration-300
@@ -154,6 +156,24 @@ export default function Navbar() {
             </button>
           </div>
         </div>
+
+        {/* MOBILE SEARCH OVERLAY */}
+        {showMobileSearch && (
+          <div className="absolute top-[80px] w-[90%] max-w-md bg-white/95 backdrop-blur-xl border border-gray-200 shadow-xl rounded-2xl p-3 flex items-center gap-2 md:hidden animate-slideDown">
+            <input
+              type="text"
+              placeholder="Search here..."
+              autoFocus
+              className="flex-1 text-sm outline-none bg-transparent text-gray-800 px-2"
+            />
+            <button
+              onClick={() => setShowMobileSearch(false)}
+              className="text-xs bg-gray-200 text-gray-700 px-3 py-1.5 rounded-full font-medium"
+            >
+              Close
+            </button>
+          </div>
+        )}
       </nav>
 
       {openAuth && <AuthModal close={() => setOpenAuth(false)} />}

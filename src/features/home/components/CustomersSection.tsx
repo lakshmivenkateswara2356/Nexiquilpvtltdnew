@@ -59,24 +59,26 @@ export default function CustomersSection() {
   };
 
   return (
-    <section className="py-24 bg-[#f7f7f7]">
+    <section className="py-16 sm:py-24 bg-[#f7f7f7]">
 
-      <div className="max-w-7xl mx-auto px-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 md:px-10">
 
         {/* Header */}
-        <div className="flex items-center gap-6 mb-14">
+        <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 mb-10 sm:mb-14">
 
-          <div className="w-[2px] h-16 bg-red-500 relative">
-            <span className="absolute -bottom-2 -left-[5px] w-3 h-3 bg-red-500 rounded-full"></span>
+          <div className="flex items-center gap-4">
+            <div className="w-[2px] h-12 sm:h-16 bg-red-500 relative">
+              <span className="absolute -bottom-2 -left-[5px] w-3 h-3 bg-red-500 rounded-full"></span>
+            </div>
+
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold">
+              Our <span className="text-[#CC0000]">Customers</span>
+            </h2>
           </div>
 
-          <h2 className="text-4xl font-bold">
-            Our <span className="text-[#CC0000]">Customers</span>
-          </h2>
+          <div className="hidden md:block w-px h-10 bg-gray-300"></div>
 
-          <div className="w-px h-10 bg-gray-300"></div>
-
-          <p className="text-gray-600 max-w-md">
+          <p className="text-gray-600 text-sm sm:text-base max-w-md leading-relaxed">
             CALOR’YE HIVE is a unified lifestyle platform combining
             <span className="text-red-500 font-semibold">
               {" "}NUTRITION, STYLE, and EXPERIENCES.
@@ -92,41 +94,43 @@ export default function CustomersSection() {
           <div
             className="flex transition-transform duration-500"
             style={{
-              transform: `translateX(-${index * 50}%)`
+              transform: `translateX(-${index * 100}%)`
             }}
           >
             {testimonials.map((item) => (
               <div
                 key={item.id}
-                className="w-[600px] px-4 flex-shrink-0"
+                className="w-full sm:w-1/2 flex-shrink-0 px-2 sm:px-4"
               >
-                <div className="bg-white rounded-3xl shadow-xl flex overflow-hidden">
+                <div className="bg-white rounded-2xl sm:rounded-3xl shadow-xl flex flex-col sm:flex-row overflow-hidden h-full">
 
                   {/* Image */}
-                  <div className="w-1/2 relative">
+                  <div className="w-full sm:w-1/2 relative min-h-[220px] sm:min-h-[280px]">
 
                     <img
                       src={item.image}
                       className="h-full w-full object-cover"
                     />
 
-                    <div className="absolute bottom-0 left-0 right-0 bg-black/40 backdrop-blur-lg text-white p-6 rounded-t-3xl">
-                      <h4 className="font-semibold text-xl">{item.name}</h4>
-                      <p className="text-sm opacity-80">{item.role}</p>
+                    <div className="absolute bottom-0 left-0 right-0 bg-black/50 backdrop-blur-md text-white p-4 sm:p-6 rounded-t-2xl sm:rounded-t-3xl">
+                      <h4 className="font-semibold text-lg sm:text-xl">{item.name}</h4>
+                      <p className="text-xs sm:text-sm opacity-90">{item.role}</p>
                     </div>
 
                   </div>
 
                   {/* Content */}
-                  <div className="p-[40px] flex-1">
+                  <div className="p-6 sm:p-[40px] flex-1 flex flex-col justify-between">
 
-                    <div className="text-red-400 text-6xl font-bold mb-4">”</div>
+                    <div>
+                      <div className="text-red-400 text-4xl sm:text-6xl font-bold mb-2 sm:mb-4">”</div>
 
-                    <p className="text-gray-600">
-                      {item.review}
-                    </p>
+                      <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
+                        {item.review}
+                      </p>
+                    </div>
 
-                    <div className="flex gap-1 mt-8 text-yellow-400">
+                    <div className="flex gap-1 mt-4 sm:mt-8 text-yellow-400 text-base sm:text-lg">
                       ★★★★★
                     </div>
 
