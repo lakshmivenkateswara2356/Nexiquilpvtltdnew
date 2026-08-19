@@ -36,6 +36,19 @@ export const registerUser = async (data: {
   return response.data;
 };
 
+/* ---------------- BUSINESS REGISTER ---------------- */
+export const registerBusinessUser = async (data: {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  password: string;
+  confirmPassword: string;
+}) => {
+  const response = await axiosClient.post(USERS.REGISTER_BUSINESS, data);
+  return response.data;
+};
+
 /* ---------------- VERIFY SIGNUP OTP ---------------- */
 export const verifySignupOtp = async (phone: string, otp: string) => {
   const response = await axiosClient.post(USERS.VERIFY_PHONE, { phone, otp });

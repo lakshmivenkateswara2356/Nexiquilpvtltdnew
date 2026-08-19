@@ -4,14 +4,17 @@ import {
   EyeOff,
   CheckCircle,
   XCircle,
+  User,
+  Briefcase,
 } from "lucide-react";
-import { registerUser } from "../../../core/api/authapi";
+import { registerUser, registerBusinessUser } from "../../../core/api/authapi";
 
 export default function Register({
   setScreen,
 }: {
   setScreen: (screen: string) => void;
 }) {
+  const [role, setRole] = useState<"customer" | "business">("customer");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
@@ -136,7 +139,10 @@ const [showConfirmPassword, setShowConfirmPassword] =
         isValid = false;
       }
 
-      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      if (role === "business" && !email.trim()) {
+        setEmailError("Email is mandatory for business registration");
+        isValid = false;
+      } else if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         setEmailError("Please enter valid email");
         isValid = false;
       }
@@ -161,14 +167,19 @@ const [showConfirmPassword, setShowConfirmPassword] =
 
       setLoading(true);
 
-      const response = await registerUser({
+      const payload = {
         firstName,
         lastName,
         phone,
         email,
         password,
         confirmPassword,
-      });
+      };
+
+      const response =
+        role === "business"
+          ? await registerBusinessUser({ ...payload, email: email.trim() })
+          : await registerUser(payload);
 
       localStorage.setItem("signupPhone", phone);
       localStorage.setItem("otpType", "signup");
@@ -203,7 +214,33 @@ const [showConfirmPassword, setShowConfirmPassword] =
 
   return (
     <div className="space-y-3">
-      
+      {/* ACCOUNT TYPE SELECTION */}
+      <div className="grid grid-cols-2 gap-2 bg-gray-100 p-1 rounded-xl text-xs font-medium">
+        <button
+          type="button"
+          onClick={() => setRole("customer")}
+          className={`flex items-center justify-center gap-1 py-1.5 rounded-lg transition-all ${
+            role === "customer"
+              ? "bg-white text-blue-600 shadow-sm font-semibold"
+              : "text-gray-600 hover:text-gray-900"
+          }`}
+        >
+          <User size={14} />
+          <span>Customer</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setRole("business")}
+          className={`flex items-center justify-center gap-1 py-1.5 rounded-lg transition-all ${
+            role === "business"
+              ? "bg-white text-blue-600 shadow-sm font-semibold"
+              : "text-gray-600 hover:text-gray-900"
+          }`}
+        >
+          <Briefcase size={14} />
+          <span>Business</span>
+        </button>
+      </div>
 
       {serverError && (
         <div className="bg-red-50 border border-red-200 text-red-600 text-sm p-3 rounded-lg">
@@ -240,7 +277,7 @@ const [showConfirmPassword, setShowConfirmPassword] =
 
       {/* EMAIL */}
       <input
-        placeholder="Email (optional)"
+        placeholder={role === "business" ? "Email (required for business)" : "Email (optional)"}
         className="w-full p-2 rounded-lg bg-gray-100 text-[14px]"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
