@@ -59,6 +59,8 @@ export const PROVIDERS = {
   PROFILE:          (businessId: string) => `/api/v1/customer/appointments/businesses/${businessId}`,
   SERVICES:         (businessId: string) => `/api/v1/providers/${businessId}/services`,
   AVAILABILITY_SET: (businessId: string) => `/api/v1/providers/${businessId}/availability`,
+  REVIEWS:          (businessId: string) => `/api/v1/customer/appointments/businesses/${businessId}/reviews`,
+  SUBMIT_REVIEW:    (businessId: string) => `/api/v1/customer/appointments/businesses/${businessId}/reviews`,
 } as const;
 
 export const REGISTRATION = {
