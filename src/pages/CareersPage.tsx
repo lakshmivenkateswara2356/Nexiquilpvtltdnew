@@ -28,13 +28,15 @@ export function CareersPage() {
     fullName: '',
     email: '',
     role: '',
-    portfolioUrl: '',
-    message: '',
+    resumeUrl: '',
+    contactNumber: '',
+    experience: '',
+    motivation: '',
   });
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
 
-  const teams = ['All', 'Product', 'Infrastructure', 'Design', 'AI Practice', 'Growth'];
+  const teams = ['All', 'Voice Support', 'Non-Voice Support', 'Digital Marketing', 'Sales', 'Operations'];
 
   const filteredRoles =
     selectedTeam === 'All'
@@ -54,19 +56,56 @@ export function CareersPage() {
     setErrorMsg('');
 
     try {
-      // Resilient simulated submission with success feedback
-      await new Promise((resolve) => setTimeout(resolve, 800));
+      if (!form.fullName || !form.email || !form.role || !form.contactNumber) {
+        throw new Error('Please complete all required fields before starting the exam.');
+      }
+
+      const payload = {
+        fullName: form.fullName,
+        email: form.email,
+        role: form.role,
+        contactNumber: form.contactNumber,
+        resumeUrl: form.resumeUrl || 'Not provided',
+        experience: form.experience || 'Not provided',
+        motivation: form.motivation || 'No additional note provided',
+      };
+
+      localStorage.setItem('nexiquill_pending_candidate', JSON.stringify(payload));
+
+      const subject = encodeURIComponent(`Career Application - ${form.role}`);
+      const body = encodeURIComponent(
+        `Full Name: ${payload.fullName}\nEmail: ${payload.email}\nPhone: ${payload.contactNumber}\nRole: ${payload.role}\nResume: ${payload.resumeUrl || 'Not provided'}\nExperience: ${payload.experience || 'Not provided'}\nReason for role: ${payload.motivation || 'No additional note provided'}`
+      );
+      const mailtoLink = `mailto:careers@nexiquill.com?subject=${subject}&body=${body}`;
+
+      await new Promise((resolve) => setTimeout(resolve, 400));
       setStatus('success');
       setForm({
         fullName: '',
         email: '',
         role: '',
-        portfolioUrl: '',
-        message: '',
+        resumeUrl: '',
+        contactNumber: '',
+        experience: '',
+        motivation: '',
       });
-    } catch {
+
+      if (typeof window !== 'undefined') {
+        window.location.hash = 'career-exam';
+      }
+
+      setTimeout(() => {
+        if (typeof window !== 'undefined') {
+          window.location.href = mailtoLink;
+        }
+      }, 250);
+    } catch (error) {
       setStatus('error');
-      setErrorMsg('Something went wrong on our end. Please try again in a moment.');
+      setErrorMsg(
+        error instanceof Error
+          ? error.message
+          : 'Something went wrong on our end. Please try again in a moment.'
+      );
     }
   };
 
@@ -262,6 +301,7 @@ export function CareersPage() {
                   <Select
                     value={form.role}
                     onChange={(e) => setForm({ ...form, role: e.target.value })}
+                    required
                   >
                     <option value="" disabled className="bg-navy-950 text-slate-400">
                       Select a role
@@ -271,27 +311,44 @@ export function CareersPage() {
                         {r.title}
                       </option>
                     ))}
-                    <option value="General Engineering" className="bg-navy-950">
-                      General Engineering
-                    </option>
                   </Select>
                 </FormField>
 
-                <FormField label="Portfolio / GitHub / LinkedIn">
+                <FormField label="Contact Number">
                   <Input
-                    placeholder="https://github.com/username"
-                    value={form.portfolioUrl}
-                    onChange={(e) => setForm({ ...form, portfolioUrl: e.target.value })}
+                    required
+                    type="tel"
+                    placeholder="+91 98765 43210"
+                    value={form.contactNumber}
+                    onChange={(e) => setForm({ ...form, contactNumber: e.target.value })}
                   />
                 </FormField>
               </div>
 
-              <FormField label="Cover note (optional)">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField label="Resume link / Drive / Portfolio">
+                  <Input
+                    placeholder="https://drive.google.com/..."
+                    value={form.resumeUrl}
+                    onChange={(e) => setForm({ ...form, resumeUrl: e.target.value })}
+                  />
+                </FormField>
+
+                <FormField label="Current role / Experience">
+                  <Input
+                    placeholder="Customer Support Executive / 1 year experience"
+                    value={form.experience}
+                    onChange={(e) => setForm({ ...form, experience: e.target.value })}
+                  />
+                </FormField>
+              </div>
+
+              <FormField label="Why do you want this role? (optional)">
                 <Textarea
                   rows={4}
-                  placeholder="Tell us why you'd love to build with Nexiquill..."
-                  value={form.message}
-                  onChange={(e) => setForm({ ...form, message: e.target.value })}
+                  placeholder="Share a short note about your experience and motivation for this opportunity..."
+                  value={form.motivation}
+                  onChange={(e) => setForm({ ...form, motivation: e.target.value })}
                 />
               </FormField>
 

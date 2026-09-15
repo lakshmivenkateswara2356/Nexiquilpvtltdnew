@@ -7,6 +7,8 @@ import { Footer } from './components/layout/Footer';
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
 import { CareersPage } from './pages/CareersPage';
+import { CareerExamPage } from './pages/CareerExamPage';
+import { CareerResultPage } from './pages/CareerResultPage';
 import { TalentPage } from './pages/TalentPage';
 import { ContactPage } from './pages/ContactPage';
 
@@ -26,6 +28,10 @@ function PageSwitch() {
         return <AboutPage />;
       case 'careers':
         return <CareersPage />;
+      case 'career-exam':
+        return <CareerExamPage />;
+      case 'career-result':
+        return <CareerResultPage />;
       case 'talent':
         return <TalentPage />;
       case 'contact':

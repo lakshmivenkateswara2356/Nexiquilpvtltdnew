@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
-export type Page = 'home' | 'about' | 'careers' | 'talent' | 'contact';
+export type Page = 'home' | 'about' | 'careers' | 'talent' | 'contact' | 'career-exam' | 'career-result';
 
 interface NavigationContextType {
   page: Page;
@@ -13,7 +13,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
   const [page, setPageState] = useState<Page>(() => {
     if (typeof window !== 'undefined') {
       const hash = window.location.hash.replace('#', '').toLowerCase();
-      if (['home', 'about', 'careers', 'talent', 'contact'].includes(hash)) {
+      if (['home', 'about', 'careers', 'talent', 'contact', 'career-exam', 'career-result'].includes(hash)) {
         return hash as Page;
       }
     }
@@ -42,7 +42,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
     const handleHashChange = () => {
       const raw = window.location.hash.replace('#', '').toLowerCase();
       const [p, subHash] = raw.split('#');
-      if (['home', 'about', 'careers', 'talent', 'contact'].includes(p)) {
+      if (['home', 'about', 'careers', 'talent', 'contact', 'career-exam', 'career-result'].includes(p)) {
         setPageState(p as Page);
         if (subHash) {
           setTimeout(() => {
