@@ -21,7 +21,6 @@ function PageSwitch() {
     const id = requestAnimationFrame(() => setVisible(true));
     return () => cancelAnimationFrame(id);
   }, [page]);
-
   const CurrentPage = () => {
     switch (page) {
       case 'about':
@@ -41,7 +40,6 @@ function PageSwitch() {
         return <HomePage />;
     }
   };
-
   return (
     <main
       className={`transition-all duration-500 min-h-screen ${
